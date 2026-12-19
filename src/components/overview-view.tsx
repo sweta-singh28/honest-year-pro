@@ -1,96 +1,187 @@
 "use client";
 
+import { CalendarCheck, Clock, Files, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { monthlyStats, type MonthStats } from "@/lib/evidence";
 import { formatLongMonth, formatNumber } from "@/lib/format";
-import { insightsCiting, MEASURES, peakMonth, THIN_MONTH, totalOf, type Measure } from "@/lib/overview";
+import { insightsCiting, MEASURES, peakMonth, readMeasure, THIN_MONTH, totalOf, type Measure } from "@/lib/overview";
+import type { Plan } from "@/lib/types";
 import { useYear } from "@/state/year-context";
+import { IconTile } from "./icon-tile";
+import { InsightTable } from "./insight-table";
+import { KindDonut } from "./kind-donut";
+import { TONES, type Tone } from "./kinds";
 import { MonthChart } from "./month-chart";
-import { ButtonLink, Chip, StrengthLabel } from "./ui";
+import { Sparkline } from "./sparkline";
+import { ButtonLink, Chip, PageHeader } from "./ui";
+import { YearGrid } from "./year-grid";
 
 const MEASURE_LABELS: Record<Measure, string> = { entries: "Entries", hours: "Hours", spend: "Spend" };
-const TOP_INSIGHTS = 4;
 
 export function OverviewView() {
   const { entries, profile, analysis, plan } = useYear().state;
   const months = useMemo(() => monthlyStats(entries, profile.year), [entries, profile.year]);
   const insights = analysis?.insights.filter((insight) => insight.status !== "dismissed") ?? [];
+  const undated = entries.length - totalOf(months, "entries");
   const clearMonths = months.filter((stats) => stats.total >= THIN_MONTH).length;
   const owner = profile.name || (profile.subject === "team" ? "Your team" : "Your year");
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <header className="flex min-h-72 flex-col justify-between gap-8 rounded-card bg-accent p-6 sm:p-10 lg:col-span-2">
-        <h1 className="text-lg font-medium">
-          {owner}, {profile.year}
-        </h1>
-        <p className="max-w-3xl text-3xl leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight">
-          {analysis?.headline ?? "Your entries are in. Now see what the year adds up to."}
-        </p>
-        <div>
-          <ButtonLink href="/insights" variant="strong">
-            {analysis ? "Read the insights" : "Find insights"}
-          </ButtonLink>
+    <>
+      <PageHeader
+        title={`${owner}, ${profile.year}`}
+        actions={<ButtonLink href="/insights">{analysis ? "Read the insights" : "Find insights"}</ButtonLink>}
+      >
+        {analysis?.headline ?? "Your entries are in. Find your insights to see what the year adds up to."}
+      </PageHeader>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-3 xl:grid-cols-4">
+          <MeasureCard
+            label="Entries"
+            measure="entries"
+            months={months}
+            Icon={Files}
+            tone={TONES.blue}
+            extraNote={undated > 0 ? `${formatNumber(undated)} more have no ${profile.year} date` : undefined}
+          />
+          <MeasureCard label="Hours logged" measure="hours" months={months} Icon={Clock} tone={TONES.green} />
+          <MeasureCard label="Spend" measure="spend" months={months} Icon={Wallet} tone={TONES.orange} />
+          <NumberCard
+            label="Months with enough data"
+            value={`${clearMonths} of 12`}
+            note={clearMonths === 12 ? "Every month can be judged" : "The rest are too thin to judge"}
+            Icon={CalendarCheck}
+            tone={TONES.purple}
+          >
+            <MonthDots months={months} />
+          </NumberCard>
         </div>
-      </header>
 
-      <dl className="grid auto-rows-fr grid-cols-2 gap-4">
-        <Figure label="Entries" value={formatNumber(entries.length)} />
-        <Figure label="Hours logged" value={formatNumber(totalOf(months, "hours"))} />
-        <Figure label="Spend" value={formatNumber(totalOf(months, "spend"))} />
-        <Figure label="Months with enough data" value={`${clearMonths} of 12`} />
-      </dl>
+        <MonthExplorer months={months} />
 
-      <MonthExplorer months={months} />
+        <Panel title="What it's built from">
+          <KindDonut months={months} />
+        </Panel>
 
-      <Panel title="What stands out" href="/insights" linkText="All insights" isLinked={insights.length > 0} isWide>
-        {insights.length > 0 ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {insights.slice(0, TOP_INSIGHTS).map((insight) => (
-              <li key={insight.id} className="flex flex-col justify-between gap-4 rounded-2xl bg-sunken p-5">
-                <p className="text-lg leading-snug">{insight.title}</p>
-                <StrengthLabel strength={insight.strength} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyPanel href="/insights" action="Find insights">
-            Gemini hasn&apos;t read this year yet.
-          </EmptyPanel>
-        )}
-      </Panel>
+        <Panel
+          title="What stands out"
+          link={insights.length > 0 ? { href: "/insights", text: "View all" } : null}
+          isWide
+        >
+          {insights.length > 0 ? (
+            <InsightTable insights={insights} />
+          ) : (
+            <EmptyPanel href="/insights" action="Find insights">
+              Gemini hasn&apos;t read this year yet.
+            </EmptyPanel>
+          )}
+        </Panel>
 
-      <Panel title={`Plan for ${profile.year + 1}`} href="/plan" linkText="Full plan" isLinked={plan !== null}>
-        {plan ? (
-          <ul className="space-y-3">
-            {plan.goals.map((goal) => (
-              <li key={goal.id} className="flex items-start gap-4">
-                <span className="rounded-2xl bg-accent-soft px-3 py-2 font-medium">{goal.quarter}</span>
-                <div>
-                  <p>{goal.title}</p>
-                  <p className="text-sm text-muted">
-                    {goal.weeklyHours}h a week{goal.isFirstStepDone && ", first step done"}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyPanel href="/plan" action="Build a plan">
-            Your plan is built from your insights.
-          </EmptyPanel>
-        )}
-      </Panel>
-    </div>
+        <Panel title={`Plan for ${profile.year + 1}`} link={plan ? { href: "/plan", text: "View plan" } : null}>
+          {plan ? (
+            <PlanSummary plan={plan} />
+          ) : (
+            <EmptyPanel href="/plan" action="Build a plan">
+              Your plan is built from your insights.
+            </EmptyPanel>
+          )}
+        </Panel>
+
+        <div className="min-w-0 lg:col-span-3">
+          <YearGrid entries={entries} year={profile.year} />
+        </div>
+      </div>
+    </>
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function PlanSummary({ plan }: { plan: Plan }) {
   return (
-    <div className="flex flex-col-reverse justify-between gap-4 rounded-card bg-surface p-5">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-3xl tracking-tight whitespace-nowrap tabular-nums">{value}</dd>
+    <>
+      <ul className="space-y-2">
+        {plan.goals.map((goal) => (
+          <li key={goal.id} className="flex items-start gap-3 rounded-xl bg-sunken p-3">
+            <span className="rounded-lg bg-accent px-2.5 py-1 text-sm font-medium">{goal.quarter}</span>
+            <div>
+              <p>{goal.title}</p>
+              <p className="text-sm text-muted">
+                {goal.weeklyHours}h a week{goal.isFirstStepDone && ", first step done"}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {plan.stopDoing.length > 0 && (
+        <div className="mt-5">
+          <h3 className="text-sm font-medium">Stop doing</h3>
+          <ul className="mt-1 list-outside list-disc space-y-1 pl-5 text-sm text-muted">
+            {plan.stopDoing.map((habit) => (
+              <li key={habit}>{habit}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}
+
+interface NumberCardProps {
+  label: string;
+  value: string;
+  note: string;
+  Icon: LucideIcon;
+  tone: Tone;
+  children: ReactNode;
+}
+
+function NumberCard({ label, value, note, Icon, tone, children }: NumberCardProps) {
+  return (
+    <section className="card flex min-w-0 flex-col gap-4 max-sm:p-4">
+      <div className="flex gap-3 max-sm:flex-col sm:items-center">
+        <IconTile Icon={Icon} tone={tone} />
+        <h2 className="text-sm font-medium">{label}</h2>
+      </div>
+      <div>
+        <p className="text-3xl font-medium tracking-tight tabular-nums">{value}</p>
+        <p className="text-sm text-muted">{note}</p>
+      </div>
+      <div className="mt-auto">{children}</div>
+    </section>
+  );
+}
+
+interface MeasureCardProps {
+  label: string;
+  measure: Measure;
+  months: MonthStats[];
+  Icon: LucideIcon;
+  tone: Tone;
+  extraNote?: string;
+}
+
+function MeasureCard({ label, measure, months, Icon, tone, extraNote }: MeasureCardProps) {
+  const total = totalOf(months, measure);
+  const peak = total === 0 ? "Nothing recorded" : `Highest in ${formatLongMonth(peakMonth(months, measure).month)}`;
+  const note = extraNote ? `${peak}. ${extraNote}` : peak;
+  return (
+    <NumberCard label={label} value={formatNumber(total)} note={note} Icon={Icon} tone={tone}>
+      <Sparkline values={months.map((stats) => readMeasure(stats, measure))} tone={tone} />
+    </NumberCard>
+  );
+}
+
+/** Twelve marks, filled for the months that have enough entries. */
+function MonthDots({ months }: { months: MonthStats[] }) {
+  return (
+    <div aria-hidden="true" className="grid h-10 grid-cols-12 items-end gap-1">
+      {months.map((stats) => (
+        <span
+          key={stats.month}
+          className={`h-6 rounded-sm ${stats.total >= THIN_MONTH ? "bg-project/60" : "border border-control border-dashed"}`}
+        />
+      ))}
     </div>
   );
 }
@@ -106,69 +197,56 @@ function MonthExplorer({ months }: { months: MonthStats[] }) {
   const related = insightsCiting(analysis?.insights ?? [], entries, selectedMonth);
 
   return (
-    <section className="card grid gap-8 lg:col-span-3 lg:grid-cols-3">
-      <div className="lg:col-span-2">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl">Month by month</h2>
-          <div role="group" aria-label="Show" className="flex gap-2">
-            {available.map((option) => (
-              <Chip key={option} isSelected={option === measure} onClick={() => setMeasure(option)}>
-                {MEASURE_LABELS[option]}
-              </Chip>
-            ))}
-          </div>
+    <section className="card flex flex-col lg:col-span-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-medium">Month by month</h2>
+        <div role="group" aria-label="Show" className="flex gap-1.5">
+          {available.map((option) => (
+            <Chip key={option} isSelected={option === measure} onClick={() => setMeasure(option)}>
+              {MEASURE_LABELS[option]}
+            </Chip>
+          ))}
         </div>
-        <MonthChart months={months} measure={measure} selectedMonth={selectedMonth} onSelect={setChosenMonth} />
       </div>
-      <div aria-live="polite" className="rounded-3xl bg-sunken p-6">
-        <h3 className="text-2xl">{formatLongMonth(selectedMonth)}</h3>
-        <dl className="mt-4 grid grid-cols-3 gap-3 lg:grid-cols-1">
-          <MonthFigure label="Entries" value={stats.total} />
-          <MonthFigure label="Hours" value={stats.hours} />
-          <MonthFigure label="Spend" value={stats.spend} />
-        </dl>
-        {stats.total < THIN_MONTH && <p className="mt-4 text-sm text-warn">Too little to judge this month by.</p>}
+      <MonthChart months={months} measure={measure} selectedMonth={selectedMonth} onSelect={setChosenMonth} />
+      <div aria-live="polite" className="mt-5 grow rounded-xl bg-sunken p-4">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h3 className="font-medium">{formatLongMonth(selectedMonth)}</h3>
+          <p className="text-sm text-muted">
+            {formatNumber(stats.total)} entries, {formatNumber(stats.hours)} hours, {formatNumber(stats.spend)} spent.
+            {stats.total < THIN_MONTH && " Too little to judge this month by."}
+          </p>
+        </div>
         {related.length > 0 && (
-          <div className="mt-5 text-sm">
-            <p className="font-medium">Insights that rest on this month</p>
-            <ul className="mt-2 space-y-2">
+          <>
+            <p className="mt-3 text-sm font-medium">Insights that rest on this month</p>
+            <ul className="mt-1 grid list-outside list-disc gap-x-8 gap-y-1 pl-5 text-sm sm:grid-cols-2">
               {related.map((insight) => (
                 <li key={insight.id}>{insight.title}</li>
               ))}
             </ul>
-          </div>
+          </>
         )}
       </div>
     </section>
   );
 }
 
-function MonthFigure({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex flex-col lg:flex-row lg:items-baseline lg:justify-between">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-xl tabular-nums">{formatNumber(value)}</dd>
-    </div>
-  );
-}
-
 interface PanelProps {
   title: string;
-  href: string;
-  linkText: string;
-  isLinked: boolean;
+  link?: { href: string; text: string } | null;
   isWide?: boolean;
   children: ReactNode;
 }
 
-function Panel({ title, href, linkText, isLinked, isWide = false, children }: PanelProps) {
+function Panel({ title, link, isWide = false, children }: PanelProps) {
   return (
-    <section className={`card ${isWide ? "lg:col-span-2" : ""}`}>
-      <div className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 className="text-2xl">{title}</h2>
-        {isLinked && (
-          <Link href={href} className="link shrink-0 text-sm">
-            {linkText}
+    <section className={`card flex min-w-0 flex-col ${isWide ? "lg:col-span-2" : ""}`}>
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 className="text-lg font-medium">{title}</h2>
+        {link && (
+          <Link href={link.href} className="link shrink-0 text-sm">
+            {link.text}
           </Link>
         )}
       </div>
@@ -179,9 +257,11 @@ function Panel({ title, href, linkText, isLinked, isWide = false, children }: Pa
 
 function EmptyPanel({ href, action, children }: { href: string; action: string; children: string }) {
   return (
-    <>
-      <p className="mb-5 text-muted">{children}</p>
-      <ButtonLink href={href}>{action}</ButtonLink>
-    </>
+    <div>
+      <p className="mb-4 text-muted">{children}</p>
+      <ButtonLink href={href} variant="secondary">
+        {action}
+      </ButtonLink>
+    </div>
   );
 }

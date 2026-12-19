@@ -1,14 +1,16 @@
 "use client";
 
+import { Ban, CirclePause } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { planToIcs } from "@/lib/calendar";
-import { downloadText } from "@/lib/download";
 import { overBudget } from "@/lib/plan";
 import { LIMITS, type Plan } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
-import { GoalItem } from "./goal-item";
+import { TONES } from "./kinds";
+import { PlanBoard } from "./plan-board";
+import { PlanCalendarButton } from "./plan-calendar-button";
+import { PlanPanel } from "./plan-panel";
 import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const DEFAULT_HOURS = 4;
@@ -20,15 +22,13 @@ export function PlanView() {
   const { analysis, plan, profile } = state;
   const [hoursPerWeek, setHoursPerWeek] = useState(plan?.hoursPerWeek ?? DEFAULT_HOURS);
   const [focus, setFocus] = useState("");
+  const nextYear = profile.year + 1;
 
   if (!analysis) {
     return (
-      <>
-        <PageHeader title={`Plan for ${profile.year + 1}`}>
-          Your plan is built from your insights, so you need those first.
-        </PageHeader>
-        <ButtonLink href="/insights">Find insights</ButtonLink>
-      </>
+      <PageHeader title={`Plan for ${nextYear}`} actions={<ButtonLink href="/insights">Find insights</ButtonLink>}>
+        Your plan is built from your insights, so you need those first.
+      </PageHeader>
     );
   }
 
@@ -40,125 +40,112 @@ export function PlanView() {
 
   return (
     <>
-      <PageHeader title={`Plan for ${profile.year + 1}`}>
+      <PageHeader
+        title={`Plan for ${nextYear}`}
+        actions={plan && <PlanCalendarButton key={plan.id} plan={plan} year={nextYear} />}
+      >
         A few goals that come from this year&apos;s insights and fit the time you really have. Insights you dismissed
         are left out.
       </PageHeader>
 
-      <form onSubmit={submit} className="card mb-4 grid gap-4 sm:grid-cols-[12rem_1fr]">
-        <div>
-          <label className="label" htmlFor="hours">
-            Spare hours a week
-          </label>
-          <input
-            id="hours"
-            type="number"
-            min={1}
-            max={60}
-            required
-            className="field"
-            value={Number.isNaN(hoursPerWeek) ? "" : hoursPerWeek}
-            onChange={(event) => setHoursPerWeek(event.target.valueAsNumber)}
-          />
-        </div>
-        <div>
-          <label className="label" htmlFor="focus">
-            Anything you want it to focus on? (optional)
-          </label>
-          <input
-            id="focus"
-            className="field"
-            maxLength={LIMITS.question}
-            value={focus}
-            onChange={(event) => setFocus(event.target.value)}
-          />
-        </div>
-        <div className="sm:col-span-2">
+      <form onSubmit={submit} className="card mb-4">
+        <div className="grid items-end gap-4 md:grid-cols-[10rem_1fr_auto]">
+          <div>
+            <label className="label" htmlFor="hours">
+              Spare hours a week
+            </label>
+            <input
+              id="hours"
+              type="number"
+              min={1}
+              max={60}
+              required
+              className="field"
+              value={Number.isNaN(hoursPerWeek) ? "" : hoursPerWeek}
+              onChange={(event) => setHoursPerWeek(event.target.valueAsNumber)}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="focus">
+              Anything you want it to focus on? (optional)
+            </label>
+            <input
+              id="focus"
+              className="field"
+              maxLength={LIMITS.question}
+              value={focus}
+              onChange={(event) => setFocus(event.target.value)}
+            />
+          </div>
           <Button type="submit" isBusy={isPending}>
             {plan ? "Build it again" : "Build my plan"}
           </Button>
-          {plan && <p className="mt-2 text-sm text-muted">This replaces the plan below, including your changes.</p>}
-          <Progress isActive={isPending}>Building a plan from your insights.</Progress>
-          <ErrorMessage>{error}</ErrorMessage>
         </div>
+        {plan && <p className="mt-3 text-sm text-muted">This replaces the plan below, including your changes.</p>}
+        <Progress isActive={isPending}>Building a plan from your insights.</Progress>
+        <ErrorMessage>{error}</ErrorMessage>
       </form>
 
       {plan && (
         <>
           {state.isPlanStale && (
-            <Notice>Your insights changed after this plan was written. Build it again to update it.</Notice>
+            <div className="mb-4">
+              <Notice>Your insights changed after this plan was written. Build it again to update it.</Notice>
+            </div>
           )}
-          <PlanDetails key={plan.id} plan={plan} year={profile.year + 1} />
+          <PlanDetails key={plan.id} plan={plan} />
         </>
       )}
     </>
   );
 }
 
-function PlanDetails({ plan, year }: { plan: Plan; year: number }) {
+function PlanDetails({ plan }: { plan: Plan }) {
   const { dispatch } = useYear();
   const goalsHeading = useRef<HTMLHeadingElement>(null);
-  const [calendarStatus, setCalendarStatus] = useState("");
 
-  // Both of these take away the button that was pressed, so focus moves to the list that changed.
-  const removeGoal = (id: string) => {
-    dispatch({ type: "goalRemoved", id });
-    goalsHeading.current?.focus();
-  };
+  // Removing or moving a goal takes away the button that was pressed, so focus goes to the goals instead.
+  const focusGoals = () => goalsHeading.current?.focus();
   const unparkGoal = (id: string) => {
     dispatch({ type: "goalUnparked", id });
-    goalsHeading.current?.focus();
-  };
-
-  const addToCalendar = () => {
-    downloadText(`plan-${year}.ics`, planToIcs(plan, year, new Date()), "text/calendar");
-    setCalendarStatus("Calendar file downloaded. Open it to add your first steps and check-ins.");
+    focusGoals();
   };
 
   return (
     <>
-      <p className="my-12 max-w-4xl text-2xl leading-snug sm:text-3xl sm:leading-snug">{plan.summary}</p>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 ref={goalsHeading} tabIndex={-1} className="text-2xl">
-          Goals
-        </h2>
-        <Button variant="secondary" onClick={addToCalendar} disabled={plan.goals.length === 0}>
-          Add to calendar
-        </Button>
-      </div>
-      <p role="status" className="text-sm text-muted">
-        {calendarStatus}
-      </p>
+      <p className="rounded-card bg-accent px-5 py-4 text-xl leading-snug sm:px-6 sm:py-5">{plan.summary}</p>
+      <h2 ref={goalsHeading} tabIndex={-1} className="mt-8 text-lg font-medium outline-none">
+        Goals
+      </h2>
       <PlanFit plan={plan} />
-      {plan.goals.length > 0 && (
-        <ol className="space-y-4">
-          {plan.goals.map((goal) => (
-            <GoalItem key={goal.id} goal={goal} onRemove={() => removeGoal(goal.id)} />
-          ))}
-        </ol>
-      )}
+      {plan.goals.length > 0 && <PlanBoard plan={plan} onGoalLeft={focusGoals} />}
 
-      <div className="mt-4 grid gap-4 md:auto-cols-fr md:grid-flow-col">
+      <div className="mt-4 grid gap-4 lg:auto-cols-fr lg:grid-flow-col">
         {plan.stopDoing.length > 0 && (
-          <section className="rounded-card bg-ink p-6 text-surface sm:p-8">
-            <h2 className="mb-4 text-2xl">Stop doing</h2>
-            <ul className="list-disc space-y-3 pl-5">
+          <PlanPanel title="Stop doing" note="To make room for the goals above" Icon={Ban} tone={TONES.orange}>
+            <ul className="list-disc space-y-2 pl-5">
               {plan.stopDoing.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </section>
+          </PlanPanel>
         )}
         {plan.parked.length > 0 && (
-          <section className="card">
-            <h2 className="text-2xl">Parked for now</h2>
-            <p className="mb-2 text-muted">Good ideas that didn&apos;t fit your weekly hours.</p>
+          <PlanPanel
+            title="Parked for now"
+            note="Good ideas that didn't fit your weekly hours"
+            Icon={CirclePause}
+            tone={TONES.grey}
+          >
             <ul className="divide-y divide-line">
               {plan.parked.map((goal) => (
-                <li key={goal.id} className="flex items-center justify-between gap-4 py-3">
-                  <span>
-                    {goal.title} ({goal.weeklyHours}h a week, {goal.quarter})
-                  </span>
+                <li key={goal.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <div>
+                    <p>{goal.title}</p>
+                    <p className="text-sm text-muted">
+                      {goal.quarter}, {goal.weeklyHours}h a week
+                    </p>
+                  </div>
                   <Button
                     variant="secondary"
                     aria-label={`Move into plan: ${goal.title}`}
@@ -169,7 +156,7 @@ function PlanDetails({ plan, year }: { plan: Plan; year: number }) {
                 </li>
               ))}
             </ul>
-          </section>
+          </PlanPanel>
         )}
       </div>
       <div className="mt-8">
@@ -184,7 +171,7 @@ function PlanFit({ plan: { goals, hoursPerWeek } }: { plan: Plan }) {
   const over = hoursPerWeek === null ? [] : overBudget(goals, hoursPerWeek);
 
   return (
-    <div role="status" className="mt-2 mb-6">
+    <div role="status" className="mb-4">
       {over.length > 0 ? (
         <Notice>
           {over.map(({ quarter, hours }) => (
@@ -195,7 +182,7 @@ function PlanFit({ plan: { goals, hoursPerWeek } }: { plan: Plan }) {
           <p>Change or remove a goal to make it fit.</p>
         </Notice>
       ) : (
-        <p className="text-muted">{fitMessage(goals.length, hoursPerWeek)}</p>
+        <p className="text-sm text-muted">{fitMessage(goals.length, hoursPerWeek)}</p>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { Link2 } from "lucide-react";
 import { useState } from "react";
 import { useAccount } from "@/state/account-context";
 import { useTask } from "@/state/use-request";
@@ -10,11 +11,11 @@ export function ShareLink() {
   if (!isAvailable || conflict) return null;
 
   return (
-    <section aria-labelledby="share-heading" className="card mt-4">
-      <h2 id="share-heading" className="text-2xl">
+    <section aria-labelledby="share-heading" className="card">
+      <h2 id="share-heading" className="text-lg font-medium">
         Share a link
       </h2>
-      <p className="mt-2 mb-5 max-w-2xl text-muted">
+      <p className="mt-1 mb-4 text-sm text-muted">
         Anyone with the link can read the story above and nothing else. It turns off by itself if you change your
         entries or what&apos;s private.
       </p>
@@ -25,6 +26,7 @@ export function ShareLink() {
       )}
       {account && !sharedStoryId && (
         <Button onClick={() => run(startSharing)} isBusy={isPending}>
+          <Link2 aria-hidden="true" />
           Create link
         </Button>
       )}
@@ -64,7 +66,7 @@ function ActiveLink({ id, onUpdate, onStop, isPending }: ActiveLinkProps) {
 
   return (
     <>
-      <p className="mb-5 w-fit rounded-2xl bg-sunken px-5 py-3 break-all">
+      <p className="mb-4 rounded-xl bg-sunken p-3 text-sm break-all">
         <a href={path} target="_blank" rel="noreferrer" className="link">
           {url}
         </a>

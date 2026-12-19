@@ -1,9 +1,12 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { byDate } from "@/lib/evidence";
 import { formatDate } from "@/lib/format";
+import type { Entry } from "@/lib/types";
 import { useYear } from "@/state/year-context";
+import { KIND_STYLES } from "./kinds";
 
 interface CitationsProps {
   ids: string[];
@@ -28,30 +31,37 @@ export function Citations({ ids, children }: CitationsProps) {
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => setIsOpen(!isOpen)}
-        className="link min-h-9 text-sm"
+        className="group inline-flex min-h-9 items-center gap-1.5 text-sm font-medium hover:underline hover:underline-offset-4"
       >
         {isOpen ? "Hide" : "Show"} {cited.length} {noun}
+        <ChevronDown aria-hidden="true" className="size-4 transition-transform group-aria-expanded:rotate-180" />
       </button>
       <div id={panelId} hidden={!isOpen}>
-        <ul className="mt-2 space-y-1">
+        <ul className="mt-1 max-h-96 divide-y overflow-y-auto divide-line rounded-xl border border-line">
           {cited.map((entry) => (
-            <li
-              key={entry.id}
-              className="grid gap-x-4 rounded-xl bg-sunken px-4 py-3 text-sm sm:grid-cols-[4.5rem_1fr]"
-            >
-              <span className="font-medium tabular-nums">{formatDate(entry.date)}</span>
-              <div>
-                <p>{entry.text}</p>
-                <p className="text-muted">
-                  {entry.source}
-                  {entry.visibility === "private" && ", private"}
-                </p>
-              </div>
-            </li>
+            <CitedEntry key={entry.id} entry={entry} />
           ))}
         </ul>
         {children}
       </div>
     </div>
+  );
+}
+
+function CitedEntry({ entry: { date, kind, source, text, visibility } }: { entry: Entry }) {
+  const { label, Icon, tone } = KIND_STYLES[kind];
+  return (
+    <li className="flex gap-3 p-3 text-sm">
+      <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${tone.wash} ${tone.text}`}>
+        <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      </span>
+      <div className="min-w-0">
+        <p className="break-words">{text}</p>
+        <p className="mt-0.5 break-words text-muted">
+          <span className="font-medium text-ink tabular-nums">{formatDate(date)}</span>, {label}, {source}
+          {visibility === "private" && ", private"}
+        </p>
+      </div>
+    </li>
   );
 }

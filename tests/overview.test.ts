@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { monthlyStats } from "@/lib/evidence";
-import { insightsCiting, peakMonth, totalOf } from "@/lib/overview";
+import { axisTicks, insightsCiting, kindShares, peakMonth, totalOf } from "@/lib/overview";
 import { makeEntry, makeInsight } from "./helpers";
 
 const entries = [
@@ -33,5 +33,26 @@ describe("insightsCiting", () => {
     const october = makeInsight({ id: "I2", evidenceIds: ["E3"] });
     const dismissed = makeInsight({ id: "I3", evidenceIds: ["E2"], status: "dismissed" });
     expect(insightsCiting([march, october, dismissed], entries, "2026-03")).toEqual([march]);
+  });
+});
+
+describe("kindShares", () => {
+  it("counts each kind in the order asked for and leaves out empty ones", () => {
+    const mixed = monthlyStats([...entries, makeEntry({ id: "E4", kind: "expense" })], 2026);
+    expect(kindShares(mixed, ["expense", "project", "journal"])).toEqual([
+      { kind: "expense", count: 1, percent: 25 },
+      { kind: "journal", count: 3, percent: 75 },
+    ]);
+  });
+});
+
+describe("axisTicks", () => {
+  it.each([
+    [0, [0, 1]],
+    [3, [0, 1, 2, 3]],
+    [19, [0, 5, 10, 15, 20]],
+    [8400, [0, 2500, 5000, 7500, 10000]],
+  ])("covers a highest value of %i with round numbers", (highest, ticks) => {
+    expect(axisTicks(highest)).toEqual(ticks);
   });
 });

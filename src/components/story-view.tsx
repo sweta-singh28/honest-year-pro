@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, Download, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { downloadText } from "@/lib/download";
@@ -38,7 +39,8 @@ export function StoryView() {
     [entries, terms, profile.year],
   );
   const fingerprint = useMemo(() => shareableFingerprint(entries, terms), [entries, terms]);
-  const isOutdated = saved !== null && !isStoryCurrent(state);
+  const isReadable = saved !== null && isStoryCurrent(state);
+  const isOutdated = saved !== null && !isReadable;
   const leftOut = entries.length - shareable.length;
 
   const writeStory = async () => {
@@ -59,47 +61,82 @@ export function StoryView() {
         them.
       </PageHeader>
 
-      <div className="card mb-4">
-        <p className="mb-5">
-          <span className="font-medium">{shareable.length} entries</span> can be used and{" "}
-          <span className="font-medium">{leftOut} are left out</span>.{" "}
-          <Link href="/evidence" className="link">
-            Change what&apos;s private
-          </Link>
-        </p>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-80">
-            <label className="label" htmlFor="tone">
-              Tone
-            </label>
-            <select
-              id="tone"
-              className="field"
-              value={tone}
-              onChange={(event) => setTone(event.target.value as StoryTone)}
-            >
-              {STORY_TONES.map((option) => (
-                <option key={option} value={option}>
-                  {TONE_LABELS[option]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Button onClick={writeStory} isBusy={isPending} disabled={shareable.length === 0}>
-            {saved ? "Write it again" : "Write my story"}
-          </Button>
+      <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
+        <div className="space-y-4 lg:order-last lg:sticky lg:top-4">
+          <section className="card space-y-5">
+            <ShareableCount shareable={shareable.length} leftOut={leftOut} />
+            <div>
+              <label className="label" htmlFor="tone">
+                Tone
+              </label>
+              <select
+                id="tone"
+                className="field"
+                value={tone}
+                onChange={(event) => setTone(event.target.value as StoryTone)}
+              >
+                {STORY_TONES.map((option) => (
+                  <option key={option} value={option}>
+                    {TONE_LABELS[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Button onClick={writeStory} isBusy={isPending} disabled={shareable.length === 0}>
+                <PenLine aria-hidden="true" />
+                {saved ? "Write it again" : "Write my story"}
+              </Button>
+              <Progress isActive={isPending}>Writing your story.</Progress>
+              <ErrorMessage>{error}</ErrorMessage>
+            </div>
+          </section>
+          {isReadable && <ShareLink />}
         </div>
-        <Progress isActive={isPending}>Writing your story.</Progress>
-        <ErrorMessage>{error}</ErrorMessage>
-      </div>
 
-      {saved && isOutdated && (
-        <Notice>
-          Your privacy choices or entries changed, so the old story is hidden. Write it again before sharing.
-        </Notice>
-      )}
-      {saved && !isOutdated && <StoryArticle story={saved.story} withheld={saved.withheld} />}
+        <div className="min-w-0">
+          {isOutdated && (
+            <Notice>
+              Your privacy choices or entries changed, so the old story is hidden. Write it again before sharing.
+            </Notice>
+          )}
+          {isReadable && <StoryArticle story={saved.story} withheld={saved.withheld} />}
+          {!saved && <StoryPlaceholder year={profile.year} />}
+        </div>
+      </div>
     </>
+  );
+}
+
+function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: number }) {
+  return (
+    <div>
+      <dl className="grid grid-cols-2 gap-2">
+        <div className="rounded-xl bg-calendar/8 p-3">
+          <dt className="text-sm">Can be used</dt>
+          <dd className="text-2xl font-medium tabular-nums">{shareable}</dd>
+        </div>
+        <div className="rounded-xl bg-tonal p-3">
+          <dt className="text-sm">Left out</dt>
+          <dd className="text-2xl font-medium tabular-nums">{leftOut}</dd>
+        </div>
+      </dl>
+      <Link href="/evidence" className="link mt-2 inline-block text-sm">
+        Change what&apos;s private
+      </Link>
+    </div>
+  );
+}
+
+/** Says what will appear here, so the page isn't blank before the first story. */
+function StoryPlaceholder({ year }: { year: number }) {
+  return (
+    <div className="flex min-h-96 flex-col items-center justify-center rounded-card border border-dashed border-control/60 bg-sunken p-8 text-center">
+      <h2 className="text-2xl">Your story of {year} goes here</h2>
+      <p className="mt-2 max-w-md text-muted">
+        Choose a tone and write it. You can read it through before you copy, download or share it.
+      </p>
+    </div>
   );
 }
 
@@ -119,22 +156,25 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
 
   return (
     <>
-      <article>
+      <article className="overflow-hidden rounded-card border border-line">
         <StoryText story={story} />
       </article>
       {withheld > 0 && (
         <p className="mt-3 text-warn">{withheld} part(s) were removed because they contained a private word.</p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button onClick={copy}>Copy story</Button>
+        <Button onClick={copy}>
+          <Copy aria-hidden="true" />
+          Copy story
+        </Button>
         <Button variant="secondary" onClick={download}>
+          <Download aria-hidden="true" />
           Download
         </Button>
         <p role="status" className="text-muted">
           {copyStatus}
         </p>
       </div>
-      <ShareLink />
     </>
   );
 }

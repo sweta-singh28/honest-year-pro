@@ -1,5 +1,5 @@
 import { monthOf, type MonthStats } from "./evidence";
-import type { Entry, Insight } from "./types";
+import type { Entry, EntryKind, Insight } from "./types";
 
 export const MEASURES = ["entries", "hours", "spend"] as const;
 export type Measure = (typeof MEASURES)[number];
@@ -29,7 +29,31 @@ export function peakMonth(months: MonthStats[], measure: Measure): MonthStats {
 /** Insights in use that cite at least one entry from the month. */
 export function insightsCiting(insights: Insight[], entries: Entry[], month: string): Insight[] {
   const ids = new Set(entries.filter((entry) => monthOf(entry) === month).map((entry) => entry.id));
-  return insights.filter(
-    (insight) => insight.status !== "dismissed" && insight.evidenceIds.some((id) => ids.has(id)),
-  );
+  return insights.filter((insight) => insight.status !== "dismissed" && insight.evidenceIds.some((id) => ids.has(id)));
+}
+
+export interface KindShare {
+  kind: EntryKind;
+  count: number;
+  /** From 0 to 100. */
+  percent: number;
+}
+
+/** How much each kind of record contributes, in the order given. Kinds with nothing are left out. */
+export function kindShares(months: MonthStats[], order: EntryKind[]): KindShare[] {
+  const total = totalOf(months, "entries");
+  return order
+    .map((kind) => ({ kind, count: months.reduce((sum, { counts }) => sum + (counts[kind] ?? 0), 0) }))
+    .filter(({ count }) => count > 0)
+    .map(({ kind, count }) => ({ kind, count, percent: (count / total) * 100 }));
+}
+
+const AXIS_STEPS = [1, 2, 2.5, 5, 10];
+
+/** Round numbers from zero to just above the highest value, for a chart's gridlines. */
+export function axisTicks(highest: number, lines = 4): number[] {
+  const roughStep = Math.max(highest, lines) / lines;
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const step = magnitude * (AXIS_STEPS.find((option) => option * magnitude >= roughStep) ?? 10);
+  return Array.from({ length: Math.ceil(Math.max(highest, 1) / step) + 1 }, (_, index) => index * step);
 }

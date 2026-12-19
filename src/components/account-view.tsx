@@ -50,19 +50,13 @@ function SignInForm() {
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-2">
-      <section className="flex flex-col justify-between rounded-card bg-accent p-6 sm:p-10">
-        <PageHeader title={title} isOnYellow>
+    <div className="mx-auto max-w-md py-4 sm:py-10">
+      <header className="mb-6 text-center">
+        <h1 className="text-3xl font-medium tracking-tight">{title}</h1>
+        <p className="mt-2 text-muted">
           Your year is saved as you work, and only you can open it. Entries you hide from the AI are never saved.
-        </PageHeader>
-        <p>
-          You can also{" "}
-          <Link href="/" className="font-medium underline underline-offset-4">
-            continue as a guest
-          </Link>
-          . Everything works except saving and story links.
         </p>
-      </section>
+      </header>
       <form onSubmit={onSubmit} className="card space-y-5">
         <div>
           <label className="label" htmlFor="email">
@@ -99,7 +93,7 @@ function SignInForm() {
           </p>
         </div>
         <ErrorMessage>{error}</ErrorMessage>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Button type="submit" isBusy={isPending}>
             {submit}
           </Button>
@@ -108,6 +102,13 @@ function SignInForm() {
           </Button>
         </div>
       </form>
+      <p className="mt-5 text-center text-sm text-muted">
+        You can also{" "}
+        <Link href="/" className="link">
+          continue as a guest
+        </Link>
+        . Everything works except saving and story links.
+      </p>
     </div>
   );
 }

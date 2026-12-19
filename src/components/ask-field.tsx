@@ -1,18 +1,20 @@
 "use client";
 
+import { ArrowUp } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { LIMITS } from "@/lib/types";
 import { useAsk } from "@/state/ask-context";
-import { Button } from "./ui";
 
 interface AskFieldProps {
   label: string;
+  /** The large box with the coloured edge, for the Ask page. */
+  isLarge?: boolean;
   /** Runs as soon as a question is sent, before it is answered. */
   onAsk?: () => void;
 }
 
 /** The one place to type a question. It sits in the top bar on every page and leads the Ask page. */
-export function AskField({ label, onAsk }: AskFieldProps) {
+export function AskField({ label, isLarge = false, onAsk }: AskFieldProps) {
   const { ask, isPending } = useAsk();
   const [question, setQuestion] = useState("");
 
@@ -27,7 +29,9 @@ export function AskField({ label, onAsk }: AskFieldProps) {
     <form
       role="search"
       onSubmit={submit}
-      className="flex items-center gap-2 rounded-4xl border border-control/60 bg-surface p-1 pl-6 transition-shadow focus-within:border-ink hover:shadow-md"
+      className={`flex items-center gap-2 focus-within:outline-2 focus-within:outline-offset-2 ${
+        isLarge ? "composer p-2.5 pl-5" : "rounded-3xl bg-canvas p-1 pl-5"
+      }`}
     >
       <input
         aria-label={label}
@@ -37,11 +41,18 @@ export function AskField({ label, onAsk }: AskFieldProps) {
         maxLength={LIMITS.question}
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
-        className="min-h-11 w-full min-w-0 bg-transparent outline-none placeholder:text-muted"
+        className={`w-full min-w-0 bg-transparent outline-none placeholder:text-muted ${isLarge ? "min-h-14 text-xl" : "min-h-9"}`}
       />
-      <Button type="submit" isBusy={isPending}>
-        Ask
-      </Button>
+      <button
+        type="submit"
+        aria-label="Ask"
+        disabled={isPending}
+        className={`flex shrink-0 items-center justify-center bg-accent transition-colors hover:bg-accent-strong disabled:opacity-60 ${
+          isLarge ? "size-12 rounded-xl" : "size-9 rounded-full"
+        }`}
+      >
+        <ArrowUp aria-hidden="true" className="size-5" strokeWidth={2} />
+      </button>
     </form>
   );
 }

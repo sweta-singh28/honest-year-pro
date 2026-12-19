@@ -5,6 +5,7 @@ import { readFile } from "./read-file";
 import { useYear } from "./year-context";
 
 const SAMPLE_FILES = ["journal-2026.md", "calendar-2026.ics", "expenses-2026.csv", "project-log-2026.md"];
+const SAMPLE_OWNER = "Asha";
 
 interface FileResult extends ParseOutcome {
   name: string;
@@ -65,7 +66,12 @@ export function useImport() {
   /** Adds the sample year and reports whether it worked. */
   const loadSample = async (): Promise<boolean> => {
     try {
-      await addFiles(await Promise.all(SAMPLE_FILES.map(fetchSample)));
+      const files = await Promise.all(SAMPLE_FILES.map(fetchSample));
+      const { entries, profile } = getState();
+      await addFiles(files);
+      if (entries.length === 0 && !profile.name) {
+        dispatch({ type: "profileChanged", profile: { name: SAMPLE_OWNER } });
+      }
       return true;
     } catch (failure) {
       setError((failure as Error).message);

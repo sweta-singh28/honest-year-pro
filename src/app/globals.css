@@ -1,20 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f5f6f8;
+  --color-canvas: #f1f3f4;
   --color-surface: #ffffff;
-  --color-sunken: #f5f6f8;
+  --color-sunken: #f8f9fa;
   --color-tonal: #e8eaed;
   --color-ink: #1f1f1f;
   --color-muted: #5f6368;
-  --color-line: #e3e5e8;
+  --color-line: #e1e3e6;
   --color-control: #80868b;
   --color-accent: #ffd02b;
   --color-accent-strong: #f5bf00;
   --color-accent-soft: #fff1b8;
+  /* One colour per kind of record, the same in every chart, list and card. */
+  --color-journal: #1a73e8;
+  --color-expense: #e8710a;
+  --color-project: #9334e6;
+  --color-calendar: #188038;
+  --color-activity: #12a4af;
+  --color-note: #80868b;
   --color-warn: #8a4600;
   --color-danger: #b3261e;
-  --radius-card: 1.75rem;
+  --radius-card: 1.25rem;
+  --shadow-float: 0 1px 2px rgb(60 64 67 / 0.12), 0 8px 28px rgb(60 64 67 / 0.12);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --font-sans: var(--font-google-sans), system-ui, sans-serif;
   --animate-enter: enter 0.35s var(--ease-emphasized);
@@ -40,6 +48,13 @@
 @layer base {
   html {
     color-scheme: light;
+  }
+
+  /* Dashboards need more on screen at once. Everything is sized in rem, so this tightens it evenly. */
+  @media (min-width: 64rem) {
+    html {
+      font-size: 93.75%;
+    }
   }
 
   body {
@@ -73,11 +88,26 @@
 
 @layer components {
   .card {
-    @apply rounded-card bg-surface p-6 sm:p-8;
+    @apply rounded-card border border-line bg-surface p-5 sm:p-6;
+  }
+
+  /* The big prompt box: white inside, with Google's four colours running around the edge. */
+  .composer {
+    @apply rounded-card border-2 border-transparent shadow-float;
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      linear-gradient(100deg, var(--color-accent), var(--color-expense), var(--color-journal), var(--color-calendar))
+        border-box;
+  }
+
+  /* A soft yellow glow behind a centred headline. It reaches the panel's edges, so it has no visible border. */
+  .hero-wash {
+    @apply -mx-4 -mt-6 px-4 sm:-mx-8 sm:-mt-8 sm:px-8;
+    background: radial-gradient(50% 90% at 50% 0%, var(--color-accent-soft), transparent);
   }
 
   .field {
-    @apply min-h-12 w-full rounded-2xl border border-control bg-surface px-4 py-2.5 text-ink placeholder:text-muted;
+    @apply min-h-11 w-full rounded-xl border border-control bg-surface px-4 py-2.5 text-ink placeholder:text-muted;
   }
 
   /* Draws the arrow itself, because the browser's own one ignores padding. */

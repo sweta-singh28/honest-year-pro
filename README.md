@@ -6,8 +6,8 @@ A GenAI year-in-review analyst built for PromptWars. It turns a person's or team
 
 | The brief asks for | Where it happens |
 |---|---|
-| Make sense of whatever the user brings | **Add data**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. A sample year is built in. |
-| Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. **Overview** charts the year by month, and picking a month shows which insights rest on it. |
+| Make sense of whatever the user brings | **Home**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. A sample year is built in. |
+| Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. **Overview** is a dashboard of the year: totals, a monthly chart, the mix of records, and every number by month. Picking a month shows which insights rest on it. |
 | Every insight tied to specific evidence | Each insight lists its entries. Open one to read the original text. |
 | A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a warning for thin months. |
 | Ask anything about the year | **Ask**: cited answers with follow-up questions. |
@@ -71,7 +71,7 @@ hidden entries                                                           row lev
 | `src/app/api` | One thin route per task |
 | `src/state` | The year in the browser tab, autosave and the visitor's account |
 | `supabase` | Tables, row rules and the two database functions |
-| `src/components` | One component per step, plus shared pieces |
+| `src/components` | One view per page, its parts (`home-*`, `entry-*`, `insight-*`, `ask-*`, `plan-*`), the frame, and shared pieces. `kinds.ts` gives each kind of record one colour and icon everywhere |
 
 ### Decisions worth knowing
 

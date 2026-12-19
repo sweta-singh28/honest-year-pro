@@ -1,25 +1,14 @@
-import { useImport } from "@/state/use-import";
 import { CenteredMessage } from "./centered-message";
-import { Button, ButtonLink, ErrorMessage } from "./ui";
+import { ButtonLink } from "./ui";
 
 /** Shown on every page until there is a year to work with. */
 export function EmptyView({ pageName }: { pageName: string }) {
-  const { loadSample, isReading, error } = useImport();
-
   return (
     <CenteredMessage
       title={`${pageName} needs a year first`}
-      text="Add your own, or open the 2026 of Asha, a fictional designer."
+      text="Add your notes, calendar or expenses. It takes a minute."
     >
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button onClick={loadSample} isBusy={isReading}>
-          Load sample year
-        </Button>
-        <ButtonLink href="/" variant="light">
-          Add my own year
-        </ButtonLink>
-      </div>
-      <ErrorMessage>{error}</ErrorMessage>
+      <ButtonLink href="/">Add my year</ButtonLink>
     </CenteredMessage>
   );
 }

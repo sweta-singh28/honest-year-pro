@@ -3,14 +3,13 @@
 import { MessageCircle, X } from "lucide-react";
 import { useEffect, useRef, type ToggleEvent } from "react";
 import { useAsk } from "@/state/ask-context";
-import { useImport } from "@/state/use-import";
 import { useYear } from "@/state/year-context";
 import { AskAnswer } from "./ask-answer";
 import { AskField } from "./ask-field";
 import { Question } from "./ask-question";
-import { ASK_CHAT_ID } from "./open-ask";
+import { ASK_CHAT_ID, closeAskChat } from "./open-ask";
 import { OrbitMark } from "./orbit-mark";
-import { Button, ErrorMessage, Progress } from "./ui";
+import { Button, ButtonLink, ErrorMessage, Progress } from "./ui";
 
 const STARTERS = [
   "What drained me most?",
@@ -128,15 +127,13 @@ function Starters() {
 }
 
 function NoYear() {
-  const { loadSample, isReading, error } = useImport();
   return (
     <div className="flex grow flex-col items-start justify-end p-5">
       <p className="text-lg font-medium">Add a year first</p>
       <p className="mt-1 mb-4 text-muted">Answers come only from your own entries.</p>
-      <Button onClick={loadSample} isBusy={isReading}>
-        Load sample year
-      </Button>
-      <ErrorMessage>{error}</ErrorMessage>
+      <ButtonLink href="/" onClick={closeAskChat}>
+        Add my year
+      </ButtonLink>
     </div>
   );
 }

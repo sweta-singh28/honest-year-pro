@@ -4,19 +4,10 @@ import type { Entry } from "@/lib/types";
 import { readFile } from "./read-file";
 import { useYear } from "./year-context";
 
-const SAMPLE_FILES = ["journal-2026.md", "calendar-2026.ics", "expenses-2026.csv", "project-log-2026.md"];
-const SAMPLE_OWNER = "Asha";
-
 interface FileResult extends ParseOutcome {
   name: string;
   /** Why the file couldn't be read, or null if it was. */
   failure: string | null;
-}
-
-async function fetchSample(name: string): Promise<File> {
-  const response = await fetch(`/sample/${name}`);
-  if (!response.ok) throw new Error("The sample year couldn't be loaded. Please try again.");
-  return new File([await response.blob()], name);
 }
 
 /** Never rejects, so one bad file can't stop the others. */
@@ -63,21 +54,5 @@ export function useImport() {
     setIsReading(false);
   };
 
-  /** Adds the sample year and reports whether it worked. */
-  const loadSample = async (): Promise<boolean> => {
-    try {
-      const files = await Promise.all(SAMPLE_FILES.map(fetchSample));
-      const { entries, profile } = getState();
-      await addFiles(files);
-      if (entries.length === 0 && !profile.name) {
-        dispatch({ type: "profileChanged", profile: { name: SAMPLE_OWNER } });
-      }
-      return true;
-    } catch (failure) {
-      setError((failure as Error).message);
-      return false;
-    }
-  };
-
-  return { addFiles, loadSample, isReading, messages, error };
+  return { addFiles, isReading, messages, error };
 }

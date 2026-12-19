@@ -31,7 +31,9 @@ function assertSameOrigin(request: Request): void {
 }
 
 function assertWithinRateLimit(request: Request, allowance: Allowance): void {
-  const clientId = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  // Cloudflare sets its own header, which visitors can't fake.
+  const clientId =
+    request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
   if (isRateLimited(clientId, allowance)) {
     throw new PublicError(429, "That's a lot of requests. Wait a minute, then try again.");
   }

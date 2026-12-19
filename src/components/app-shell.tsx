@@ -34,8 +34,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </main>
       <div className="lg:fixed lg:top-1/2 lg:right-0 lg:z-10 lg:flex lg:-translate-y-1/2 lg:flex-col lg:items-end lg:gap-3">
-        <EventTab />
         <AskChat />
+        <EventTab />
       </div>
     </>
   );

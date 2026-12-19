@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, type ChangeEvent } from "react";
 import { SUPPORTED_EXTENSIONS } from "@/lib/parse";
 import type { Profile } from "@/lib/types";
@@ -21,8 +20,7 @@ function ownerOf({ name, subject }: Profile): string {
 
 export function ImportView() {
   const { state, dispatch } = useYear();
-  const router = useRouter();
-  const { addFiles, loadSample, isReading, messages, error } = useImport();
+  const { addFiles, isReading, messages, error } = useImport();
   const fileInput = useRef<HTMLInputElement>(null);
   const hasYear = state.entries.length > 0;
 
@@ -36,10 +34,6 @@ export function ImportView() {
     void addFiles([...(event.target.files ?? [])]);
     // Clearing the input lets the same file be chosen again after it is fixed.
     event.target.value = "";
-  };
-
-  const openSample = async () => {
-    if (await loadSample()) router.push("/overview");
   };
 
   return (
@@ -111,12 +105,7 @@ export function ImportView() {
         </div>
       )}
 
-      <HomeStarterCards
-        hasYear={hasYear}
-        isReading={isReading}
-        onLoadSample={() => void openSample()}
-        onChooseFiles={chooseFiles}
-      />
+      <HomeStarterCards hasYear={hasYear} isReading={isReading} onChooseFiles={chooseFiles} />
     </div>
   );
 }

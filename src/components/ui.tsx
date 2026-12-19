@@ -37,15 +37,13 @@ export function Button({ variant = "primary", isBusy = false, disabled, children
   );
 }
 
-interface ButtonLinkProps {
-  href: string;
+interface ButtonLinkProps extends ComponentProps<typeof Link> {
   variant?: ButtonVariant;
-  children: ReactNode;
 }
 
-export function ButtonLink({ href, variant = "primary", children }: ButtonLinkProps) {
+export function ButtonLink({ variant = "primary", children, ...props }: ButtonLinkProps) {
   return (
-    <Link href={href} className={`${BUTTON_BASE} ${BUTTON_STYLES[variant]}`}>
+    <Link {...props} className={`${BUTTON_BASE} ${BUTTON_STYLES[variant]}`}>
       {children}
     </Link>
   );

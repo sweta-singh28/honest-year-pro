@@ -2,49 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePrivateTerms, shareableFingerprint } from "@/lib/privacy";
 import type { Entry } from "@/lib/types";
 import { yearStateSchema } from "@/server/saved-state";
-import { findSharedStory, saveYear, shareStory } from "@/server/saved-years";
+import { openAccount, signUp } from "@/server/accounts";
+import { deleteYear, findSharedStory, saveYear, shareStory, stopSharing } from "@/server/saved-years";
 import { initialState, type YearState } from "@/state/year-state";
+import { createFakeD1 } from "./fake-d1";
 import { makeEntry, makeInsight, makePlan } from "./helpers";
 
-const OWNER = "7d9f2f0e-1111-4222-8333-444455556666";
 const LINK = "0b0e7c3a-1111-4222-8333-444455556666";
+const OWNER = { email: "owner@example.com", password: "long-enough-1" };
 
-/** Stands in for Supabase: remembers every write and answers reads from `rows`. */
-const fake = vi.hoisted(() => ({
-  userId: null as string | null,
-  rows: {} as Record<string, unknown>,
-  writes: [] as { table: string; kind: "upsert" | "delete"; row?: Record<string, unknown> }[],
+const browser = vi.hoisted(() => ({ cookies: new Map<string, string>(), env: {} as { DB?: unknown } }));
+
+vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: browser.env }) }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) => (browser.cookies.has(name) ? { value: browser.cookies.get(name) } : undefined),
+    set: (name: string, value: string) => browser.cookies.set(name, value),
+    delete: (name: string) => browser.cookies.delete(name),
+  }),
 }));
-
-vi.mock("@/server/supabase", () => {
-  const from = (table: string) => {
-    const read = { maybeSingle: async () => ({ data: fake.rows[table] ?? null, error: null }) };
-    return {
-      select: () => ({ eq: () => read }),
-      delete: () => ({
-        eq: async () => {
-          fake.writes.push({ table, kind: "delete" });
-          return { error: null };
-        },
-      }),
-      upsert: (row: Record<string, unknown>) => {
-        fake.writes.push({ table, kind: "upsert", row });
-        const single = async () => ({ data: { id: "0b0e7c3a-1111-4222-8333-444455556666" }, error: null });
-        return Object.assign(Promise.resolve({ error: null }), { select: () => ({ single }) });
-      },
-    };
-  };
-  const auth = {
-    getClaims: async () => ({ data: fake.userId && { claims: { sub: fake.userId, email: "asha@example.com" } } }),
-  };
-  return {
-    isDatabaseConfigured: () => true,
-    createVisitorDatabase: async () => ({ auth, from }),
-    createPublicDatabase: () => ({
-      rpc: () => ({ maybeSingle: async () => ({ data: fake.rows.shared_story ?? null, error: null }) }),
-    }),
-  };
-});
 
 function makeYear(entries: Entry[] = [makeEntry()], privateTerms = ""): YearState {
   return {
@@ -66,10 +42,12 @@ function makeYear(entries: Entry[] = [makeEntry()], privateTerms = ""): YearStat
   };
 }
 
-beforeEach(() => {
-  fake.userId = OWNER;
-  fake.rows = {};
-  fake.writes = [];
+let database: ReturnType<typeof createFakeD1>;
+beforeEach(async () => {
+  database = createFakeD1();
+  browser.cookies.clear();
+  browser.env = { DB: database };
+  await signUp(OWNER);
 });
 
 describe("yearStateSchema", () => {
@@ -84,66 +62,79 @@ describe("yearStateSchema", () => {
 });
 
 describe("saveYear", () => {
-  it("stores the year under the signed-in account and keeps a current story shared", async () => {
-    const state = makeYear();
+  it("keeps one year per account and keeps a current story shared", async () => {
+    await saveYear({ state: makeYear() });
+    const { sharedStoryId } = await shareStory();
+    const state = { ...makeYear(), isPlanStale: true };
     expect((await saveYear({ state })).canStayShared).toBe(true);
-    expect(fake.writes).toEqual([
-      { table: "saved_years", kind: "upsert", row: expect.objectContaining({ user_id: OWNER, state }) },
-    ]);
+    expect(database.count("saved_years")).toBe(1);
+    expect(await openAccount()).toMatchObject({ saved: { state }, sharedStoryId });
   });
 
-  it("turns off the public link before saving a year whose privacy choices changed", async () => {
-    const state = { ...makeYear(), privateTerms: "walk" };
-    expect((await saveYear({ state })).canStayShared).toBe(false);
-    expect(fake.writes.map(({ table, kind }) => `${kind} ${table}`)).toEqual([
-      "delete shared_stories",
-      "upsert saved_years",
-    ]);
+  it("turns off the public link when the privacy choices changed", async () => {
+    await saveYear({ state: makeYear() });
+    const { sharedStoryId } = await shareStory();
+    expect((await saveYear({ state: { ...makeYear(), privateTerms: "walk" } })).canStayShared).toBe(false);
+    expect(await findSharedStory(sharedStoryId)).toBeNull();
   });
 
   it("refuses a visitor who isn't signed in", async () => {
-    fake.userId = null;
+    browser.cookies.clear();
     await expect(saveYear({ state: makeYear() })).rejects.toMatchObject({ status: 401 });
-    expect(fake.writes).toEqual([]);
+    expect(database.count("saved_years")).toBe(0);
+  });
+});
+
+describe("deleteYear", () => {
+  it("removes the year and its public link, but not the account", async () => {
+    await saveYear({ state: makeYear() });
+    const { sharedStoryId } = await shareStory();
+    await deleteYear();
+    expect(await findSharedStory(sharedStoryId)).toBeNull();
+    expect(await openAccount()).toMatchObject({ account: { email: OWNER.email }, saved: null, sharedStoryId: null });
   });
 });
 
 describe("shareStory", () => {
-  it("publishes the saved story without entry IDs", async () => {
-    fake.rows.saved_years = { state: makeYear() };
-    expect(await shareStory()).toEqual({ sharedStoryId: LINK });
-    const { row } = fake.writes[0];
-    expect(row?.story).toMatchObject({ title: "A walking year" });
-    expect(JSON.stringify(row?.story)).not.toContain("E1");
+  it("publishes the saved story without entry IDs, and keeps its link when shared again", async () => {
+    await saveYear({ state: makeYear() });
+    const { sharedStoryId } = await shareStory();
+    const shared = await findSharedStory(sharedStoryId);
+    expect(shared).toMatchObject({ year: 2026, story: { title: "A walking year" } });
+    expect(JSON.stringify(shared)).not.toContain("E1");
+    expect(await shareStory()).toEqual({ sharedStoryId });
   });
 
   it("checks private words again before publishing", async () => {
     const year = makeYear([makeEntry({ text: "Quiet day." })], "Rohan");
     year.story!.story.chapters[0].body = "Rohan came along.";
-    fake.rows.saved_years = { state: year };
-    await shareStory();
-    expect(JSON.stringify(fake.writes[0].row?.story)).not.toContain("Rohan");
+    await saveYear({ state: year });
+    const { sharedStoryId } = await shareStory();
+    expect(JSON.stringify(await findSharedStory(sharedStoryId))).not.toContain("Rohan");
   });
 
   it.each([
-    ["the story is out of date", { state: { ...makeYear(), privateTerms: "walk" } }],
-    ["no story was written", { state: { ...makeYear(), story: null } }],
-    ["nothing is saved", undefined],
-  ])("refuses when %s", async (_, saved) => {
-    fake.rows.saved_years = saved;
+    ["the story is out of date", { ...makeYear(), privateTerms: "walk" }],
+    ["no story was written", { ...makeYear(), story: null }],
+    ["nothing is saved", null],
+  ])("refuses when %s", async (_, state) => {
+    if (state) await saveYear({ state });
     await expect(shareStory()).rejects.toMatchObject({ status: 409 });
-    expect(fake.writes).toEqual([]);
+    expect(database.count("shared_stories")).toBe(0);
+  });
+});
+
+describe("stopSharing", () => {
+  it("turns the link off", async () => {
+    await saveYear({ state: makeYear() });
+    const { sharedStoryId } = await shareStory();
+    await stopSharing();
+    expect(await findSharedStory(sharedStoryId)).toBeNull();
   });
 });
 
 describe("findSharedStory", () => {
-  it("returns the story behind a link", async () => {
-    const { story } = makeYear().story!;
-    fake.rows.shared_story = { year: 2026, story };
-    expect((await findSharedStory(LINK))?.story.title).toBe("A walking year");
-  });
-
-  it("returns null for a link that is malformed or was turned off", async () => {
+  it("returns null for a link that is malformed or unknown", async () => {
     expect(await findSharedStory("not-a-link")).toBeNull();
     expect(await findSharedStory(LINK)).toBeNull();
   });

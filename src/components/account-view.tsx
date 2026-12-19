@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -7,39 +8,52 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/account";
 import { useAccount } from "@/state/account-context";
 import { useTask } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
+import { YearOrbit } from "./art";
 import { ConfirmButton } from "./confirm-button";
-import { Button, ErrorMessage, PageHeader } from "./ui";
+import { LeadCard } from "./lead-card";
+import { Button, ButtonLink, ErrorMessage } from "./ui";
 
 export function AccountView() {
   const { isAvailable, account } = useAccount();
   if (account) return <AccountDetails email={account.email} />;
-  if (isAvailable) return <SignInForm />;
+  if (isAvailable) return <SignInCard />;
   return (
-    <PageHeader title="Guest mode">
-      Accounts aren&apos;t set up on this site. Every other feature works without one.
-    </PageHeader>
+    <LeadCard title="Guest mode">
+      <p className="mb-5 text-lg">Accounts aren&apos;t set up on this site. Every other feature works without one.</p>
+      <ButtonLink href="/" variant="bright">
+        Go to Home
+      </ButtonLink>
+    </LeadCard>
   );
 }
 
 const MODES = {
-  signIn: { title: "Welcome back", submit: "Sign in", other: "Create an account", autoComplete: "current-password" },
-  signUp: {
-    title: "Keep your year",
-    submit: "Create account",
-    other: "I have an account",
-    autoComplete: "new-password",
-  },
+  signIn: { label: "Sign in", autoComplete: "current-password" },
+  signUp: { label: "Create account", autoComplete: "new-password" },
 } as const;
+type Mode = keyof typeof MODES;
+
+function SignInCard() {
+  return (
+    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-card bg-surface lg:min-h-144 lg:grid-cols-2">
+      <section className="hero relative flex flex-col justify-end overflow-hidden rounded-none p-6 sm:p-9">
+        <YearOrbit className="mx-auto mb-auto size-80 max-lg:hidden" />
+        <h1 className="text-3xl leading-tight font-medium sm:text-5xl">Keep your year</h1>
+        <p className="mt-2 text-lg">Saved as you work. Only you can open it.</p>
+      </section>
+      <SignInForm />
+    </div>
+  );
+}
 
 function SignInForm() {
   const { signIn, signUp } = useAccount();
   const { getState } = useYear();
   const { run, isPending, error } = useTask();
   const router = useRouter();
-  const [mode, setMode] = useState<keyof typeof MODES>("signIn");
+  const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { title, submit, other, autoComplete } = MODES[mode];
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -51,12 +65,9 @@ function SignInForm() {
   };
 
   return (
-    <div className="mx-auto max-w-md py-4 sm:py-10">
-      <header className="mb-6 text-center">
-        <h1 className="text-3xl leading-tight font-medium sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-muted">Your year saves as you work. Only you can open it.</p>
-      </header>
-      <form onSubmit={onSubmit} className="card space-y-5">
+    <div className="flex flex-col justify-center gap-6 p-5 sm:p-9">
+      <ModeSwitch mode={mode} onChange={setMode} />
+      <form onSubmit={onSubmit} className="space-y-5">
         <div>
           <label className="label" htmlFor="email">
             Email
@@ -71,42 +82,78 @@ function SignInForm() {
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
-        <div>
-          <label className="label" htmlFor="password">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            required
-            minLength={MIN_PASSWORD_LENGTH}
-            maxLength={72}
-            autoComplete={autoComplete}
-            aria-describedby="password-hint"
-            className="field"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <p id="password-hint" className="mt-1 text-sm text-muted">
-            At least {MIN_PASSWORD_LENGTH} characters.
-          </p>
-        </div>
+        <PasswordField value={password} onChange={setPassword} autoComplete={MODES[mode].autoComplete} />
         <ErrorMessage>{error}</ErrorMessage>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="grid">
           <Button type="submit" isBusy={isPending}>
-            {submit}
-          </Button>
-          <Button variant="secondary" onClick={() => setMode(mode === "signIn" ? "signUp" : "signIn")}>
-            {other}
+            {MODES[mode].label}
           </Button>
         </div>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">
-        You can also{" "}
-        <Link href="/" className="link">
-          continue as a guest
-        </Link>
-        , without saving or story links.
+      <Link href="/" className="link w-fit self-center text-sm">
+        Continue as a guest
+      </Link>
+    </div>
+  );
+}
+
+function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
+  return (
+    <div role="group" aria-label="New or returning" className="grid grid-cols-2 gap-1 rounded-full bg-tonal p-1">
+      {(Object.keys(MODES) as Mode[]).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === mode}
+          onClick={() => onChange(option)}
+          className="min-h-10 rounded-full text-sm font-medium transition-colors aria-pressed:bg-highlight"
+        >
+          {MODES[option].label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+interface PasswordFieldProps {
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: string;
+}
+
+function PasswordField({ value, onChange, autoComplete }: PasswordFieldProps) {
+  const [isShown, setIsShown] = useState(false);
+  const Icon = isShown ? EyeOff : Eye;
+
+  return (
+    <div>
+      <label className="label" htmlFor="password">
+        Password
+      </label>
+      <div className="relative">
+        <input
+          id="password"
+          type={isShown ? "text" : "password"}
+          required
+          minLength={MIN_PASSWORD_LENGTH}
+          maxLength={72}
+          autoComplete={autoComplete}
+          aria-describedby="password-hint"
+          className="field pr-12"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <button
+          type="button"
+          aria-label={isShown ? "Hide password" : "Show password"}
+          onClick={() => setIsShown(!isShown)}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-xl text-muted hover:text-ink"
+        >
+          <Icon aria-hidden="true" className="size-4.5" />
+        </button>
+      </div>
+      <p id="password-hint" className="mt-1.5 text-sm text-muted">
+        At least {MIN_PASSWORD_LENGTH} characters.
       </p>
     </div>
   );
@@ -126,31 +173,37 @@ function AccountDetails({ email }: { email: string }) {
 
   return (
     <>
-      <PageHeader title="Your account">Signed in as {email}.</PageHeader>
-      <div className="card max-w-3xl space-y-5">
-        <p>Your year is saved as you work, so you can open it on any device. Only you can open it.</p>
-        {hidden > 0 && (
-          <p>
-            {hidden} {hidden === 1 ? "entry is" : "entries are"} hidden from the AI. They aren&apos;t saved, so they
-            disappear when you sign out.
-          </p>
+      <LeadCard title="Your account">
+        <p className="mb-5 text-lg break-words">Signed in as {email}</p>
+        <Button variant="bright" onClick={() => run(leave)} isBusy={isPending}>
+          Sign out
+        </Button>
+        {error && (
+          <div className="composer mt-4 px-4 pb-3">
+            <ErrorMessage>{error}</ErrorMessage>
+          </div>
         )}
-        <div className="flex flex-wrap gap-3">
-          <Button onClick={() => run(leave)} isBusy={isPending}>
-            Sign out
-          </Button>
-          <ConfirmButton
-            variant="secondary"
-            question="Delete your account?"
-            detail="This also deletes your saved year and your story link. You can't undo it."
-            confirmLabel="Delete it"
-            onConfirm={deleteAccount}
-          >
-            Delete account
-          </ConfirmButton>
+      </LeadCard>
+      <section className="card mt-4 flex flex-wrap items-center justify-between gap-4 sm:p-7">
+        <div className="max-w-2xl">
+          <p>Your year is saved as you work. Open it on any device.</p>
+          {hidden > 0 && (
+            <p className="mt-1 text-sm text-muted">
+              {hidden} {hidden === 1 ? "entry is" : "entries are"} hidden from the AI. They aren&apos;t saved, so they
+              disappear when you sign out.
+            </p>
+          )}
         </div>
-        <ErrorMessage>{error}</ErrorMessage>
-      </div>
+        <ConfirmButton
+          variant="secondary"
+          question="Delete your account?"
+          detail="This also deletes your saved year and your story link. You can't undo it."
+          confirmLabel="Delete it"
+          onConfirm={deleteAccount}
+        >
+          Delete account
+        </ConfirmButton>
+      </section>
     </>
   );
 }

@@ -21,8 +21,9 @@ function readTime(value: string | undefined): IcsTime | null {
   };
 }
 
+/** Reads every escape in one pass, so an escaped backslash before an "n" isn't taken for a line break. */
 function unescapeText(value: string): string {
-  return value.replace(/\\n/gi, " ").replace(/\\([,;\\])/g, "$1").trim();
+  return value.replace(/\\([,;\\n])/gi, (_, escaped: string) => (escaped.toLowerCase() === "n" ? " " : escaped)).trim();
 }
 
 function readFields(block: string): Map<string, string> {

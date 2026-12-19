@@ -13,6 +13,7 @@ export const VISIBILITIES = ["shareable", "private", "excluded"] as const;
 export const STRENGTHS = ["thin", "moderate", "strong"] as const;
 export const INSIGHT_KINDS = ["pattern", "turning_point", "blind_spot"] as const;
 export const STORY_TONES = ["warm", "plain", "playful"] as const;
+export const QUARTERS = ["Q1", "Q2", "Q3", "Q4"] as const;
 
 /** One dated fact from the user's year. Every insight must point back to these. */
 export const entrySchema = z.object({
@@ -85,19 +86,30 @@ export interface ChallengeResult {
   insight: Insight;
 }
 
+export type Quarter = (typeof QUARTERS)[number];
+
 export interface Goal {
+  /** Stays the same when the goal is edited or moved. */
+  id: string;
   title: string;
   why: string;
   insightIds: string[];
   firstStep: string;
+  isFirstStepDone: boolean;
   weeklyHours: number;
-  quarter: "Q1" | "Q2" | "Q3" | "Q4";
+  quarter: Quarter;
   measure: string;
   risk: string;
 }
 
+/** The parts of a goal the user can change. */
+export type GoalDraft = Pick<Goal, "title" | "firstStep" | "weeklyHours" | "quarter">;
+
 export interface Plan {
+  id: string;
   summary: string;
+  /** The time the user said they have. Null in plans saved before this was kept. */
+  hoursPerWeek: number | null;
   goals: Goal[];
   /** Good ideas that did not fit the user's weekly hours. */
   parked: Goal[];

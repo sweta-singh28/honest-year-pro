@@ -78,12 +78,20 @@ export async function buildPlan(request: RequestFor<"plan">): Promise<Plan> {
 
   const reply = await generateStructured(planPrompt(profile, cited, active, hoursPerWeek, focus), replies.plan);
   const knownInsights = new Set(active.map((insight) => insight.id));
-  const goals = reply.goals.map((goal) => ({
+  const goals = reply.goals.map((goal, position) => ({
     ...goal,
+    id: `G${position + 1}`,
+    isFirstStepDone: false,
     insightIds: [...new Set(goal.insightIds)].filter((id) => knownInsights.has(id)),
   }));
 
-  return { summary: reply.summary, stopDoing: reply.stopDoing, ...fitToBudget(goals, hoursPerWeek) };
+  return {
+    id: crypto.randomUUID(),
+    summary: reply.summary,
+    stopDoing: reply.stopDoing,
+    hoursPerWeek,
+    ...fitToBudget(goals, hoursPerWeek),
+  };
 }
 
 export async function writeStory({ profile, entries, highlights, tone }: RequestFor<"story">): Promise<Story> {

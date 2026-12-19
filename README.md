@@ -12,7 +12,7 @@ A GenAI year-in-review analyst for the PromptWars Warm-up Challenge. It turns a 
 | A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a warning for thin months. |
 | Ask anything about the year | **Ask**: cited answers with follow-up questions. |
 | Challenge or reshape the conclusions | **I disagree**: Gemini rechecks the evidence, then keeps, revises or withdraws the insight. You can also drop or restore one yourself. |
-| A realistic plan for the year ahead | **Plan**: goals sized to your spare hours. Anything that doesn't fit is parked. |
+| A realistic plan for the year ahead | **Plan**: goals sized to your spare hours. Anything that doesn't fit is parked. Edit, remove or tick goals, see at once if a quarter no longer fits, and add the plan to your calendar. |
 | A shareable story without private details | **Story**: written only from entries you left shareable. |
 
 ## Try it in two minutes

@@ -1,5 +1,17 @@
 import { dominantYear } from "@/lib/evidence";
-import type { Analysis, Answer, ChallengeResult, Entry, Insight, Plan, Profile, Story, Visibility } from "@/lib/types";
+import type {
+  Analysis,
+  Answer,
+  ChallengeResult,
+  Entry,
+  Goal,
+  GoalDraft,
+  Insight,
+  Plan,
+  Profile,
+  Story,
+  Visibility,
+} from "@/lib/types";
 
 export interface Turn {
   question: string;
@@ -40,6 +52,10 @@ export type YearAction =
   | { type: "challenged"; note: Entry; result: ChallengeResult }
   | { type: "insightStatusChanged"; id: string; status: Insight["status"] }
   | { type: "planned"; plan: Plan }
+  | { type: "goalEdited"; id: string; draft: GoalDraft }
+  | { type: "firstStepTicked"; id: string; isDone: boolean }
+  | { type: "goalRemoved"; id: string }
+  | { type: "goalUnparked"; id: string }
   | { type: "storyWritten"; story: SavedStory };
 
 export const initialState: YearState = {
@@ -55,6 +71,31 @@ export const initialState: YearState = {
   story: null,
 };
 
+type SavedGoal = Omit<Goal, "id" | "isFirstStepDone"> & Partial<Goal>;
+type SavedPlan = Omit<Plan, "id" | "hoursPerWeek" | "goals" | "parked"> &
+  Partial<Pick<Plan, "id" | "hoursPerWeek">> & { goals: SavedGoal[]; parked: SavedGoal[] };
+export type SavedState = Partial<Omit<YearState, "plan">> & { plan?: SavedPlan | null };
+
+function upgradePlan(plan: SavedPlan): Plan {
+  const upgradeGoal = (goal: SavedGoal, position: number): Goal => ({
+    id: `G${position + 1}`,
+    isFirstStepDone: false,
+    ...goal,
+  });
+  return {
+    id: crypto.randomUUID(),
+    hoursPerWeek: null,
+    ...plan,
+    goals: plan.goals.map(upgradeGoal),
+    parked: plan.parked.map((goal, position) => upgradeGoal(goal, plan.goals.length + position)),
+  };
+}
+
+/** Fills in what a year saved by an older version of the app doesn't have yet. */
+export function upgradeState(saved: SavedState): YearState {
+  return { ...initialState, ...saved, plan: saved.plan ? upgradePlan(saved.plan) : null };
+}
+
 /** Marks everything the AI wrote as out of date after its source changed. */
 function withStaleResults(state: YearState): YearState {
   return { ...state, isAnalysisStale: state.analysis !== null, isPlanStale: state.plan !== null };
@@ -64,6 +105,17 @@ function replaceInsight(state: YearState, id: string, update: (insight: Insight)
   if (!state.analysis) return state;
   const insights = state.analysis.insights.map((insight) => (insight.id === id ? update(insight) : insight));
   return { ...state, analysis: { ...state.analysis, insights }, isPlanStale: state.plan !== null };
+}
+
+/** The user's own changes to the plan. They don't make it stale, because its sources are the same. */
+function changePlan(state: YearState, change: (plan: Plan) => Partial<Plan>): YearState {
+  return state.plan ? { ...state, plan: { ...state.plan, ...change(state.plan) } } : state;
+}
+
+function changeGoal(state: YearState, id: string, change: (goal: Goal) => Partial<Goal>): YearState {
+  return changePlan(state, ({ goals }) => ({
+    goals: goals.map((goal) => (goal.id === id ? { ...goal, ...change(goal) } : goal)),
+  }));
 }
 
 export function yearReducer(state: YearState, action: YearAction): YearState {
@@ -111,6 +163,21 @@ export function yearReducer(state: YearState, action: YearAction): YearState {
       return replaceInsight(state, action.id, (insight) => ({ ...insight, status: action.status }));
     case "planned":
       return { ...state, plan: action.plan, isPlanStale: false };
+    case "goalEdited":
+      return changeGoal(state, action.id, (goal) => ({
+        ...action.draft,
+        // A different first step hasn't been done yet.
+        isFirstStepDone: goal.isFirstStepDone && goal.firstStep === action.draft.firstStep,
+      }));
+    case "firstStepTicked":
+      return changeGoal(state, action.id, () => ({ isFirstStepDone: action.isDone }));
+    case "goalRemoved":
+      return changePlan(state, ({ goals }) => ({ goals: goals.filter((goal) => goal.id !== action.id) }));
+    case "goalUnparked":
+      return changePlan(state, ({ goals, parked }) => ({
+        goals: [...goals, ...parked.filter((goal) => goal.id === action.id)],
+        parked: parked.filter((goal) => goal.id !== action.id),
+      }));
     case "storyWritten":
       return { ...state, story: action.story };
   }

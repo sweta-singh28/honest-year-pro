@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-w-0 max-lg:mx-2 max-lg:mb-2 lg:my-3 lg:mr-3">
         <div className="min-h-[calc(100dvh-1.5rem)] rounded-3xl border border-line bg-surface">
           <TopBar pathname={pathname} />
-          <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 outline-none sm:px-8 sm:py-8">
+          <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-400 px-4 py-6 outline-none sm:px-8 sm:py-8">
             <SavedYearChoice />
             <div key={pathname} className="animate-enter">
               {needsYear ? isReady && <EmptyView pageName={current.label} /> : children}

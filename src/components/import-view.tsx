@@ -37,7 +37,7 @@ export function ImportView() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <section className="hero-wash pt-12 pb-6 sm:pt-16">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{greeting}</h1>

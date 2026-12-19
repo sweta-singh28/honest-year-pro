@@ -1,13 +1,12 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
-import type { ReactNode } from "react";
 import type { Analysis } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
-import { YearOrbit } from "./art";
 import { InsightAccordion } from "./insight-accordion";
+import { LeadCard } from "./lead-card";
 import { Button, ButtonLink, ErrorMessage, Notice, Progress } from "./ui";
 
 export function InsightsView() {
@@ -65,15 +64,5 @@ export function InsightsView() {
         <ButtonLink href="/plan">Build a plan</ButtonLink>
       </div>
     </>
-  );
-}
-
-function LeadCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="hero relative flex min-h-72 flex-col items-start justify-end overflow-hidden p-6 sm:p-9">
-      <YearOrbit className="absolute -top-4 right-4 size-80 max-lg:hidden" />
-      <h1 className="relative mb-6 max-w-2xl text-2xl leading-tight font-medium sm:text-4xl">{title}</h1>
-      {children}
-    </section>
   );
 }

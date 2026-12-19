@@ -17,10 +17,10 @@ import { storyToMarkdown } from "@/lib/story";
 import { STORY_TONES, type Story, type StoryTone } from "@/lib/types";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
-import { YearOrbit } from "./art";
+import { LeadCard } from "./lead-card";
 import { ShareLink } from "./share-link";
 import { StoryText } from "./story-text";
-import { Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
+import { Button, ErrorMessage, Notice, Progress } from "./ui";
 
 const TONE_LABELS: Record<StoryTone, string> = {
   warm: "Warm, for friends and family",
@@ -57,79 +57,53 @@ export function StoryView() {
 
   return (
     <>
-      <PageHeader title="A story worth sharing">The writer never sees anything you marked private.</PageHeader>
-
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-4 lg:order-last lg:sticky lg:top-24">
-          <section className="card space-y-5">
-            <ShareableCount shareable={shareable.length} leftOut={leftOut} />
-            <div>
-              <label className="label" htmlFor="tone">
-                Tone
-              </label>
-              <select
-                id="tone"
-                className="field"
-                value={tone}
-                onChange={(event) => setTone(event.target.value as StoryTone)}
-              >
-                {STORY_TONES.map((option) => (
-                  <option key={option} value={option}>
-                    {TONE_LABELS[option]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <Button onClick={writeStory} isBusy={isPending} disabled={shareable.length === 0}>
-                <PenLine aria-hidden="true" />
-                {saved ? "Write it again" : "Write my story"}
-              </Button>
-              <Progress isActive={isPending}>Writing your story.</Progress>
-              <ErrorMessage>{error}</ErrorMessage>
-            </div>
-          </section>
-          {isReadable && <ShareLink />}
+      <LeadCard title={isReadable ? saved.story.title : "A story worth sharing"}>
+        <div className="composer p-3">
+          <div className="flex flex-wrap gap-2">
+            <select
+              aria-label="Tone"
+              className="field w-auto grow rounded-full"
+              value={tone}
+              onChange={(event) => setTone(event.target.value as StoryTone)}
+            >
+              {STORY_TONES.map((option) => (
+                <option key={option} value={option}>
+                  {TONE_LABELS[option]}
+                </option>
+              ))}
+            </select>
+            <Button onClick={writeStory} isBusy={isPending} disabled={shareable.length === 0}>
+              <PenLine aria-hidden="true" />
+              {saved ? "Write it again" : "Write my story"}
+            </Button>
+          </div>
+          <div className="px-3">
+            <p className="mt-2 text-sm text-muted">
+              Uses {shareable.length} entries. {leftOut} left out.{" "}
+              <Link href="/evidence" className="link">
+                Change what&apos;s private
+              </Link>
+            </p>
+            <Progress isActive={isPending}>Writing your story.</Progress>
+            <ErrorMessage>{error}</ErrorMessage>
+          </div>
         </div>
+      </LeadCard>
 
-        <div className="min-w-0">
-          {isOutdated && <Notice>Your entries or privacy changed, so the old story is hidden. Write it again.</Notice>}
-          {isReadable && <StoryArticle story={saved.story} withheld={saved.withheld} />}
-          {!saved && <StoryPlaceholder year={profile.year} />}
+      {isOutdated && (
+        <div className="mt-4">
+          <Notice>Your entries or privacy changed, so the old story is hidden. Write it again.</Notice>
         </div>
-      </div>
+      )}
+      {isReadable && (
+        <>
+          <StoryArticle story={saved.story} withheld={saved.withheld} />
+          <div className="mt-5">
+            <ShareLink />
+          </div>
+        </>
+      )}
     </>
-  );
-}
-
-function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: number }) {
-  return (
-    <div>
-      <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-sunken p-4">
-          <dt className="text-sm">Can be used</dt>
-          <dd className="text-3xl font-medium tracking-tight tabular-nums">{shareable}</dd>
-        </div>
-        <div className="rounded-xl bg-sunken p-4">
-          <dt className="text-sm">Left out</dt>
-          <dd className="text-3xl font-medium tracking-tight tabular-nums">{leftOut}</dd>
-        </div>
-      </dl>
-      <Link href="/evidence" className="link mt-2 inline-block text-sm">
-        Change what&apos;s private
-      </Link>
-    </div>
-  );
-}
-
-/** Says what will appear here, so the page isn't blank before the first story. */
-function StoryPlaceholder({ year }: { year: number }) {
-  return (
-    <div className="hero relative flex min-h-96 flex-col justify-end overflow-hidden p-5 sm:p-8">
-      <YearOrbit className="absolute -top-8 -right-8 size-80 max-sm:hidden" />
-      <h2 className="relative text-3xl leading-tight font-medium sm:text-5xl">Your {year} goes here</h2>
-      <p className="relative mt-2 text-lg">Pick a tone and write it.</p>
-    </div>
   );
 }
 
@@ -149,9 +123,7 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
 
   return (
     <>
-      <article className="overflow-hidden rounded-card">
-        <StoryText story={story} />
-      </article>
+      <StoryText story={story} />
       {withheld > 0 && (
         <p className="mt-3 font-medium">{withheld} part(s) were removed because they contained a private word.</p>
       )}

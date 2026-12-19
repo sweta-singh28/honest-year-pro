@@ -1,12 +1,12 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { Goal, GoalDraft } from "@/lib/types";
 import { useYear } from "@/state/year-context";
 import { Citations } from "./citations";
 import { insightLink } from "./insight-kinds";
+import { ListRow } from "./list-row";
 import { PlanGoalForm } from "./plan-goal-form";
 import { Button } from "./ui";
 
@@ -16,7 +16,7 @@ interface GoalItemProps {
   onLeave: () => void;
 }
 
-/** One goal in two lines: what it is, and the first thing to do. The rest opens underneath. */
+/** One goal on one line. The first step, the reasons and the way to change it open underneath. */
 export function GoalItem({ goal, onLeave }: GoalItemProps) {
   const { dispatch } = useYear();
   // "closed" means the form was just open, so the Edit button takes the focus back.
@@ -33,41 +33,28 @@ export function GoalItem({ goal, onLeave }: GoalItemProps) {
     onLeave();
   };
 
-  if (form === "open") {
-    return (
-      <li className="py-5">
-        <PlanGoalForm goal={goal} onSave={save} onCancel={() => setForm("closed")} />
-      </li>
-    );
-  }
-
   return (
-    <li className="flex gap-4 py-5 sm:gap-6">
-      <span className="flex h-8 w-12 shrink-0 items-center justify-center rounded-full bg-highlight text-sm font-medium">
-        {goal.quarter}
-      </span>
-      <div className="min-w-0 grow">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-          <h3 className="text-lg leading-snug font-medium">{goal.title}</h3>
-          <p className="text-sm text-muted tabular-nums">{goal.weeklyHours}h a week</p>
-        </div>
-        <label className="mt-2 flex items-start gap-2.5 text-muted">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-5 shrink-0 accent-accent-strong"
-            checked={goal.isFirstStepDone}
-            onChange={(event) => dispatch({ type: "firstStepTicked", id: goal.id, isDone: event.target.checked })}
-          />
-          <span className={goal.isFirstStepDone ? "line-through" : ""}>
-            <span className="sr-only">First step: </span>
-            {goal.firstStep}
-          </span>
-        </label>
-        <details open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)} className="group mt-1">
-          <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-accent-strong hover:underline hover:underline-offset-4">
-            Why, or change it
-            <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
-          </summary>
+    <ListRow
+      title={goal.title}
+      note={`${goal.quarter}, ${goal.weeklyHours}h a week`}
+      isOpen={isOpen}
+      onToggle={() => setIsOpen(!isOpen)}
+    >
+      {form === "open" ? (
+        <PlanGoalForm goal={goal} onSave={save} onCancel={() => setForm("closed")} />
+      ) : (
+        <>
+          <label className="flex w-fit items-start gap-2.5">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-5 shrink-0 accent-accent-strong"
+              checked={goal.isFirstStepDone}
+              onChange={(event) => dispatch({ type: "firstStepTicked", id: goal.id, isDone: event.target.checked })}
+            />
+            <span className={goal.isFirstStepDone ? "text-muted line-through" : ""}>
+              <span className="font-medium">First step:</span> {goal.firstStep}
+            </span>
+          </label>
           <GoalReasons goal={goal} />
           <div className="mt-4 flex gap-2">
             <Button
@@ -82,9 +69,9 @@ export function GoalItem({ goal, onLeave }: GoalItemProps) {
               Remove
             </Button>
           </div>
-        </details>
-      </div>
-    </li>
+        </>
+      )}
+    </ListRow>
   );
 }
 
@@ -94,7 +81,7 @@ function GoalReasons({ goal }: { goal: Goal }) {
 
   return (
     <div className="max-w-3xl text-sm">
-      <p className="mt-1">{goal.why}</p>
+      <p className="mt-3">{goal.why}</p>
       <Citations ids={sources.flatMap((insight) => insight.evidenceIds)} />
       <dl className="mt-2 grid gap-x-6 gap-y-3 sm:grid-cols-2">
         <div>

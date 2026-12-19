@@ -27,14 +27,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </button>
       <SiteHeader pathname={pathname} />
-      <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-[83rem] px-3 pt-4 pb-24 outline-none sm:px-6">
+      <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-[89rem] px-3 pt-4 pb-24 outline-none sm:px-6 lg:px-18">
         <SavedYearChoice />
         <div key={pathname} className="animate-enter">
           {needsYear ? isReady && <EmptyView pageName={current.label} /> : children}
         </div>
       </main>
-      <EventTab />
-      <AskChat />
+      <div className="lg:fixed lg:top-1/2 lg:right-0 lg:z-10 lg:flex lg:-translate-y-1/2 lg:flex-col lg:items-end lg:gap-3">
+        <EventTab />
+        <AskChat />
+      </div>
     </>
   );
 }

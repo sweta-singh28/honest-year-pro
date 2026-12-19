@@ -1,16 +1,15 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type Ref } from "react";
 import { overBudget } from "@/lib/plan";
 import { LIMITS, type Plan } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
-import { YearOrbit } from "./art";
-import { CenteredMessage } from "./centered-message";
+import { LeadCard } from "./lead-card";
 import { PlanBoard } from "./plan-board";
 import { PlanCalendarButton } from "./plan-calendar-button";
-import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
+import { Button, ButtonLink, ErrorMessage, Notice, Progress } from "./ui";
 
 const DEFAULT_HOURS = 4;
 
@@ -22,13 +21,15 @@ export function PlanView() {
   const [hoursPerWeek, setHoursPerWeek] = useState(plan?.hoursPerWeek ?? DEFAULT_HOURS);
   const [focus, setFocus] = useState("");
   const nextYear = profile.year + 1;
-  const title = `A realistic ${nextYear}`;
 
   if (!analysis) {
     return (
-      <CenteredMessage title={title} text="Your plan is built from your insights, so find those first.">
-        <ButtonLink href="/insights">Find insights</ButtonLink>
-      </CenteredMessage>
+      <LeadCard title={`Plan a realistic ${nextYear}`}>
+        <p className="mb-5 text-lg">Your plan is built from your insights, so find those first.</p>
+        <ButtonLink href="/insights" variant="bright">
+          Find insights
+        </ButtonLink>
+      </LeadCard>
     );
   }
 
@@ -40,22 +41,12 @@ export function PlanView() {
 
   return (
     <>
-      <PageHeader title={title} actions={plan && <PlanCalendarButton key={plan.id} plan={plan} year={nextYear} />} />
-
-      <section className="hero grid items-end gap-x-12 gap-y-6 p-5 sm:p-8 lg:grid-cols-2">
-        <div className="flex h-full flex-col justify-end">
-          {!plan && <YearOrbit className="mb-auto -ml-3 size-40 max-lg:hidden" />}
-          <p
-            className={`font-medium tracking-tight text-balance ${plan ? "text-xl leading-snug sm:text-3xl sm:leading-tight" : "text-3xl leading-tight sm:text-5xl"}`}
-          >
-            {plan?.summary ?? `What do you want from ${nextYear}?`}
-          </p>
-        </div>
+      <LeadCard title={plan?.summary ?? `What do you want from ${nextYear}?`}>
         <form onSubmit={submit} className="composer p-3">
           <textarea
             aria-label={`What you want from ${nextYear} (optional)`}
             placeholder="More time with family, finish the portfolio, run a 10K"
-            rows={3}
+            rows={2}
             maxLength={LIMITS.question}
             value={focus}
             onChange={(event) => setFocus(event.target.value)}
@@ -84,7 +75,7 @@ export function PlanView() {
             <ErrorMessage>{error}</ErrorMessage>
           </div>
         </form>
-      </section>
+      </LeadCard>
 
       {plan && (
         <>
@@ -93,88 +84,37 @@ export function PlanView() {
               <Notice>Your insights changed. Build it again to update this plan.</Notice>
             </div>
           )}
-          <PlanDetails key={plan.id} plan={plan} />
+          <PlanDetails key={plan.id} plan={plan} nextYear={nextYear} />
         </>
       )}
     </>
   );
 }
 
-function PlanDetails({ plan }: { plan: Plan }) {
-  const { dispatch } = useYear();
-  const goalsHeading = useRef<HTMLHeadingElement>(null);
+function PlanDetails({ plan, nextYear }: { plan: Plan; nextYear: number }) {
+  const fit = useRef<HTMLDivElement>(null);
 
-  // Removing or moving a goal takes away the button that was pressed, so focus goes to the goals instead.
-  const focusGoals = () => goalsHeading.current?.focus();
-  const unparkGoal = (id: string) => {
-    dispatch({ type: "goalUnparked", id });
-    focusGoals();
-  };
+  // Removing or moving a goal takes away the button that was pressed, so focus goes to what changed instead.
+  const focusFit = () => fit.current?.focus();
 
   return (
     <>
-      <h2 ref={goalsHeading} tabIndex={-1} className="mt-8 text-2xl font-medium outline-none">
-        Goals
-      </h2>
-      <PlanFit plan={plan} />
-      {plan.goals.length > 0 && <PlanBoard goals={plan.goals} onGoalLeft={focusGoals} />}
-
-      <div className="mt-4 grid gap-4 lg:auto-cols-fr lg:grid-flow-col">
-        {plan.stopDoing.length > 0 && (
-          <SidePanel title="Stop doing">
-            <ul className="list-disc space-y-2 pl-5">
-              {plan.stopDoing.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </SidePanel>
-        )}
-        {plan.parked.length > 0 && (
-          <SidePanel title="Didn't fit your hours">
-            <ul className="divide-y divide-line">
-              {plan.parked.map((goal) => (
-                <li key={goal.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                  <div>
-                    <p>{goal.title}</p>
-                    <p className="text-sm text-muted">
-                      {goal.quarter}, {goal.weeklyHours}h a week
-                    </p>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    aria-label={`Move into plan: ${goal.title}`}
-                    onClick={() => unparkGoal(goal.id)}
-                  >
-                    Move into plan
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </SidePanel>
-        )}
-      </div>
-      <div className="mt-6">
+      <PlanFit ref={fit} plan={plan} />
+      <PlanBoard plan={plan} onGoalLeft={focusFit} />
+      <div className="mt-5 flex flex-wrap gap-2">
         <ButtonLink href="/story">Write your story</ButtonLink>
+        <PlanCalendarButton plan={plan} year={nextYear} />
       </div>
     </>
   );
 }
 
-function SidePanel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="card sm:p-7">
-      <h2 className="mb-3 text-lg font-medium">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 /** Checked again after every edit, so the plan never quietly asks for more time than there is. */
-function PlanFit({ plan: { goals, hoursPerWeek } }: { plan: Plan }) {
+function PlanFit({ ref, plan: { goals, hoursPerWeek } }: { ref: Ref<HTMLDivElement>; plan: Plan }) {
   const over = hoursPerWeek === null ? [] : overBudget(goals, hoursPerWeek);
 
   return (
-    <div role="status" className="mb-4">
+    <div ref={ref} tabIndex={-1} role="status" className="my-4 outline-none">
       {over.length > 0 ? (
         <Notice>
           {over.map(({ quarter, hours }) => (
@@ -185,7 +125,7 @@ function PlanFit({ plan: { goals, hoursPerWeek } }: { plan: Plan }) {
           <p>Change or remove a goal to make it fit.</p>
         </Notice>
       ) : (
-        <p className="text-muted">{fitMessage(goals.length, hoursPerWeek)}</p>
+        <p className="px-1 text-muted">{fitMessage(goals.length, hoursPerWeek)}</p>
       )}
     </div>
   );

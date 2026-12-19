@@ -9,9 +9,10 @@ import { useYear } from "@/state/year-context";
 import { EntryPrivacyCard } from "./entry-privacy-card";
 import { EntryRow } from "./entry-row";
 import { KIND_STYLES, KINDS_IN_ORDER } from "./kinds";
-import { Button, ButtonLink, Chip, PageHeader } from "./ui";
+import { LeadCard } from "./lead-card";
+import { Button, ButtonLink, Chip } from "./ui";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 12;
 
 export function EvidenceView() {
   const { state, dispatch } = useYear();
@@ -38,10 +39,11 @@ export function EvidenceView() {
 
   return (
     <>
-      <PageHeader
-        title="You decide what stays private"
-        actions={<ButtonLink href="/insights">Continue to insights</ButtonLink>}
-      />
+      <LeadCard title="You decide what stays private">
+        <ButtonLink href="/insights" variant="bright">
+          Continue to insights
+        </ButtonLink>
+      </LeadCard>
 
       <EntryPrivacyCard
         entries={state.entries}
@@ -50,7 +52,7 @@ export function EvidenceView() {
         onTermsChange={(privateTerms) => dispatch({ type: "privateTermsChanged", privateTerms })}
       />
 
-      <section className="card" aria-label="Entries">
+      <section className="card sm:p-7" aria-label="Entries">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative w-full sm:w-72">
             <Search

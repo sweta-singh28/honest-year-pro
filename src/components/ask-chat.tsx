@@ -19,7 +19,7 @@ const STARTERS = [
   "Where did my money go?",
 ];
 
-/** The round button in the corner of every page, and the chat it opens. Escape or a click outside closes it. */
+/** The round button on the right of every page, and the chat it opens. Escape or a click outside closes it. */
 export function AskChat() {
   const { profile, entries, turns } = useYear().state;
   const { openQuestion } = useAsk();
@@ -44,7 +44,7 @@ export function AskChat() {
         type="button"
         aria-label="Chat about your year"
         popoverTarget={ASK_CHAT_ID}
-        className="fixed right-4 bottom-4 z-10 flex size-14 items-center justify-center rounded-full bg-ink text-highlight shadow-float transition-transform hover:scale-105 sm:right-6 sm:bottom-6"
+        className="flex size-13 items-center justify-center rounded-full bg-highlight text-ink shadow-float transition-transform hover:scale-105 max-lg:fixed max-lg:right-4 max-lg:bottom-4 max-lg:z-10 lg:mr-2.5"
       >
         <MessageCircle aria-hidden="true" className="size-6" />
       </button>
@@ -54,7 +54,7 @@ export function AskChat() {
         role="dialog"
         aria-label="Chat about your year"
         onToggle={handleToggle}
-        className="fixed inset-auto right-4 bottom-21 m-0 h-[min(34rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card bg-surface text-sm text-ink shadow-float open:flex open:animate-enter sm:right-6 sm:bottom-23"
+        className="fixed inset-auto right-4 bottom-20 m-0 h-[min(34rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card bg-surface text-sm text-ink shadow-float open:flex open:animate-enter lg:top-1/2 lg:right-18 lg:bottom-auto lg:-translate-y-1/2"
       >
         <header className="flex items-center gap-2.5 p-3 pb-2 pl-4">
           <OrbitMark className="size-6" />

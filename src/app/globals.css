@@ -99,6 +99,11 @@
     @apply rounded-card bg-surface p-4 sm:p-5;
   }
 
+  /* A white card with one line for each item, the same on every page. */
+  .row-list {
+    @apply divide-y divide-line rounded-card bg-surface px-4 py-1 sm:px-7;
+  }
+
   .night {
     @apply bg-ink text-surface;
   }

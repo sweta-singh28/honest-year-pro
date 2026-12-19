@@ -15,7 +15,7 @@ export function EntryPrivacyCard({ entries, terms, privateTerms, onTermsChange }
   const heldBack = countOf("shareable") - shareable;
 
   return (
-    <section aria-label="Privacy" className="card mb-4 grid gap-x-12 gap-y-6 sm:p-7 lg:grid-cols-2">
+    <section aria-label="Privacy" className="card my-4 grid gap-x-12 gap-y-6 sm:p-7 lg:grid-cols-2">
       <dl className="grid grid-cols-3 gap-4">
         <PrivacyCount label="Shareable" count={shareable} />
         <PrivacyCount label="Private" count={countOf("private")} />

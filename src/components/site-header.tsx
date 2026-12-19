@@ -16,7 +16,7 @@ export function SiteHeader({ pathname }: { pathname: string }) {
   const isOpen = menuPath === pathname;
 
   return (
-    <header className="sticky top-0 z-10 px-3 pt-3 sm:px-6">
+    <header className="sticky top-0 z-10 px-3 pt-3 sm:px-6 lg:px-18">
       <div className="night mx-auto flex max-w-7xl flex-wrap items-center gap-2 rounded-[1.75rem] p-1.5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           href={START}

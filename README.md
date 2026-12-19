@@ -1,28 +1,29 @@
 # Honest Year
 
-A GenAI year-in-review analyst for the PromptWars Warm-up Challenge. It turns a person's or team's journals, calendars, expenses and project logs into insights you can check, a plan you can keep, and a story you can safely share.
+A GenAI year-in-review analyst built for PromptWars. It turns a person's or team's journals, calendars, expenses and project logs into insights you can check, a plan you can keep, and a story you can safely share.
 
 ## How it covers the brief
 
 | The brief asks for | Where it happens |
 |---|---|
-| Make sense of whatever the user brings | **Add your year**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. A sample year is built in. |
-| Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. |
+| Make sense of whatever the user brings | **Add data**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. A sample year is built in. |
+| Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. **Overview** charts the year by month, and picking a month shows which insights rest on it. |
 | Every insight tied to specific evidence | Each insight lists its entries. Open one to read the original text. |
 | A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a warning for thin months. |
 | Ask anything about the year | **Ask**: cited answers with follow-up questions. |
 | Challenge or reshape the conclusions | **I disagree**: Gemini rechecks the evidence, then keeps, revises or withdraws the insight. You can also drop or restore one yourself. |
 | A realistic plan for the year ahead | **Plan**: goals sized to your spare hours. Anything that doesn't fit is parked. Edit, remove or tick goals, see at once if a quarter no longer fits, and add the plan to your calendar. |
-| A shareable story without private details | **Story**: written only from entries you left shareable. |
+| A shareable story without private details | **Story**: written only from entries you left shareable. Share it as a public link that you can turn off. |
 
 ## Try it in two minutes
 
-1. Choose **Load sample year**, then **Check entries**.
-2. Under **Keep it private**, type `Rohan, therapy, salary`.
+1. Choose **Load sample year**. No account is needed.
+2. Open **Evidence** and, under **Keep it private**, type `Rohan, therapy, salary`.
 3. Open **Insights** and choose **Find insights**. Open a few entries to check the evidence.
 4. Choose **I disagree** on one insight and explain why.
 5. In **Ask**, try "Which months drained me most, and why?"
-6. Build a **Plan**, then write your **Story**.
+6. Build a **Plan**, change a goal, then write your **Story**.
+7. **Sign in** or create an account to save the year and share the story as a link.
 
 ## Run it
 
@@ -36,13 +37,21 @@ npm run dev
 
 Open http://localhost:3000.
 
+### Accounts (optional)
+
+Without a database the app runs in guest mode and hides everything about accounts. To turn accounts on:
+
+1. Create a [Supabase](https://supabase.com/) project.
+2. Open its **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and choose **Run**.
+3. Add the project URL as `SUPABASE_URL` and the publishable key as `SUPABASE_PUBLISHABLE_KEY`. The app never needs the secret key.
+
 | Command | What it does |
 |---|---|
 | `npm test` | Runs the unit tests. No API key needed. |
 | `npm run lint` and `npm run typecheck` | Check the code. |
 | `npm run build` | Makes the production build. |
 
-To deploy on Vercel, import the repository and set `GEMINI_API_KEY` in the project's environment variables.
+To deploy on Vercel, import the repository and set the same variables in the project's settings.
 
 ## How it works
 
@@ -50,14 +59,18 @@ To deploy on Vercel, import the repository and set `GEMINI_API_KEY` in the proje
 Browser                                    Server                        Gemini
 files -> entries with IDs -> privacy  ->   validate -> prompt       ->   structured JSON
 insights, answers, plan, story        <-   check citations, rate    <-
+
+signed in: the year, without          ->   check shape and owner    ->   Supabase
+hidden entries                                                           row level security
 ```
 
 | Folder | Responsibility |
 |---|---|
 | `src/lib` | Plain logic shared by browser and server: parsing, monthly totals, evidence ratings, privacy rules |
-| `src/server` | Gemini client, prompts, schemas, request checks, the five analyst tasks, and the PDF and photo reader |
+| `src/server` | Gemini client, prompts, schemas, request checks, the five analyst tasks, the PDF and photo reader, accounts and saving |
 | `src/app/api` | One thin route per task |
-| `src/state` | App state, kept in the browser tab |
+| `src/state` | The year in the browser tab, autosave and the visitor's account |
+| `supabase` | Tables, row rules and the two database functions |
 | `src/components` | One component per step, plus shared pieces |
 
 ### Decisions worth knowing
@@ -66,18 +79,25 @@ insights, answers, plan, story        <-   check citations, rate    <-
 - **Code does the sums.** Monthly totals are calculated before the prompt is written, so Gemini explains numbers and never adds them up.
 - **Privacy doesn't depend on the prompt.** Private entries are never sent to the story writer, and the server rejects a story request that contains one. The story writer also never sees the wording of your insights, because that could hint at private entries. If your privacy choices change, the old story is hidden until you write it again.
 - **Files stay in the browser where they can.** Text, calendar, CSV, Word and Excel files are read there. PDFs and photos need Gemini, so they are sent as soon as they are added, and the page says so next to the upload box. Gemini may only copy what is visible, and code checks every date it returns.
+- **Hidden means hidden.** Entries hidden from the AI are never saved either, and the server refuses a year that contains one.
+- **A share link can't leak.** The public page is made from the saved story, never from what the browser sends, and private words are checked again first. The link turns off by itself when entries or privacy choices change.
+- **Nothing is replaced silently.** If your account and this tab hold different years, the app asks which one to keep before it saves.
 - **One failure stays small.** Each step makes its own request. If the main model is busy, it is tried once more, then a second model takes over, and earlier results stay on screen.
 
 ### Security
 
-- The API key stays on the server.
-- Every request is checked for origin, size, rate and shape before it reaches Gemini.
+- The Gemini key stays on the server.
+- The database checks ownership itself with row level security, so a bug in the app can't open someone else's year. Public stories can only be opened by their exact link, never listed.
+- Sessions are kept in cookies that page scripts can't read.
+- Every request is checked for origin, size, rate and shape before it reaches Gemini or the database.
 - Uploaded text is treated as data in prompts and shown as plain text, never as HTML.
 - Server logs record the type of failure, never the user's entries.
 
 ## Limits
 
-- Your year is kept in the browser tab and disappears when you close it. There are no accounts or database.
+- As a guest, your year is kept in the browser tab and disappears when you close it.
+- An account holds one saved year. If it is open on two devices at once, the last change wins.
+- Passwords can't be reset yet.
 - Entries you don't hide are sent to Google's Gemini API. Check its data terms for your plan before using sensitive data.
 - The rate limit is held in memory, so each server instance counts separately.
 - Repeating calendar events are counted once. Dates such as 04/03/2026 are read day first.

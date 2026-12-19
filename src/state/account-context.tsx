@@ -43,6 +43,15 @@ function rememberSync(accountId: string, savedAt: string): void {
   }
 }
 
+/** A year loaded after this is a new one, even in the same tab. */
+function forgetSync(): void {
+  try {
+    sessionStorage.removeItem(SYNC_KEY);
+  } catch {
+    // Nothing was stored either.
+  }
+}
+
 function syncMark(accountId: string, savedAt: string): string {
   return `${accountId} ${new Date(savedAt).getTime()}`;
 }
@@ -104,6 +113,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AccountContextValue>(() => {
     const emptyTab = () => {
+      forgetSync();
       markSaved(initialState);
       dispatch({ type: "cleared" });
     };

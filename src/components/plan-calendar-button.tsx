@@ -21,7 +21,7 @@ export function PlanCalendarButton({ plan, year }: { plan: Plan; year: number })
         <CalendarPlus aria-hidden="true" />
         Add to calendar
       </Button>
-      <p role="status" className="text-sm text-ink/80">
+      <p role="status" className="text-sm text-muted">
         {status}
       </p>
     </div>

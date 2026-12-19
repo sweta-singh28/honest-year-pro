@@ -9,7 +9,7 @@ import { useYear } from "@/state/year-context";
 import { EntryPrivacyCard } from "./entry-privacy-card";
 import { EntryRow } from "./entry-row";
 import { KIND_STYLES, KINDS_IN_ORDER } from "./kinds";
-import { Accent, Button, ButtonLink, Chip, PageHeader } from "./ui";
+import { Button, ButtonLink, Chip, PageHeader } from "./ui";
 
 const PAGE_SIZE = 60;
 
@@ -39,11 +39,7 @@ export function EvidenceView() {
   return (
     <>
       <PageHeader
-        title={
-          <>
-            You decide what stays <Accent>private</Accent>
-          </>
-        }
+        title="You decide what stays private"
         actions={<ButtonLink href="/insights">Continue to insights</ButtonLink>}
       />
 

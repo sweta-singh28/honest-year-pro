@@ -10,7 +10,7 @@ import { HomeComposer } from "./home-composer";
 import { HomeProfileForm } from "./home-profile-form";
 import { HomeSources } from "./home-sources";
 import { HomeStarterCards } from "./home-starter-cards";
-import { Accent, ErrorMessage, Notice, Progress } from "./ui";
+import { ErrorMessage, Notice, Progress } from "./ui";
 
 export function ImportView() {
   const { state, dispatch } = useYear();
@@ -38,28 +38,19 @@ export function ImportView() {
   };
 
   return (
-    <div className="stagger flex flex-col gap-5">
-      <section className="pt-4 pb-2 sm:pt-10">
-        <div className="mx-auto max-w-4xl text-center">
-          {hasYear ? (
-            <h1 className="text-5xl leading-none font-medium tracking-tighter sm:text-7xl">
-              {greeting}
-              {name && (
-                <>
-                  , <Accent>{name}</Accent>
-                </>
-              )}
-            </h1>
-          ) : (
-            <>
-              <h1 className="text-5xl leading-none font-medium tracking-tighter sm:text-8xl">
-                Your year, in <Accent>hindsight</Accent>
-              </h1>
-              <p className="mt-5 text-lg text-ink/80 sm:text-xl">Drop in what you have. Get the honest version back.</p>
-            </>
-          )}
+    <div className="flex flex-col gap-4">
+      <section className="hero grid items-end gap-x-12 gap-y-6 p-5 sm:p-10 lg:min-h-112 lg:grid-cols-2">
+        <div>
+          <h1 className="text-4xl leading-[1.05] font-medium sm:text-6xl">
+            {hasYear ? greeting + (name && `, ${name}`) : "See what your year really said"}
+          </h1>
+          <p className="mt-4 text-lg">
+            {hasYear
+              ? "Add more, or pick up where you left off."
+              : "Add your notes. Get honest insights, each with proof."}
+          </p>
         </div>
-        <div className="mx-auto mt-10 max-w-3xl">
+        <div className="min-w-0">
           <HomeComposer
             isReading={isReading}
             onFiles={(files) => void addFiles(files)}
@@ -79,7 +70,7 @@ export function ImportView() {
             {messages.length > 0 && (
               <div className="mt-4">
                 <Notice>
-                  <ul className="text-sm">
+                  <ul className="text-sm text-ink">
                     {messages.map((message) => (
                       <li key={message}>{message}</li>
                     ))}
@@ -88,12 +79,16 @@ export function ImportView() {
               </div>
             )}
           </div>
-          <ErrorMessage>{error}</ErrorMessage>
+          {error && (
+            <div className="composer mt-4 px-4 pb-3">
+              <ErrorMessage>{error}</ErrorMessage>
+            </div>
+          )}
         </div>
       </section>
 
       {hasYear && (
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           <HomeSources entries={state.entries} year={state.profile.year} />
           <HomeProfileForm
             profile={state.profile}

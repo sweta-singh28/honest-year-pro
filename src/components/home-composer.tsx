@@ -42,12 +42,12 @@ export function HomeComposer({ isReading, onFiles, onChooseFiles }: HomeComposer
         }}
         onDragLeave={() => setIsOver(false)}
         onDrop={handleDrop}
-        className="composer relative p-3 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2"
+        className="composer relative p-3 outline-highlight has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2"
       >
         <textarea
           aria-label="Text to add"
           aria-describedby="add-help"
-          rows={3}
+          rows={4}
           required
           value={pasted}
           onChange={(event) => setPasted(event.target.value)}
@@ -78,12 +78,12 @@ export function HomeComposer({ isReading, onFiles, onChooseFiles }: HomeComposer
           </div>
         </div>
         {isOver && (
-          <p className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[inherit] bg-accent-soft text-xl font-medium">
+          <p className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[inherit] bg-highlight text-xl font-medium">
             Drop to add
           </p>
         )}
       </form>
-      <p id="add-help" className="mt-4 text-center text-sm text-ink/80">
+      <p id="add-help" className="mt-3 text-sm">
         Text files are read in your browser, up to 2 MB each. PDFs (up to 3 MB) and photos are sent to Gemini.
       </p>
     </>

@@ -1,1 +1,1 @@
-export const APP_NAME = "Hindsight";
+export const APP_NAME = "Orbit";

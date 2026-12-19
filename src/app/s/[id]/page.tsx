@@ -25,10 +25,10 @@ export default async function SharedStoryPage({ params }: SharedStoryPageProps) 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-14">
       <p className="mb-4 px-2 text-lg">A look back at {shared.year}</p>
-      <article className="overflow-hidden rounded-card shadow-float">
+      <article className="overflow-hidden rounded-card">
         <StoryText story={shared.story} titleAs="h1" />
       </article>
-      <p className="mt-8 px-2 text-sm text-ink/80">
+      <p className="mt-8 px-2 text-sm text-muted">
         Written with{" "}
         <Link href="/" className="link">
           {APP_NAME}

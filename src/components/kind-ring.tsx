@@ -15,8 +15,8 @@ export function KindRing({ months }: { months: MonthStats[] }) {
   };
 
   return (
-    <div className="flex grow flex-col items-center justify-evenly gap-6">
-      <div className="relative size-52">
+    <div className="flex grow flex-col items-center justify-evenly gap-5">
+      <div className="relative size-44">
         <svg aria-hidden="true" viewBox="0 0 100 100">
           {Array.from({ length: TICKS }, (_, tick) => {
             const kind = kindAt(tick);
@@ -30,25 +30,24 @@ export function KindRing({ months }: { months: MonthStats[] }) {
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 transform={`rotate(${(tick * 360) / TICKS} 50 50)`}
-                className={`animate-appear ${kind ? KIND_STYLES[kind].tone.stroke : "stroke-line"}`}
-                style={{ animationDelay: `${tick * 10}ms` }}
+                className={kind ? KIND_STYLES[kind].tone.stroke : "stroke-control"}
               />
             );
           })}
         </svg>
         <p className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-5xl font-medium tracking-tighter tabular-nums">
+          <span className="text-4xl font-medium tracking-tight tabular-nums">
             {formatNumber(totalOf(months, "entries"))}
           </span>
-          <span className="text-sm text-muted">entries</span>
+          <span className="text-sm text-surface/75">entries</span>
         </p>
       </div>
-      <ul className="w-full space-y-2.5 text-sm">
+      <ul className="w-full space-y-2 text-sm">
         {shares.map(({ kind, count, percent }) => (
           <li key={kind} className="flex items-center gap-2.5">
             <span className="size-2.5 rounded-full" style={{ background: KIND_STYLES[kind].tone.color }} />
             {KIND_STYLES[kind].label}
-            <span className="ml-auto text-muted tabular-nums">{Math.round(percent)}%</span>
+            <span className="ml-auto text-surface/75 tabular-nums">{Math.round(percent)}%</span>
             <span className="w-8 text-right font-medium tabular-nums">{count}</span>
           </li>
         ))}

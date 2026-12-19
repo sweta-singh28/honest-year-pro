@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Instrument_Serif } from "next/font/google";
+import { Google_Sans_Flex } from "next/font/google";
 import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/brand";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: "italic",
-  variable: "--font-instrument-serif",
-});
+const googleSans = Google_Sans_Flex({ subsets: ["latin"], variable: "--font-google-sans", adjustFontFallback: false });
 
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
@@ -20,16 +14,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${instrumentSerif.variable}`}>
-      <body>
-        <div aria-hidden="true" className="glow">
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        {children}
-      </body>
+    <html lang="en" className={googleSans.variable}>
+      <body>{children}</body>
     </html>
   );
 }

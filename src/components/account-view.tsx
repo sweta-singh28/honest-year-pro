@@ -52,8 +52,8 @@ function SignInForm() {
   return (
     <div className="mx-auto max-w-md py-4 sm:py-10">
       <header className="mb-6 text-center">
-        <h1 className="text-5xl leading-none font-medium tracking-tighter">{title}</h1>
-        <p className="mt-4 text-ink/80">Your year saves as you work. Only you can open it.</p>
+        <h1 className="text-3xl leading-tight font-medium sm:text-4xl">{title}</h1>
+        <p className="mt-2 text-muted">Your year saves as you work. Only you can open it.</p>
       </header>
       <form onSubmit={onSubmit} className="card space-y-5">
         <div>
@@ -100,7 +100,7 @@ function SignInForm() {
           </Button>
         </div>
       </form>
-      <p className="mt-5 text-center text-sm text-ink/80">
+      <p className="mt-5 text-center text-sm text-muted">
         You can also{" "}
         <Link href="/" className="link">
           continue as a guest

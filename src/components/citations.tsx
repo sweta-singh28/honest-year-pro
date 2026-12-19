@@ -1,31 +1,30 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 import { byDate } from "@/lib/evidence";
 import { formatDate, formatEntryText } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 import { useYear } from "@/state/year-context";
+import { IconTile } from "./icon-tile";
 import { KIND_STYLES } from "./kinds";
 
-interface CitationsProps {
-  ids: string[];
-  /** Extra context shown with the entries once they are open. */
-  children?: ReactNode;
+/** The entries that a claim rests on, oldest first. */
+export function useCitedEntries(ids: string[]): Entry[] {
+  const { entries } = useYear().state;
+  const wanted = new Set(ids);
+  return entries.filter((entry) => wanted.has(entry.id)).sort(byDate);
 }
 
-/** The evidence behind a claim: one button that opens the exact entries it rests on. */
-export function Citations({ ids, children }: CitationsProps) {
-  const { entries } = useYear().state;
+/** One button that opens the exact entries behind a claim. */
+export function Citations({ ids }: { ids: string[] }) {
+  const cited = useCitedEntries(ids);
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
-  const wanted = new Set(ids);
-  const cited = entries.filter((entry) => wanted.has(entry.id)).sort(byDate);
 
   if (cited.length === 0) return null;
-  const noun = cited.length === 1 ? "entry" : "entries";
   return (
-    <div className="mt-2">
+    <div>
       <button
         type="button"
         aria-expanded={isOpen}
@@ -33,36 +32,35 @@ export function Citations({ ids, children }: CitationsProps) {
         onClick={() => setIsOpen(!isOpen)}
         className="group inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-accent-strong hover:underline hover:underline-offset-4"
       >
-        {isOpen ? "Hide" : "Show"} {cited.length} {noun}
-        <ChevronDown aria-hidden="true" className="size-4 transition-transform group-aria-expanded:rotate-180" />
+        {isOpen ? "Hide" : "Show"} {cited.length} {cited.length === 1 ? "entry" : "entries"}
+        <ChevronDown aria-hidden="true" className="size-4 group-aria-expanded:rotate-180" />
       </button>
       <div id={panelId} hidden={!isOpen}>
-        <ul className="mt-1 max-h-96 divide-y overflow-y-auto divide-line rounded-2xl border border-line">
-          {cited.map((entry) => (
-            <CitedEntry key={entry.id} entry={entry} />
-          ))}
-        </ul>
-        {children}
+        <EntryList entries={cited} />
       </div>
     </div>
   );
 }
 
-function CitedEntry({ entry }: { entry: Entry }) {
-  const { date, kind, source, visibility } = entry;
-  const { label, Icon, tone } = KIND_STYLES[kind];
+export function EntryList({ entries }: { entries: Entry[] }) {
   return (
-    <li className="flex gap-3 p-3 text-sm">
-      <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${tone.wash} ${tone.text}`}>
-        <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      </span>
-      <div className="min-w-0">
-        <p className="break-words">{formatEntryText(entry)}</p>
-        <p className="mt-0.5 break-words text-muted">
-          <span className="font-medium text-ink tabular-nums">{formatDate(date)}</span>, {label}, {source}
-          {visibility === "private" && ", private"}
-        </p>
-      </div>
-    </li>
+    <ul className="max-h-80 divide-y divide-line overflow-y-auto rounded-xl bg-sunken px-3">
+      {entries.map((entry) => {
+        const { label, Icon, tone } = KIND_STYLES[entry.kind];
+        return (
+          <li key={entry.id} className="flex gap-3 py-3 text-sm">
+            <IconTile Icon={Icon} tone={tone} />
+            <div className="min-w-0">
+              <p className="wrap-break-word">{formatEntryText(entry)}</p>
+              <p className="mt-0.5 wrap-break-word text-muted">
+                <span className="font-medium text-ink tabular-nums">{formatDate(entry.date)}</span>, {label},{" "}
+                {entry.source}
+                {entry.visibility === "private" && ", private"}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

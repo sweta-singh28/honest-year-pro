@@ -39,7 +39,7 @@ export function YearGrid({ entries, year }: { entries: Entry[]; year: number }) 
     <details className="card group">
       <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-medium">
         Every number by month
-        <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" />
+        <ChevronDown aria-hidden="true" className="size-5 group-open:rotate-180" />
       </summary>
       <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={`${year} by month`}>
         <table className="w-full min-w-[46rem] border-separate border-spacing-1 text-sm tabular-nums">

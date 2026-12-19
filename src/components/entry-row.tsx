@@ -1,11 +1,12 @@
 import { formatDate, formatEntryText, formatNumber } from "@/lib/format";
 import type { Entry, Visibility } from "@/lib/types";
+import { IconTile } from "./icon-tile";
 import { KIND_STYLES } from "./kinds";
 
 const VISIBILITY_STYLES: Record<Visibility, { label: string; className: string }> = {
   shareable: { label: "Shareable", className: "border-transparent bg-tonal" },
-  private: { label: "Private", className: "border-transparent bg-expense/12 font-medium" },
-  excluded: { label: "Hidden from AI", className: "border-ink font-medium" },
+  private: { label: "Private", className: "border-transparent bg-highlight font-medium" },
+  excluded: { label: "Hidden from AI", className: "border-transparent bg-ink text-surface font-medium" },
 };
 
 interface EntryRowProps {
@@ -22,10 +23,8 @@ export function EntryRow({ entry, hasPrivateWord, onVisibilityChange }: EntryRow
   ].filter(Boolean);
 
   return (
-    <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-3 lg:grid-cols-[2.25rem_4rem_minmax(0,1fr)_7rem_10.5rem]">
-      <span className={`flex size-9 items-center justify-center rounded-2xl ${tone.wash} ${tone.text}`}>
-        <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-      </span>
+    <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-2.5 lg:grid-cols-[2.25rem_4rem_minmax(0,1fr)_7rem_10.5rem]">
+      <IconTile Icon={Icon} tone={tone} />
       <p className="pt-2 text-sm font-medium tabular-nums">{formatDate(entry.date)}</p>
       <div className="col-start-2 lg:col-start-auto lg:pt-1.5">
         <p className="wrap-break-word">{formatEntryText(entry)}</p>

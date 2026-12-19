@@ -1,7 +1,5 @@
-import { ArrowUpRight, CalendarDays, NotebookPen, ReceiptText } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowUpRight, CalendarDays, NotebookPen, ReceiptText, Orbit, type LucideIcon } from "lucide-react";
 import { AI_EXTENSIONS } from "@/lib/parse";
-import { YearMark } from "./year-mark";
 
 const FILE_STARTERS = [
   {
@@ -9,26 +7,20 @@ const FILE_STARTERS = [
     description: "Text, Word, PDF or photos",
     extensions: [".md", ".txt", ".docx", ...AI_EXTENSIONS],
     Icon: NotebookPen,
-    background: "from-[#1747d1] to-[#4f8dff]",
   },
   {
     title: "Calendar",
     description: "An .ics file",
     extensions: [".ics"],
     Icon: CalendarDays,
-    background: "from-[#07683a] to-[#1fae6b]",
   },
   {
     title: "Expenses",
     description: "CSV, Excel or receipts",
     extensions: [".csv", ".xlsx", ...AI_EXTENSIONS],
     Icon: ReceiptText,
-    background: "from-[#a3165f] to-[#f2559f]",
   },
 ];
-
-const CARD =
-  "group flex h-full min-h-40 w-full flex-col justify-between gap-6 rounded-card p-4 text-left shadow-card transition duration-300 ease-emphasized hover:-translate-y-1 hover:shadow-float disabled:cursor-not-allowed disabled:opacity-60 sm:p-6";
 
 interface HomeStarterCardsProps {
   /** The sample is only offered before there is a year, so it never mixes with someone's own entries. */
@@ -41,36 +33,28 @@ interface HomeStarterCardsProps {
 export function HomeStarterCards({ hasYear, isReading, onLoadSample, onChooseFiles }: HomeStarterCardsProps) {
   return (
     <section aria-label={hasYear ? "Add more" : "Ways to start"}>
-      <ul className={`stagger grid gap-4 ${hasYear ? "sm:grid-cols-3" : "grid-cols-2 lg:grid-cols-4"}`}>
+      <ul className={`grid gap-4 ${hasYear ? "sm:grid-cols-3" : "grid-cols-2 lg:grid-cols-4"}`}>
         {!hasYear && (
           <li>
-            <button type="button" onClick={onLoadSample} disabled={isReading} className={`${CARD} bg-surface`}>
-              <CardTop>
-                <YearMark className="size-9" />
-              </CardTop>
-              <span>
-                <span className="block text-xl font-medium tracking-tight">Load sample year</span>
-                <span className="block text-sm text-muted">The 2026 of Asha, a fictional designer</span>
-              </span>
-            </button>
+            <StarterCard
+              title="Load sample year"
+              description="The 2026 of Asha, a fictional designer"
+              Icon={Orbit}
+              isMain
+              disabled={isReading}
+              onClick={onLoadSample}
+            />
           </li>
         )}
-        {FILE_STARTERS.map(({ title, description, extensions, Icon, background }) => (
+        {FILE_STARTERS.map(({ title, description, extensions, Icon }) => (
           <li key={title}>
-            <button
-              type="button"
-              onClick={() => onChooseFiles(extensions)}
+            <StarterCard
+              title={title}
+              description={description}
+              Icon={Icon}
               disabled={isReading}
-              className={`${CARD} bg-linear-to-tr text-surface ${background}`}
-            >
-              <CardTop>
-                <Icon aria-hidden="true" className="size-9" strokeWidth={1.5} />
-              </CardTop>
-              <span>
-                <span className="block text-xl font-medium tracking-tight">{title}</span>
-                <span className="block text-sm">{description}</span>
-              </span>
-            </button>
+              onClick={() => onChooseFiles(extensions)}
+            />
           </li>
         ))}
       </ul>
@@ -78,14 +62,34 @@ export function HomeStarterCards({ hasYear, isReading, onLoadSample, onChooseFil
   );
 }
 
-function CardTop({ children }: { children: ReactNode }) {
+interface StarterCardProps {
+  title: string;
+  description: string;
+  Icon: LucideIcon;
+  /** The quickest way in, in the loud colour. */
+  isMain?: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}
+
+function StarterCard({ title, description, Icon, isMain = false, disabled, onClick }: StarterCardProps) {
   return (
-    <span className="flex items-start justify-between">
-      {children}
-      <ArrowUpRight
-        aria-hidden="true"
-        className="size-5 transition-transform duration-300 ease-emphasized group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-      />
-    </span>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex h-full min-h-32 w-full flex-col justify-between gap-5 rounded-card p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:p-5 ${
+        isMain ? "bg-highlight hover:bg-highlight/80" : "bg-surface hover:bg-sunken"
+      }`}
+    >
+      <span className="flex w-full items-start justify-between">
+        <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+        <ArrowUpRight aria-hidden="true" className="size-5" />
+      </span>
+      <span>
+        <span className="block text-lg leading-snug font-medium">{title}</span>
+        <span className={`block text-sm ${isMain ? "" : "text-muted"}`}>{description}</span>
+      </span>
+    </button>
   );
 }

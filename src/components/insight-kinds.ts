@@ -1,6 +1,5 @@
 import { EyeOff, Milestone, Repeat2, type LucideIcon } from "lucide-react";
 import type { Insight } from "@/lib/types";
-import { TONES, type Tone } from "./kinds";
 
 interface InsightKindStyle {
   kind: Insight["kind"];
@@ -10,7 +9,6 @@ interface InsightKindStyle {
   title: string;
   meaning: string;
   Icon: LucideIcon;
-  tone: Tone;
 }
 
 export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
@@ -20,7 +18,6 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     title: "Turning points",
     meaning: "When things changed",
     Icon: Milestone,
-    tone: TONES.blue,
   },
   {
     kind: "pattern",
@@ -28,7 +25,6 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     title: "Patterns",
     meaning: "What kept repeating",
     Icon: Repeat2,
-    tone: TONES.green,
   },
   {
     kind: "blind_spot",
@@ -36,10 +32,14 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     title: "Blind spots",
     meaning: "What you may have missed",
     Icon: EyeOff,
-    tone: TONES.pink,
   },
 ];
 
 export function insightKindStyle(kind: Insight["kind"]): InsightKindStyle {
   return INSIGHT_KIND_STYLES.find((style) => style.kind === kind) ?? INSIGHT_KIND_STYLES[0];
+}
+
+/** The address of the Insights page with one insight open. */
+export function insightLink(id: string): string {
+  return `/insights?show=${id}`;
 }

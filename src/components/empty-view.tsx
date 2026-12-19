@@ -1,6 +1,6 @@
 import { useImport } from "@/state/use-import";
 import { CenteredMessage } from "./centered-message";
-import { Accent, Button, ButtonLink, ErrorMessage } from "./ui";
+import { Button, ButtonLink, ErrorMessage } from "./ui";
 
 /** Shown on every page until there is a year to work with. */
 export function EmptyView({ pageName }: { pageName: string }) {
@@ -8,11 +8,7 @@ export function EmptyView({ pageName }: { pageName: string }) {
 
   return (
     <CenteredMessage
-      title={
-        <>
-          {pageName} needs a <Accent>year</Accent> first
-        </>
-      }
+      title={`${pageName} needs a year first`}
       text="Add your own, or open the 2026 of Asha, a fictional designer."
     >
       <div className="flex flex-wrap justify-center gap-3">

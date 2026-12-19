@@ -19,7 +19,7 @@ import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
 import { ShareLink } from "./share-link";
 import { StoryText } from "./story-text";
-import { Accent, Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
+import { Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const TONE_LABELS: Record<StoryTone, string> = {
   warm: "Warm, for friends and family",
@@ -56,18 +56,10 @@ export function StoryView() {
 
   return (
     <>
-      <PageHeader
-        title={
-          <>
-            A story worth <Accent>sharing</Accent>
-          </>
-        }
-      >
-        The writer never sees anything you marked private.
-      </PageHeader>
+      <PageHeader title="A story worth sharing">The writer never sees anything you marked private.</PageHeader>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-4 lg:order-last lg:sticky lg:top-28">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-4 lg:order-last lg:sticky lg:top-24">
           <section className="card space-y-5">
             <ShareableCount shareable={shareable.length} leftOut={leftOut} />
             <div>
@@ -113,13 +105,13 @@ function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: nu
   return (
     <div>
       <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded-2xl bg-calendar/10 p-4">
+        <div className="rounded-xl bg-highlight p-4">
           <dt className="text-sm">Can be used</dt>
-          <dd className="text-3xl font-medium tracking-tighter tabular-nums">{shareable}</dd>
+          <dd className="text-3xl font-medium tracking-tight tabular-nums">{shareable}</dd>
         </div>
-        <div className="rounded-2xl bg-tonal p-4">
+        <div className="rounded-xl bg-tonal p-4">
           <dt className="text-sm">Left out</dt>
-          <dd className="text-3xl font-medium tracking-tighter tabular-nums">{leftOut}</dd>
+          <dd className="text-3xl font-medium tracking-tight tabular-nums">{leftOut}</dd>
         </div>
       </dl>
       <Link href="/evidence" className="link mt-2 inline-block text-sm">
@@ -132,11 +124,9 @@ function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: nu
 /** Says what will appear here, so the page isn't blank before the first story. */
 function StoryPlaceholder({ year }: { year: number }) {
   return (
-    <div className="ember flex min-h-112 flex-col justify-end p-6 sm:p-12">
-      <h2 className="max-w-lg text-4xl leading-none font-medium tracking-tighter sm:text-6xl">
-        Your <Accent>{year}</Accent> goes here
-      </h2>
-      <p className="mt-4 text-lg">Pick a tone and write it.</p>
+    <div className="hero flex min-h-80 flex-col justify-end p-5 sm:p-8">
+      <h2 className="text-3xl leading-tight font-medium sm:text-5xl">Your {year} goes here</h2>
+      <p className="mt-2 text-lg">Pick a tone and write it.</p>
     </div>
   );
 }
@@ -157,7 +147,7 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
 
   return (
     <>
-      <article className="overflow-hidden rounded-card shadow-float">
+      <article className="overflow-hidden rounded-card">
         <StoryText story={story} />
       </article>
       {withheld > 0 && (
@@ -172,7 +162,7 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
           <Download aria-hidden="true" />
           Download
         </Button>
-        <p role="status" className="text-ink/80">
+        <p role="status" className="text-muted">
           {copyStatus}
         </p>
       </div>

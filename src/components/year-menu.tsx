@@ -7,7 +7,7 @@ import { ACCOUNT, START } from "./nav-items";
 import { ErrorMessage } from "./ui";
 
 const MENU_ID = "year-menu";
-const ITEM = "flex min-h-11 w-full items-center rounded-2xl px-4 text-left text-sm transition-colors hover:bg-tonal";
+const ITEM = "flex min-h-11 w-full items-center rounded-xl px-4 text-left text-sm transition-colors hover:bg-tonal";
 
 /** Whose year is open, where it is kept, and the way to clear it. The browser closes it on Escape or a click outside. */
 export function YearMenu() {
@@ -32,14 +32,14 @@ export function YearMenu() {
         type="button"
         popoverTarget={MENU_ID}
         aria-label={`${owner}, menu`}
-        className="flex size-11 items-center justify-center rounded-full bg-linear-135 from-[#a8125f] to-[#43107a] font-medium text-surface uppercase transition-transform hover:scale-105"
+        className="flex size-11 items-center justify-center rounded-full bg-surface font-medium text-ink uppercase transition-colors hover:bg-highlight"
       >
         {owner.charAt(0)}
       </button>
       <div
         id={MENU_ID}
         popover="auto"
-        className="fixed inset-auto top-20 right-3 m-0 w-72 rounded-card bg-surface p-2 text-ink shadow-float open:animate-enter sm:right-6 xl:right-[max(1.5rem,calc(50vw-40rem))]"
+        className="composer fixed inset-auto top-18 right-3 m-0 w-72 p-2 shadow-float sm:right-6 xl:right-[max(1.5rem,calc(50vw-40rem))]"
       >
         <div className="px-4 pt-3 pb-4">
           <p className="truncate text-lg font-medium">{owner}</p>

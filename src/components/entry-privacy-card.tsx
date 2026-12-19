@@ -18,10 +18,10 @@ export function EntryPrivacyCard({ entries, terms, privateTerms, onTermsChange }
     <div className="mb-4 grid gap-4 lg:grid-cols-2">
       <section aria-label="Privacy at a glance">
         <dl className="grid h-full grid-cols-3 gap-4 max-sm:gap-2">
-          <PrivacyCount label="Shareable" count={shareable} color="bg-calendar">
+          <PrivacyCount label="Shareable" count={shareable} color="bg-control">
             Can be in your story
           </PrivacyCount>
-          <PrivacyCount label="Private" count={countOf("private")} color="bg-expense">
+          <PrivacyCount label="Private" count={countOf("private")} color="bg-highlight">
             For your insights only
           </PrivacyCount>
           <PrivacyCount label="Hidden from AI" count={countOf("excluded")} color="bg-ink">
@@ -60,13 +60,13 @@ interface PrivacyCountProps {
 
 function PrivacyCount({ label, count, color, children }: PrivacyCountProps) {
   return (
-    <div className="card flex flex-col justify-between gap-4 max-sm:p-4">
+    <div className="card flex flex-col justify-between gap-4 max-sm:p-3">
       <dt className="flex items-center gap-2 text-sm font-medium">
         <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${color}`} />
         {label}
       </dt>
       <dd>
-        <span className="block text-4xl font-medium tracking-tighter tabular-nums">{formatNumber(count)}</span>
+        <span className="block text-3xl font-medium tracking-tight tabular-nums">{formatNumber(count)}</span>
         <span className="block text-sm text-muted">{children}</span>
       </dd>
     </div>

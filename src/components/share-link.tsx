@@ -65,7 +65,7 @@ function ActiveLink({ id, onUpdate, onStop, isPending }: ActiveLinkProps) {
 
   return (
     <>
-      <p className="mb-4 rounded-2xl bg-sunken p-3 text-sm break-all">
+      <p className="mb-4 rounded-xl bg-sunken p-3 text-sm break-all">
         <a href={path} target="_blank" rel="noreferrer" className="link">
           {url}
         </a>

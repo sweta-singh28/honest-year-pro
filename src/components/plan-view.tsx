@@ -8,11 +8,10 @@ import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
 import { CenteredMessage } from "./centered-message";
-import { TONES } from "./kinds";
 import { PlanBoard } from "./plan-board";
 import { PlanCalendarButton } from "./plan-calendar-button";
 import { PlanPanel } from "./plan-panel";
-import { Accent, Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
+import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const DEFAULT_HOURS = 4;
 
@@ -24,11 +23,7 @@ export function PlanView() {
   const [hoursPerWeek, setHoursPerWeek] = useState(plan?.hoursPerWeek ?? DEFAULT_HOURS);
   const [focus, setFocus] = useState("");
   const nextYear = profile.year + 1;
-  const title = (
-    <>
-      A <Accent>realistic</Accent> {nextYear}
-    </>
-  );
+  const title = `A realistic ${nextYear}`;
 
   if (!analysis) {
     return (
@@ -46,12 +41,15 @@ export function PlanView() {
 
   return (
     <>
-      <PageHeader title={title} actions={plan && <PlanCalendarButton key={plan.id} plan={plan} year={nextYear} />}>
-        Goals from your insights, sized to the time you really have.
-      </PageHeader>
+      <PageHeader title={title} actions={plan && <PlanCalendarButton key={plan.id} plan={plan} year={nextYear} />} />
 
-      <form onSubmit={submit} className="card mb-4">
-        <div className="grid items-end gap-4 md:grid-cols-[10rem_1fr_auto]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <p
+          className={`hero flex items-end p-5 font-medium tracking-tight text-balance sm:p-8 ${plan ? "text-lg leading-snug sm:text-xl" : "text-3xl leading-tight sm:text-4xl"}`}
+        >
+          {plan?.summary ?? "How much time do you really have?"}
+        </p>
+        <form onSubmit={submit} className="card space-y-4">
           <div>
             <label className="label" htmlFor="hours">
               Spare hours a week
@@ -82,16 +80,16 @@ export function PlanView() {
           <Button type="submit" isBusy={isPending}>
             {plan ? "Build it again" : "Build my plan"}
           </Button>
-        </div>
-        {plan && <p className="mt-3 text-sm text-muted">This replaces the plan below.</p>}
-        <Progress isActive={isPending}>Building a plan from your insights.</Progress>
-        <ErrorMessage>{error}</ErrorMessage>
-      </form>
+          {plan && <p className="text-sm text-muted">This replaces the plan you see now.</p>}
+          <Progress isActive={isPending}>Building a plan from your insights.</Progress>
+          <ErrorMessage>{error}</ErrorMessage>
+        </form>
+      </div>
 
       {plan && (
         <>
           {state.isPlanStale && (
-            <div className="mb-4">
+            <div className="mt-4">
               <Notice>Your insights changed. Build it again to update this plan.</Notice>
             </div>
           )}
@@ -115,10 +113,7 @@ function PlanDetails({ plan }: { plan: Plan }) {
 
   return (
     <>
-      <div className="ember p-6 sm:p-10">
-        <p className="max-w-3xl text-xl leading-snug font-medium tracking-tight sm:text-2xl">{plan.summary}</p>
-      </div>
-      <h2 ref={goalsHeading} tabIndex={-1} className="mt-12 text-2xl font-medium outline-none">
+      <h2 ref={goalsHeading} tabIndex={-1} className="mt-8 text-2xl font-medium outline-none">
         Goals
       </h2>
       <PlanFit plan={plan} />
@@ -126,7 +121,7 @@ function PlanDetails({ plan }: { plan: Plan }) {
 
       <div className="mt-4 grid gap-4 lg:auto-cols-fr lg:grid-flow-col">
         {plan.stopDoing.length > 0 && (
-          <PlanPanel title="Stop doing" note="To make room" Icon={Ban} tone={TONES.pink}>
+          <PlanPanel title="Stop doing" note="To make room" Icon={Ban}>
             <ul className="list-disc space-y-2 pl-5">
               {plan.stopDoing.map((item) => (
                 <li key={item}>{item}</li>
@@ -135,7 +130,7 @@ function PlanDetails({ plan }: { plan: Plan }) {
           </PlanPanel>
         )}
         {plan.parked.length > 0 && (
-          <PlanPanel title="Parked for now" note="Didn't fit your hours" Icon={CirclePause} tone={TONES.grey}>
+          <PlanPanel title="Parked for now" note="Didn't fit your hours" Icon={CirclePause}>
             <ul className="divide-y divide-line">
               {plan.parked.map((goal) => (
                 <li key={goal.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
@@ -158,7 +153,7 @@ function PlanDetails({ plan }: { plan: Plan }) {
           </PlanPanel>
         )}
       </div>
-      <div className="mt-10 text-center">
+      <div className="mt-6">
         <ButtonLink href="/story">Write your story</ButtonLink>
       </div>
     </>
@@ -181,7 +176,7 @@ function PlanFit({ plan: { goals, hoursPerWeek } }: { plan: Plan }) {
           <p>Change or remove a goal to make it fit.</p>
         </Notice>
       ) : (
-        <p className="text-ink/80">{fitMessage(goals.length, hoursPerWeek)}</p>
+        <p className="text-muted">{fitMessage(goals.length, hoursPerWeek)}</p>
       )}
     </div>
   );

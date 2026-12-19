@@ -12,11 +12,10 @@ import { useYear } from "@/state/year-context";
 import { AskField } from "./ask-field";
 import { InsightList } from "./insight-list";
 import { KindRing } from "./kind-ring";
-import { TONES, type Tone } from "./kinds";
 import { MonthChart } from "./month-chart";
 import { ASK } from "./nav-items";
 import { SparkBars } from "./spark-bars";
-import { Accent, ButtonLink, Chip, PageHeader } from "./ui";
+import { ButtonLink, Chip, PageHeader } from "./ui";
 import { YearGrid } from "./year-grid";
 
 const TOP_INSIGHTS = 4;
@@ -34,25 +33,21 @@ export function OverviewView() {
   return (
     <>
       <PageHeader
-        title={
-          <>
-            {owner} <Accent>{profile.year}</Accent>
-          </>
-        }
+        title={`${owner} ${profile.year}`}
         actions={
-          <div className="w-[min(26rem,calc(100vw-2rem))]">
+          <div className="w-[min(26rem,calc(100vw-1.5rem))]">
             <AskField label={`Ask anything about ${profile.year}`} onAsk={() => router.push(ASK)} />
           </div>
         }
       />
 
-      <div className="stagger grid gap-4 lg:grid-cols-4">
-        <section className="ember flex min-h-72 flex-col justify-between gap-8 p-6 sm:p-8 lg:col-span-2">
-          <h2 className="max-w-lg text-3xl leading-tight font-medium tracking-tight sm:text-4xl">
+      <div className="grid gap-4 lg:grid-cols-4">
+        <section className="hero flex min-h-60 flex-col justify-between gap-8 p-5 sm:p-7 lg:col-span-2">
+          <h2 className="max-w-xl text-2xl leading-tight font-medium sm:text-3xl">
             {analysis?.headline ?? `Ready to hear what ${profile.year} really said?`}
           </h2>
           <div>
-            <ButtonLink href="/insights" variant="light">
+            <ButtonLink href="/insights" variant="bright">
               {analysis ? "Read the insights" : "Find insights"}
             </ButtonLink>
           </div>
@@ -64,11 +59,10 @@ export function OverviewView() {
             measure="entries"
             months={months}
             Icon={Files}
-            tone={TONES.blue}
             extraNote={undated > 0 ? `${formatNumber(undated)} undated` : undefined}
           />
-          <MeasureCard label="Hours logged" measure="hours" months={months} Icon={Clock} tone={TONES.green} />
-          <MeasureCard label="Spend" measure="spend" months={months} Icon={Wallet} tone={TONES.pink} />
+          <MeasureCard label="Hours logged" measure="hours" months={months} Icon={Clock} isLoud />
+          <MeasureCard label="Spend" measure="spend" months={months} Icon={Wallet} />
           <NumberCard label="Months with enough data" value={`${clearMonths}/12`} Icon={CalendarCheck}>
             <MonthDots months={months} />
           </NumberCard>
@@ -76,7 +70,7 @@ export function OverviewView() {
 
         <MonthExplorer months={months} />
 
-        <Panel title="Made from">
+        <Panel title="Made from" isDark>
           <KindRing months={months} />
         </Panel>
 
@@ -117,10 +111,8 @@ function PlanSummary({ plan }: { plan: Plan }) {
     <>
       <ul className="space-y-2">
         {plan.goals.map((goal) => (
-          <li key={goal.id} className="flex items-start gap-4 rounded-2xl bg-sunken p-3">
-            <span className="w-12 rounded-xl bg-ink py-1.5 text-center text-sm font-medium text-surface">
-              {goal.quarter}
-            </span>
+          <li key={goal.id} className="flex items-start gap-3 rounded-xl bg-sunken p-3">
+            <span className="w-11 rounded-full bg-highlight py-1 text-center text-sm font-medium">{goal.quarter}</span>
             <div>
               <p>{goal.title}</p>
               <p className="text-sm text-muted">
@@ -149,21 +141,24 @@ interface NumberCardProps {
   value: string;
   note?: string;
   Icon: LucideIcon;
+  isLoud?: boolean;
   /** The small chart beside the icon. */
   children: ReactNode;
 }
 
-function NumberCard({ label, value, note, Icon, children }: NumberCardProps) {
+function NumberCard({ label, value, note, Icon, isLoud = false, children }: NumberCardProps) {
   return (
-    <section className="card flex min-w-0 flex-col justify-between gap-5 max-sm:p-4">
+    <section
+      className={`flex min-w-0 flex-col justify-between gap-4 rounded-card p-4 ${isLoud ? "bg-highlight" : "bg-surface"}`}
+    >
       <div className="flex items-start justify-between gap-3">
-        <Icon aria-hidden="true" className="size-6 shrink-0 max-sm:hidden" strokeWidth={1.5} />
+        <Icon aria-hidden="true" className="size-5 shrink-0 max-sm:hidden" strokeWidth={1.75} />
         {children}
       </div>
       <div>
-        <p className="text-4xl font-medium tracking-tighter tabular-nums">{value}</p>
+        <p className="text-3xl font-medium tracking-tight tabular-nums">{value}</p>
         <h2 className="text-sm font-medium tracking-normal">{label}</h2>
-        {note && <p className="text-sm text-muted">{note}</p>}
+        {note && <p className={`text-sm ${isLoud ? "" : "text-muted"}`}>{note}</p>}
       </div>
     </section>
   );
@@ -174,17 +169,17 @@ interface MeasureCardProps {
   measure: Measure;
   months: MonthStats[];
   Icon: LucideIcon;
-  tone: Tone;
+  isLoud?: boolean;
   extraNote?: string;
 }
 
-function MeasureCard({ label, measure, months, Icon, tone, extraNote }: MeasureCardProps) {
+function MeasureCard({ label, measure, months, Icon, isLoud, extraNote }: MeasureCardProps) {
   const total = totalOf(months, measure);
   const peak = total === 0 ? "Nothing recorded" : `Peak in ${formatMonth(peakMonth(months, measure).month)}`;
   const note = extraNote ? `${peak}, ${extraNote}` : peak;
   return (
-    <NumberCard label={label} value={formatNumber(total)} note={note} Icon={Icon}>
-      <SparkBars values={months.map((stats) => readMeasure(stats, measure))} tone={tone} />
+    <NumberCard label={label} value={formatNumber(total)} note={note} Icon={Icon} isLoud={isLoud}>
+      <SparkBars values={months.map((stats) => readMeasure(stats, measure))} />
     </NumberCard>
   );
 }
@@ -192,11 +187,11 @@ function MeasureCard({ label, measure, months, Icon, tone, extraNote }: MeasureC
 /** Twelve dots, filled for the months that have enough entries. */
 function MonthDots({ months }: { months: MonthStats[] }) {
   return (
-    <div aria-hidden="true" className="grid h-10 w-24 grid-cols-6 content-end gap-1.5">
+    <div aria-hidden="true" className="grid h-9 w-24 grid-cols-6 content-end gap-1.5">
       {months.map((stats) => (
         <span
           key={stats.month}
-          className={`aspect-square rounded-full ${stats.total >= THIN_MONTH ? "bg-project" : "border border-control border-dashed"}`}
+          className={`aspect-square rounded-full ${stats.total >= THIN_MONTH ? "bg-ink" : "border border-control border-dashed"}`}
         />
       ))}
     </div>
@@ -226,7 +221,7 @@ function MonthExplorer({ months }: { months: MonthStats[] }) {
         </div>
       </div>
       <MonthChart months={months} measure={measure} selectedMonth={selectedMonth} onSelect={setChosenMonth} />
-      <div aria-live="polite" className="mt-5 grow rounded-2xl bg-sunken p-4">
+      <div aria-live="polite" className="mt-4 grow rounded-xl bg-sunken p-4">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <h3 className="font-medium">{formatLongMonth(selectedMonth)}</h3>
           <p className="text-sm text-muted">
@@ -253,13 +248,14 @@ interface PanelProps {
   title: string;
   link?: { href: string; text: string } | null;
   isWide?: boolean;
+  isDark?: boolean;
   children: ReactNode;
 }
 
-function Panel({ title, link, isWide = false, children }: PanelProps) {
+function Panel({ title, link, isWide = false, isDark = false, children }: PanelProps) {
   return (
-    <section className={`card flex min-w-0 flex-col ${isWide ? "lg:col-span-2" : ""}`}>
-      <div className="mb-4 flex items-baseline justify-between gap-4">
+    <section className={`card flex min-w-0 flex-col ${isWide ? "lg:col-span-2" : ""} ${isDark ? "night" : ""}`}>
+      <div className="mb-3 flex items-baseline justify-between gap-4">
         <h2 className="text-lg font-medium">{title}</h2>
         {link && (
           <Link href={link.href} className="link shrink-0 text-sm">

@@ -29,7 +29,7 @@ export function HomeSources({ entries, year }: { entries: Entry[]; year: number 
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {groupBySource(entries).map(({ name, kind, count }) => (
-          <li key={name} className="flex min-w-0 items-center gap-3 rounded-2xl bg-sunken p-3">
+          <li key={name} className="flex min-w-0 items-center gap-3 rounded-xl bg-sunken p-3">
             <IconTile Icon={KIND_STYLES[kind].Icon} tone={KIND_STYLES[kind].tone} />
             <div className="min-w-0">
               <p className="truncate font-medium">{name}</p>

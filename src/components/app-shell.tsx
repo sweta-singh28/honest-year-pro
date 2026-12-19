@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </button>
       <SiteHeader pathname={pathname} />
-      <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-10 pb-16 outline-none sm:px-6 sm:pt-14">
+      <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-[83rem] px-3 pt-6 pb-12 outline-none sm:px-6 sm:pt-8">
         <SavedYearChoice />
         <div key={pathname} className="animate-enter">
           {needsYear ? isReady && <EmptyView pageName={current.label} /> : children}

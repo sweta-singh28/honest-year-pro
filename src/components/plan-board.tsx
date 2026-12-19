@@ -21,7 +21,7 @@ export function PlanBoard({ plan: { goals, hoursPerWeek }, onGoalLeft }: PlanBoa
   const busyQuarters = overBudget(goals, 0);
 
   return (
-    <div className="stagger grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
       {QUARTERS.map((quarter) => (
         <QuarterColumn
           key={quarter}
@@ -47,12 +47,10 @@ interface QuarterColumnProps {
 function QuarterColumn({ quarter, goals, hoursNeeded, hoursPerWeek, onGoalLeft }: QuarterColumnProps) {
   const isEmpty = goals.length === 0;
   return (
-    <section className="rounded-card bg-surface/60 p-3 shadow-card backdrop-blur-xl">
+    <section className="card">
       <div className="flex items-center gap-3">
         <h3 className="flex items-center gap-3 font-medium">
-          <span
-            className={`rounded-xl px-3 py-2 text-xl tracking-tight ${isEmpty ? "bg-tonal text-muted" : "bg-ink text-surface"}`}
-          >
+          <span className={`rounded-full px-3 py-1 ${isEmpty ? "bg-tonal text-muted" : "bg-highlight text-ink"}`}>
             {quarter}
           </span>{" "}
           {QUARTER_MONTHS[quarter]}
@@ -63,9 +61,9 @@ function QuarterColumn({ quarter, goals, hoursNeeded, hoursPerWeek, onGoalLeft }
       </div>
       {hoursPerWeek !== null && <HoursBar needed={hoursNeeded} available={hoursPerWeek} />}
       {isEmpty ? (
-        <p className="px-1 pt-4 pb-2 text-sm text-muted">Nothing planned.</p>
+        <p className="pt-3 text-sm text-muted">Nothing planned.</p>
       ) : (
-        <ol className="mt-3 space-y-3">
+        <ol className="mt-1 divide-y divide-line">
           {goals.map((goal) => (
             <GoalItem key={goal.id} goal={goal} onLeave={onGoalLeft} />
           ))}
@@ -81,7 +79,7 @@ function HoursBar({ needed, available }: { needed: number; available: number }) 
   return (
     <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-tonal">
       <div
-        className={`h-full rounded-full transition-[width] duration-300 ease-emphasized ${needed > available ? "bg-danger" : "bg-accent"}`}
+        className={`h-full rounded-full ${needed > available ? "bg-danger" : "bg-ink"}`}
         style={{ width: `${percent}%` }}
       />
     </div>

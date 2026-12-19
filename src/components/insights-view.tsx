@@ -1,16 +1,14 @@
 "use client";
 
-import { CircleQuestionMark, RefreshCw } from "lucide-react";
-import type { Analysis, Insight } from "@/lib/types";
+import { RefreshCw } from "lucide-react";
+import type { Analysis } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
 import { IconTile } from "./icon-tile";
-import { InsightCardIntro } from "./insight-card-intro";
-import { InsightItem } from "./insight-item";
+import { InsightBrowser } from "./insight-browser";
 import { INSIGHT_KIND_STYLES } from "./insight-kinds";
-import { TONES } from "./kinds";
-import { Accent, Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
+import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 export function InsightsView() {
   const { state, dispatch } = useYear();
@@ -35,26 +33,36 @@ export function InsightsView() {
 
   if (!analysis) {
     return (
-      <InsightCardIntro
-        action={
-          <Button onClick={findInsights} isBusy={isPending} variant="light">
+      <>
+        <section className="hero flex min-h-80 flex-col items-start justify-end p-6 sm:p-10">
+          <h1 className="max-w-2xl text-4xl leading-tight font-medium sm:text-5xl">
+            What did {profile.year} really say?
+          </h1>
+          <p className="mt-3 mb-6 text-lg">Every insight comes with the entries that prove it.</p>
+          <Button onClick={findInsights} isBusy={isPending} variant="bright">
             {`Find insights in ${selected.length} entries`}
           </Button>
-        }
-      >
-        {requestStatus}
-      </InsightCardIntro>
+          {requestStatus}
+        </section>
+        <ul className="mt-4 grid gap-4 md:grid-cols-3">
+          {INSIGHT_KIND_STYLES.map(({ kind, title, meaning, Icon }) => (
+            <li key={kind} className="card flex items-center gap-4">
+              <IconTile Icon={Icon} />
+              <div>
+                <h2 className="font-medium">{title}</h2>
+                <p className="text-sm text-muted">{meaning}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
     );
   }
 
   return (
     <>
       <PageHeader
-        title={
-          <>
-            What {profile.year} <Accent>really</Accent> said
-          </>
-        }
+        title={`What ${profile.year} really said`}
         actions={
           <Button onClick={findInsights} isBusy={isPending} variant="light">
             <RefreshCw aria-hidden="true" />
@@ -68,65 +76,32 @@ export function InsightsView() {
           <Notice>Your entries changed. Find insights again to update these.</Notice>
         </div>
       )}
-      <div className="ember p-6 sm:p-10">
-        <p className="max-w-3xl text-2xl leading-tight font-medium tracking-tight text-balance sm:text-4xl">
-          {analysis.headline}
-        </p>
-      </div>
+      <p className="hero mb-4 p-5 text-xl leading-snug font-medium tracking-tight text-balance sm:p-7 sm:text-2xl">
+        {analysis.headline}
+      </p>
+      <InsightBrowser insights={analysis.insights} />
 
-      {INSIGHT_KIND_STYLES.map((style) => (
-        <InsightGroup
-          key={style.kind}
-          style={style}
-          insights={analysis.insights.filter((insight) => insight.kind === style.kind)}
-        />
-      ))}
-      {analysis.gaps.length > 0 && <Gaps gaps={analysis.gaps} />}
-
-      <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/plan">Build a plan</ButtonLink>
-        <ButtonLink href="/ask" variant="light">
-          Ask about your year
-        </ButtonLink>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+        {analysis.gaps.length > 0 && <Gaps gaps={analysis.gaps} />}
+        <section className="card flex flex-col justify-between gap-4 lg:w-72">
+          <h2 className="text-lg font-medium">What&apos;s next?</h2>
+          <div className="flex flex-col gap-2">
+            <ButtonLink href="/plan">Build a plan</ButtonLink>
+            <ButtonLink href="/ask" variant="secondary">
+              Ask about your year
+            </ButtonLink>
+          </div>
+        </section>
       </div>
     </>
   );
 }
 
-interface InsightGroupProps {
-  style: (typeof INSIGHT_KIND_STYLES)[number];
-  insights: Insight[];
-}
-
-function InsightGroup({ style: { title, meaning, Icon, tone }, insights }: InsightGroupProps) {
-  if (insights.length === 0) return null;
-  return (
-    <section className="mt-12">
-      <div className="mb-5 flex items-center gap-4">
-        <IconTile Icon={Icon} tone={tone} />
-        <div>
-          <h2 className="text-2xl leading-tight font-medium">{title}</h2>
-          <p className="text-sm text-ink/80">{meaning}</p>
-        </div>
-      </div>
-      {/* Cards in a row share a height until one is opened, so its neighbour doesn't stretch with it. */}
-      <div className="stagger grid gap-4 has-[[aria-expanded=true]]:items-start lg:grid-cols-2">
-        {insights.map((insight) => (
-          <InsightItem key={insight.id} insight={insight} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Gaps({ gaps }: { gaps: string[] }) {
   return (
-    <section className="card mt-12">
-      <div className="mb-4 flex items-center gap-3">
-        <IconTile Icon={CircleQuestionMark} tone={TONES.grey} />
-        <h2 className="text-2xl leading-tight font-medium">What your data can&apos;t tell you</h2>
-      </div>
-      <ul className="grid list-disc gap-x-10 gap-y-2 pl-5 lg:grid-cols-2">
+    <section className="card">
+      <h2 className="mb-2 text-lg font-medium">What your data can&apos;t tell you</h2>
+      <ul className="list-disc space-y-1.5 pl-5">
         {gaps.map((gap) => (
           <li key={gap}>{gap}</li>
         ))}

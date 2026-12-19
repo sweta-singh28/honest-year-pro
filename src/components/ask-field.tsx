@@ -7,12 +7,14 @@ import { useAsk } from "@/state/ask-context";
 
 interface AskFieldProps {
   label: string;
+  /** For the chat, where the text is smaller. */
+  isSmall?: boolean;
   /** Runs as soon as a question is sent, before it is answered. */
   onAsk?: () => void;
 }
 
 /** The one place to type a question. It ends the chat and sits at the top of the Overview. */
-export function AskField({ label, onAsk }: AskFieldProps) {
+export function AskField({ label, isSmall = false, onAsk }: AskFieldProps) {
   const { ask, isPending } = useAsk();
   const [question, setQuestion] = useState("");
 
@@ -27,7 +29,9 @@ export function AskField({ label, onAsk }: AskFieldProps) {
     <form
       role="search"
       onSubmit={submit}
-      className="flex items-center gap-2 rounded-full border border-line bg-surface p-1 pl-5 focus-within:outline-2 focus-within:outline-offset-1"
+      className={`composer flex items-center gap-2 rounded-full p-1 pl-5 focus-within:outline-2 ${
+        isSmall ? "bg-sunken text-sm" : "focus-within:outline-offset-2"
+      }`}
     >
       <input
         aria-label={label}

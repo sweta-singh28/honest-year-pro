@@ -1,15 +1,14 @@
-import { Menu, MessageCircle } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { useAccount } from "@/state/account-context";
 import { ACCOUNT, NAV_ITEMS, START } from "./nav-items";
-import { ASK_CHAT_ID } from "./open-ask";
 import { OrbitMark } from "./orbit-mark";
 import { SaveStatus } from "./save-status";
-import { Button, ButtonLink } from "./ui";
+import { ButtonLink } from "./ui";
 
-/** The floating bar at the top: the logo, every page, the account and the chat. */
+/** The floating bar at the top: the logo, every page, and the way into the account. */
 export function SiteHeader({ pathname }: { pathname: string }) {
   const { isAvailable, account } = useAccount();
   // Remembers where the phone menu was opened, so going to another page closes it.
@@ -58,10 +57,6 @@ export function SiteHeader({ pathname }: { pathname: string }) {
               {account ? "Account" : "Sign in"}
             </ButtonLink>
           )}
-          <Button variant="bright" popoverTarget={ASK_CHAT_ID}>
-            <MessageCircle aria-hidden="true" />
-            Ask
-          </Button>
         </div>
       </div>
     </header>

@@ -1,20 +1,18 @@
 "use client";
 
 import { CalendarCheck, Clock, Files, Wallet, type LucideIcon } from "lucide-react";
-import { useMemo, useState, type ComponentProps } from "react";
+import Link from "next/link";
+import { useMemo, useState, type ReactNode } from "react";
 import { monthlyStats, type MonthStats } from "@/lib/evidence";
 import { formatLongMonth, formatMonth, formatNumber } from "@/lib/format";
 import { insightsCiting, MEASURES, peakMonth, readMeasure, THIN_MONTH, totalOf, type Measure } from "@/lib/overview";
 import type { Plan } from "@/lib/types";
 import { useYear } from "@/state/year-context";
-import { YearOrbit } from "./art";
 import { AskField } from "./ask-field";
 import { InsightList } from "./insight-list";
 import { KindRing } from "./kind-ring";
 import { MonthChart } from "./month-chart";
-import { NumberCard } from "./number-card";
 import { openAskChat } from "./open-ask";
-import { Panel } from "./panel";
 import { SparkBars } from "./spark-bars";
 import { ButtonLink, Chip, PageHeader } from "./ui";
 import { YearGrid } from "./year-grid";
@@ -42,9 +40,8 @@ export function OverviewView() {
       />
 
       <div className="grid gap-4 lg:grid-cols-4">
-        <section className="hero relative flex min-h-60 flex-col justify-between gap-8 overflow-hidden p-5 sm:p-7 lg:col-span-2">
-          <YearOrbit className="absolute -right-12 -bottom-14 size-64 max-sm:hidden" />
-          <h2 className="relative max-w-md text-2xl leading-tight font-medium sm:pr-10 sm:text-3xl">
+        <section className="hero flex min-h-60 flex-col justify-between gap-8 p-5 sm:p-7 lg:col-span-2">
+          <h2 className="max-w-xl text-2xl leading-tight font-medium sm:text-3xl">
             {analysis?.headline ?? `Ready to hear what ${profile.year} really said?`}
           </h2>
           <div>
@@ -60,12 +57,11 @@ export function OverviewView() {
             measure="entries"
             months={months}
             Icon={Files}
-            tint="blue"
             extraNote={undated > 0 ? `${formatNumber(undated)} undated` : undefined}
           />
-          <MeasureCard label="Hours logged" measure="hours" months={months} Icon={Clock} tint="lime" />
-          <MeasureCard label="Spend" measure="spend" months={months} Icon={Wallet} tint="orange" />
-          <NumberCard label="Months with enough data" value={`${clearMonths}/12`} Icon={CalendarCheck} tint="green">
+          <MeasureCard label="Hours logged" measure="hours" months={months} Icon={Clock} isLoud />
+          <MeasureCard label="Spend" measure="spend" months={months} Icon={Wallet} />
+          <NumberCard label="Months with enough data" value={`${clearMonths}/12`} Icon={CalendarCheck}>
             <MonthDots months={months} />
           </NumberCard>
         </div>
@@ -138,21 +134,49 @@ function PlanSummary({ plan }: { plan: Plan }) {
   );
 }
 
+interface NumberCardProps {
+  label: string;
+  value: string;
+  note?: string;
+  Icon: LucideIcon;
+  isLoud?: boolean;
+  /** The small chart beside the icon. */
+  children: ReactNode;
+}
+
+function NumberCard({ label, value, note, Icon, isLoud = false, children }: NumberCardProps) {
+  return (
+    <section
+      className={`flex min-w-0 flex-col justify-between gap-4 rounded-card p-4 ${isLoud ? "bg-highlight" : "bg-surface"}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <Icon aria-hidden="true" className="size-5 shrink-0 max-sm:hidden" strokeWidth={1.75} />
+        {children}
+      </div>
+      <div>
+        <p className="text-3xl font-medium tracking-tight tabular-nums">{value}</p>
+        <h2 className="text-sm font-medium tracking-normal">{label}</h2>
+        {note && <p className={`text-sm ${isLoud ? "" : "text-muted"}`}>{note}</p>}
+      </div>
+    </section>
+  );
+}
+
 interface MeasureCardProps {
   label: string;
   measure: Measure;
   months: MonthStats[];
   Icon: LucideIcon;
-  tint: ComponentProps<typeof NumberCard>["tint"];
+  isLoud?: boolean;
   extraNote?: string;
 }
 
-function MeasureCard({ label, measure, months, Icon, tint, extraNote }: MeasureCardProps) {
+function MeasureCard({ label, measure, months, Icon, isLoud, extraNote }: MeasureCardProps) {
   const total = totalOf(months, measure);
   const peak = total === 0 ? "Nothing recorded" : `Peak in ${formatMonth(peakMonth(months, measure).month)}`;
   const note = extraNote ? `${peak}, ${extraNote}` : peak;
   return (
-    <NumberCard label={label} value={formatNumber(total)} note={note} Icon={Icon} tint={tint}>
+    <NumberCard label={label} value={formatNumber(total)} note={note} Icon={Icon} isLoud={isLoud}>
       <SparkBars values={months.map((stats) => readMeasure(stats, measure))} />
     </NumberCard>
   );
@@ -165,7 +189,7 @@ function MonthDots({ months }: { months: MonthStats[] }) {
       {months.map((stats) => (
         <span
           key={stats.month}
-          className={`aspect-square rounded-full ${stats.total >= THIN_MONTH ? "bg-calendar" : "border border-control border-dashed"}`}
+          className={`aspect-square rounded-full ${stats.total >= THIN_MONTH ? "bg-ink" : "border border-control border-dashed"}`}
         />
       ))}
     </div>
@@ -214,6 +238,30 @@ function MonthExplorer({ months }: { months: MonthStats[] }) {
           </>
         )}
       </div>
+    </section>
+  );
+}
+
+interface PanelProps {
+  title: string;
+  link?: { href: string; text: string } | null;
+  isWide?: boolean;
+  isDark?: boolean;
+  children: ReactNode;
+}
+
+function Panel({ title, link, isWide = false, isDark = false, children }: PanelProps) {
+  return (
+    <section className={`card flex min-w-0 flex-col ${isWide ? "lg:col-span-2" : ""} ${isDark ? "night" : ""}`}>
+      <div className="mb-3 flex items-baseline justify-between gap-4">
+        <h2 className="text-lg font-medium">{title}</h2>
+        {link && (
+          <Link href={link.href} className="link shrink-0 text-sm">
+            {link.text}
+          </Link>
+        )}
+      </div>
+      {children}
     </section>
   );
 }

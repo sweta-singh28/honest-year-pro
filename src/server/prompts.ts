@@ -61,12 +61,12 @@ export function analysisPrompt(profile: Profile, entries: Entry[]): PromptParts 
   return {
     system: GROUND_RULES,
     prompt: `${describeSubject(profile)}
-Find 6 to 9 insights, with at least two of each kind where the records allow it:
+Find 6 insights, two of each kind where the records allow it. Keep each title under 9 words and each explanation to two short sentences. The headline is one sentence under 16 words.
 - pattern: something that repeats across months or across different types of record.
 - turning_point: a dated moment after which the records look different. Cite records from before and after it.
 - blind_spot: something the user probably has not noticed, such as a gap between what they say and what their calendar or spending shows, or a topic that quietly disappears.
 Prefer insights that connect different types of record. Cite every record that supports each one, usually 3 to 8. Leave out anything obvious.
-List gaps honestly: thin months, missing types of record, and anything readers might wrongly assume.
+List up to 3 gaps honestly, one short sentence each: thin months, missing types of record, and anything readers might wrongly assume.
 
 ${formatTotals(entries, profile.year)}
 ${formatRecords(entries)}`,
@@ -134,10 +134,11 @@ export function planPrompt(
     system: GROUND_RULES,
     prompt: `${describeSubject(profile)}
 Build a realistic plan for ${profile.year + 1} from the conclusions below. The user has ${hoursPerWeek} spare hours a week in total.
-- Give 3 to 5 goals, most important first, and spread them across quarters.
+- Give 3 or 4 goals, most important first, and spread them across quarters.
 - Goals in the same quarter must fit inside ${hoursPerWeek} hours a week together.
 - Tie each goal to the conclusion IDs it comes from. Base "risk" on what actually went wrong this year.
 - Small and repeatable beats ambitious. List 2 or 3 things to stop doing, because time has to come from somewhere.
+- Keep it short: the summary is one sentence under 18 words, goal titles and things to stop are under 7 words, and every other text is one short sentence.
 - If a goal rests on a thin conclusion, make it a short experiment rather than a commitment.
 
 ${formatInsights(insights)}

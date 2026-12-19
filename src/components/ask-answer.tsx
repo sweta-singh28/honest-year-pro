@@ -15,7 +15,7 @@ export function AskAnswer({ turn: { question, answer } }: { turn: Turn }) {
   return (
     <article>
       <Question>{question}</Question>
-      <div className="mt-3 rounded-2xl rounded-bl-md bg-sunken p-4">
+      <div className="mt-2.5 rounded-2xl rounded-bl-md bg-sunken p-3.5">
         <p className="leading-relaxed">{answer.answer}</p>
         {isThin && answer.missing && <p className="mt-2 text-sm text-warn">What&apos;s missing: {answer.missing}</p>}
         <div className="mt-3">
@@ -42,7 +42,7 @@ export function AskAnswer({ turn: { question, answer } }: { turn: Turn }) {
       </details>
 
       {answer.unsupported.length > 0 && (
-        <div className="mt-1 rounded-xl bg-expense-soft px-4 py-3 text-sm text-warn">
+        <div className="mt-1 rounded-xl bg-expense/14 px-4 py-3 text-sm text-warn">
           <p className="font-medium">Guesses with no entry behind them</p>
           <ul className="list-disc pl-5">
             {answer.unsupported.map((claim) => (

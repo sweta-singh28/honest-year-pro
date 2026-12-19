@@ -9,8 +9,6 @@ interface InsightKindStyle {
   title: string;
   meaning: string;
   Icon: LucideIcon;
-  tint: "blue" | "lime" | "orange";
-  tile: string;
 }
 
 export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
@@ -20,8 +18,6 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     title: "Turning points",
     meaning: "When things changed",
     Icon: Milestone,
-    tint: "blue",
-    tile: "bg-journal-soft",
   },
   {
     kind: "pattern",
@@ -29,8 +25,6 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     title: "Patterns",
     meaning: "What kept repeating",
     Icon: Repeat2,
-    tint: "lime",
-    tile: "bg-highlight",
   },
   {
     kind: "blind_spot",
@@ -38,8 +32,6 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     title: "Blind spots",
     meaning: "What you may have missed",
     Icon: EyeOff,
-    tint: "orange",
-    tile: "bg-expense-soft",
   },
 ];
 

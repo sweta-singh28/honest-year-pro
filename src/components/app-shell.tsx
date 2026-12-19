@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useYear } from "@/state/year-context";
 import { AskChat } from "./ask-chat";
 import { EmptyView } from "./empty-view";
+import { EventTab } from "./event-tab";
 import { NAV_ITEMS, START } from "./nav-items";
 import { SavedYearChoice } from "./saved-year-choice";
 import { SiteHeader } from "./site-header";
@@ -26,14 +27,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </button>
       <SiteHeader pathname={pathname} />
-      <AskChat />
-      <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-[83rem] px-3 pt-4 pb-8 outline-none sm:px-6">
+      <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-[83rem] px-3 pt-4 pb-24 outline-none sm:px-6">
         <SavedYearChoice />
         <div key={pathname} className="animate-enter">
           {needsYear ? isReady && <EmptyView pageName={current.label} /> : children}
         </div>
       </main>
-      <footer className="pb-6 text-center text-sm text-muted">Made for PromptWars Raipur</footer>
+      <EventTab />
+      <AskChat />
     </>
   );
 }

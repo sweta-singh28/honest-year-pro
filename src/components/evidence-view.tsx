@@ -11,7 +11,7 @@ import { EntryRow } from "./entry-row";
 import { KIND_STYLES, KINDS_IN_ORDER } from "./kinds";
 import { Button, ButtonLink, Chip, PageHeader } from "./ui";
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE = 20;
 
 export function EvidenceView() {
   const { state, dispatch } = useYear();
@@ -71,16 +71,11 @@ export function EvidenceView() {
             <Chip isSelected={kind === null} onClick={() => setKind(null)}>
               All
             </Chip>
-            {usedKinds.map((option) => {
-              const { label, Icon, tone } = KIND_STYLES[option];
-              const isSelected = option === kind;
-              return (
-                <Chip key={option} isSelected={isSelected} onClick={() => setKind(option)}>
-                  <Icon aria-hidden="true" className={isSelected ? "" : tone.text} strokeWidth={1.75} />
-                  {label}
-                </Chip>
-              );
-            })}
+            {usedKinds.map((option) => (
+              <Chip key={option} isSelected={option === kind} onClick={() => setKind(option)}>
+                {KIND_STYLES[option].label}
+              </Chip>
+            ))}
           </div>
         </div>
 

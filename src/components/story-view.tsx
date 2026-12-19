@@ -106,11 +106,11 @@ function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: nu
   return (
     <div>
       <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-calendar-soft p-4">
+        <div className="rounded-xl bg-sunken p-4">
           <dt className="text-sm">Can be used</dt>
           <dd className="text-3xl font-medium tracking-tight tabular-nums">{shareable}</dd>
         </div>
-        <div className="rounded-xl bg-tonal p-4">
+        <div className="rounded-xl bg-sunken p-4">
           <dt className="text-sm">Left out</dt>
           <dd className="text-3xl font-medium tracking-tight tabular-nums">{leftOut}</dd>
         </div>

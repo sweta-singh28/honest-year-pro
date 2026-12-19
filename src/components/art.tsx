@@ -68,7 +68,7 @@ export function JournalArt() {
   return (
     <svg aria-hidden="true" viewBox="0 0 96 72" className={SMALL_ART}>
       <rect x={10} y={10} width={50} height={56} rx={9} className="fill-journal" transform="rotate(-7 35 38)" />
-      <rect x={18} y={8} width={50} height={56} rx={9} className="fill-surface" />
+      <rect x={18} y={8} width={50} height={56} rx={9} className="fill-tonal" />
       <path d="M28 22h30M28 33h30M28 44h17" className="stroke-journal/45" strokeWidth={4.5} strokeLinecap="round" />
       <g transform="rotate(38 74 42)">
         <path d="M69 20a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v31H69z" className="fill-highlight" />
@@ -81,7 +81,7 @@ export function JournalArt() {
 export function CalendarArt() {
   return (
     <svg aria-hidden="true" viewBox="0 0 96 72" className={SMALL_ART}>
-      <rect x={14} y={12} width={62} height={54} rx={10} className="fill-surface" />
+      <rect x={14} y={12} width={62} height={54} rx={10} className="fill-tonal" />
       <path d="M14 28v-6a10 10 0 0 1 10-10h42a10 10 0 0 1 10 10v6z" className="fill-calendar" />
       <path d="M31 8v8M59 8v8" className="stroke-ink" strokeWidth={5} strokeLinecap="round" />
       <g className="fill-calendar/40">
@@ -108,7 +108,7 @@ export function CalendarArt() {
 export function ExpensesArt() {
   return (
     <svg aria-hidden="true" viewBox="0 0 96 72" className={SMALL_ART}>
-      <path d="M16 14a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v52l-6-5-6 5-6-5-6 5-6-5-6 5-6-5-6 5z" className="fill-surface" />
+      <path d="M16 14a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v52l-6-5-6 5-6-5-6 5-6-5-6 5-6-5-6 5z" className="fill-tonal" />
       <path d="M26 20h28M26 31h28M26 42h14" className="stroke-expense/50" strokeWidth={4.5} strokeLinecap="round" />
       <circle cx={70} cy={48} r={17} className="fill-expense" />
       <circle cx={70} cy={48} r={10} fill="none" className="stroke-surface" strokeWidth={3.5} />

@@ -10,7 +10,7 @@ A GenAI year-in-review analyst built for PromptWars Raipur. It turns a person's 
 | Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. **Overview** is a dashboard of the year: totals, a monthly chart, the mix of records, and every number by month. Picking a month shows which insights rest on it. |
 | Every insight tied to specific evidence | Each insight shows the original text of its entries, and when in the year they happened. |
 | A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a count of the months with enough data. |
-| Ask anything about the year | **Ask**, at the top of every page, opens a chat: short cited answers with follow-up questions. |
+| Ask anything about the year | The **chat** in the corner of every page: short cited answers with follow-up questions. |
 | Challenge or reshape the conclusions | **I disagree**: Gemini rechecks the evidence, then keeps, revises or withdraws the insight. You can also drop or restore one yourself. |
 | A realistic plan for the year ahead | **Plan**: goals sized to your spare hours. Anything that doesn't fit is parked. Edit, remove or tick goals, see at once if a quarter no longer fits, and add the plan to your calendar. |
 | A shareable story without private details | **Story**: written only from entries you left shareable. Share it as a public link that you can turn off. |
@@ -19,9 +19,9 @@ A GenAI year-in-review analyst built for PromptWars Raipur. It turns a person's 
 
 1. Choose **Load sample year**. No account is needed.
 2. Open **Entries** and, under **Words to keep out of your story**, type `Rohan, therapy, salary`.
-3. Open **Insights** and choose **Find insights**. Pick one on the left to read its proof.
+3. Open **Insights** and choose **Find insights**. Open one to read it, then its proof.
 4. Choose **I disagree** on one insight and explain why.
-5. Choose **Ask** at the top and try "What drained me most?"
+5. Open the chat in the corner and try "What drained me most?"
 6. Build a **Plan**, change a goal, then write your **Story**.
 7. **Sign in** or create an account to save the year and share the story as a link.
 

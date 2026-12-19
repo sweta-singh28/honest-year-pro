@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 import { useEffect, useRef, type ToggleEvent } from "react";
 import { useAsk } from "@/state/ask-context";
 import { useImport } from "@/state/use-import";
@@ -10,7 +10,7 @@ import { AskField } from "./ask-field";
 import { Question } from "./ask-question";
 import { ASK_CHAT_ID } from "./open-ask";
 import { OrbitMark } from "./orbit-mark";
-import { Button, Chip, ErrorMessage, Progress } from "./ui";
+import { Button, ErrorMessage, Progress } from "./ui";
 
 const STARTERS = [
   "What drained me most?",
@@ -19,7 +19,7 @@ const STARTERS = [
   "Where did my money go?",
 ];
 
-/** The chat about the year. It opens over any page, and the browser closes it on Escape or a click outside. */
+/** The round button in the corner of every page, and the chat it opens. Escape or a click outside closes it. */
 export function AskChat() {
   const { profile, entries, turns } = useYear().state;
   const { openQuestion } = useAsk();
@@ -39,44 +39,54 @@ export function AskChat() {
   };
 
   return (
-    <div
-      id={ASK_CHAT_ID}
-      popover="auto"
-      role="dialog"
-      aria-label="Ask about your year"
-      onToggle={handleToggle}
-      className="fixed inset-auto top-19 right-3 m-0 h-[min(42rem,calc(100dvh-6rem))] w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-card bg-surface text-ink shadow-float open:flex open:animate-enter sm:right-6 xl:right-[max(1.5rem,calc(50vw-40rem))]"
-    >
-      <header className="flex items-center gap-3 border-b border-line p-3 pl-4">
-        <OrbitMark />
-        <h2 className="text-lg font-medium">Ask your {profile.year}</h2>
-        <button
-          type="button"
-          aria-label="Close chat"
-          popoverTarget={ASK_CHAT_ID}
-          popoverTargetAction="hide"
-          className="ml-auto flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-tonal hover:text-ink"
-        >
-          <X aria-hidden="true" className="size-5" />
-        </button>
-      </header>
-      {hasYear ? (
-        <>
-          <div ref={history} aria-live="polite" className="relative grow space-y-5 overflow-y-auto p-4">
-            {turns.map((turn, index) => (
-              <AskAnswer key={index} turn={turn} />
-            ))}
-            {openQuestion && <OpenQuestion question={openQuestion} />}
-            {turns.length === 0 && !openQuestion && <Starters />}
-          </div>
-          <div className="border-t border-line p-3">
-            <AskField label={turns.length > 0 ? "Ask a follow-up" : "Type any question"} />
-          </div>
-        </>
-      ) : (
-        <NoYear />
-      )}
-    </div>
+    <>
+      <button
+        type="button"
+        aria-label="Chat about your year"
+        popoverTarget={ASK_CHAT_ID}
+        className="fixed right-4 bottom-4 z-10 flex size-14 items-center justify-center rounded-full bg-ink text-highlight shadow-float transition-transform hover:scale-105 sm:right-6 sm:bottom-6"
+      >
+        <MessageCircle aria-hidden="true" className="size-6" />
+      </button>
+      <div
+        id={ASK_CHAT_ID}
+        popover="auto"
+        role="dialog"
+        aria-label="Chat about your year"
+        onToggle={handleToggle}
+        className="fixed inset-auto right-4 bottom-21 m-0 h-[min(34rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card bg-surface text-sm text-ink shadow-float open:flex open:animate-enter sm:right-6 sm:bottom-23"
+      >
+        <header className="flex items-center gap-2.5 p-3 pb-2 pl-4">
+          <OrbitMark className="size-6" />
+          <h2 className="text-base font-medium">Chat</h2>
+          <button
+            type="button"
+            aria-label="Close chat"
+            popoverTarget={ASK_CHAT_ID}
+            popoverTargetAction="hide"
+            className="ml-auto flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-tonal hover:text-ink"
+          >
+            <X aria-hidden="true" className="size-4.5" />
+          </button>
+        </header>
+        {hasYear ? (
+          <>
+            <div ref={history} aria-live="polite" className="relative grow space-y-4 overflow-y-auto px-4 py-2">
+              {turns.map((turn, index) => (
+                <AskAnswer key={index} turn={turn} />
+              ))}
+              {openQuestion && <OpenQuestion question={openQuestion} />}
+              {turns.length === 0 && !openQuestion && <Starters />}
+            </div>
+            <div className="p-3">
+              <AskField isSmall label={turns.length > 0 ? "Ask a follow-up" : `Ask about your ${profile.year}`} />
+            </div>
+          </>
+        ) : (
+          <NoYear />
+        )}
+      </div>
+    </>
   );
 }
 
@@ -101,16 +111,19 @@ function OpenQuestion({ question }: { question: string }) {
 function Starters() {
   const { ask } = useAsk();
   return (
-    <div className="flex h-full flex-col justify-end">
-      <p className="mb-3 text-2xl leading-tight font-medium tracking-tight">What do you want to know?</p>
-      <ul className="flex flex-wrap gap-2">
-        {STARTERS.map((question) => (
-          <li key={question}>
-            <Chip onClick={() => void ask(question)}>{question}</Chip>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex h-full flex-col items-end justify-end gap-2">
+      {STARTERS.map((question) => (
+        <li key={question}>
+          <button
+            type="button"
+            onClick={() => void ask(question)}
+            className="min-h-9 rounded-2xl rounded-br-md bg-sunken px-3.5 py-2 text-left transition-colors hover:bg-highlight"
+          >
+            {question}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -118,7 +131,7 @@ function NoYear() {
   const { loadSample, isReading, error } = useImport();
   return (
     <div className="flex grow flex-col items-start justify-end p-5">
-      <p className="text-2xl leading-tight font-medium tracking-tight">Add a year first</p>
+      <p className="text-lg font-medium">Add a year first</p>
       <p className="mt-1 mb-4 text-muted">Answers come only from your own entries.</p>
       <Button onClick={loadSample} isBusy={isReading}>
         Load sample year

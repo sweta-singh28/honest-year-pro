@@ -1,7 +1,6 @@
 "use client";
 
-import { Ban, CirclePause } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { overBudget } from "@/lib/plan";
 import { LIMITS, type Plan } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
@@ -11,7 +10,6 @@ import { YearOrbit } from "./art";
 import { CenteredMessage } from "./centered-message";
 import { PlanBoard } from "./plan-board";
 import { PlanCalendarButton } from "./plan-calendar-button";
-import { PlanPanel } from "./plan-panel";
 import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const DEFAULT_HOURS = 4;
@@ -44,11 +42,11 @@ export function PlanView() {
     <>
       <PageHeader title={title} actions={plan && <PlanCalendarButton key={plan.id} plan={plan} year={nextYear} />} />
 
-      <section className="hero grid items-end gap-x-12 gap-y-6 p-5 sm:p-8 lg:min-h-80 lg:grid-cols-2">
+      <section className="hero grid items-end gap-x-12 gap-y-6 p-5 sm:p-8 lg:grid-cols-2">
         <div className="flex h-full flex-col justify-end">
-          <YearOrbit className="mb-auto -ml-3 size-40 max-lg:hidden" />
+          {!plan && <YearOrbit className="mb-auto -ml-3 size-40 max-lg:hidden" />}
           <p
-            className={`font-medium tracking-tight text-balance ${plan ? "text-xl leading-snug" : "text-3xl leading-tight sm:text-5xl"}`}
+            className={`font-medium tracking-tight text-balance ${plan ? "text-xl leading-snug sm:text-3xl sm:leading-tight" : "text-3xl leading-tight sm:text-5xl"}`}
           >
             {plan?.summary ?? `What do you want from ${nextYear}?`}
           </p>
@@ -119,20 +117,20 @@ function PlanDetails({ plan }: { plan: Plan }) {
         Goals
       </h2>
       <PlanFit plan={plan} />
-      {plan.goals.length > 0 && <PlanBoard plan={plan} onGoalLeft={focusGoals} />}
+      {plan.goals.length > 0 && <PlanBoard goals={plan.goals} onGoalLeft={focusGoals} />}
 
       <div className="mt-4 grid gap-4 lg:auto-cols-fr lg:grid-flow-col">
         {plan.stopDoing.length > 0 && (
-          <PlanPanel title="Stop doing" note="To make room" Icon={Ban}>
+          <SidePanel title="Stop doing">
             <ul className="list-disc space-y-2 pl-5">
               {plan.stopDoing.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </PlanPanel>
+          </SidePanel>
         )}
         {plan.parked.length > 0 && (
-          <PlanPanel title="Parked for now" note="Didn't fit your hours" Icon={CirclePause}>
+          <SidePanel title="Didn't fit your hours">
             <ul className="divide-y divide-line">
               {plan.parked.map((goal) => (
                 <li key={goal.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
@@ -152,13 +150,22 @@ function PlanDetails({ plan }: { plan: Plan }) {
                 </li>
               ))}
             </ul>
-          </PlanPanel>
+          </SidePanel>
         )}
       </div>
       <div className="mt-6">
         <ButtonLink href="/story">Write your story</ButtonLink>
       </div>
     </>
+  );
+}
+
+function SidePanel({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="card sm:p-7">
+      <h2 className="mb-3 text-lg font-medium">{title}</h2>
+      {children}
+    </section>
   );
 }
 

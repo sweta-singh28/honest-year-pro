@@ -4,7 +4,7 @@ import { IconTile } from "./icon-tile";
 import { KIND_STYLES } from "./kinds";
 
 const VISIBILITY_STYLES: Record<Visibility, { label: string; className: string }> = {
-  shareable: { label: "Shareable", className: "border-transparent bg-calendar-soft" },
+  shareable: { label: "Shareable", className: "border-transparent text-muted" },
   private: { label: "Private", className: "border-transparent bg-highlight font-medium" },
   excluded: { label: "Hidden from AI", className: "border-transparent bg-ink text-surface font-medium" },
 };
@@ -28,7 +28,7 @@ export function EntryRow({ entry, hasPrivateWord, onVisibilityChange }: EntryRow
       <p className="pt-2 text-sm font-medium tabular-nums">{formatDate(entry.date)}</p>
       <div className="col-start-2 lg:col-start-auto lg:pt-1.5">
         <p className="wrap-break-word">{formatEntryText(entry)}</p>
-        <p className="mt-0.5 text-sm wrap-break-word text-muted">
+        <p className="sr-only">
           {label}, {entry.source}
         </p>
         {hasPrivateWord && <p className="mt-0.5 text-sm font-medium text-warn">Left out of your story: private word</p>}

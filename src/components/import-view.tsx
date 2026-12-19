@@ -8,11 +8,9 @@ import { useImport } from "@/state/use-import";
 import { useYear } from "@/state/year-context";
 import { YearOrbit } from "./art";
 import { HomeComposer } from "./home-composer";
-import { HomeProfileForm } from "./home-profile-form";
 import { HomeSources } from "./home-sources";
 import { HomeStarterCards } from "./home-starter-cards";
-import { ASK_CHAT_ID } from "./open-ask";
-import { Button, ButtonLink, ErrorMessage, Notice, Progress } from "./ui";
+import { ButtonLink, ErrorMessage, Notice, Progress } from "./ui";
 
 function ownerOf({ name, subject }: Profile): string {
   if (name) return `${name}'s`;
@@ -54,13 +52,10 @@ export function ImportView() {
             {hasYear ? "Find out what it says, or add more." : "Add your notes. Get honest insights, each with proof."}
           </p>
           {hasYear && (
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-6">
               <ButtonLink href="/insights" variant="bright">
                 Open insights
               </ButtonLink>
-              <Button variant="light" popoverTarget={ASK_CHAT_ID}>
-                Ask a question
-              </Button>
             </div>
           )}
         </div>
@@ -101,22 +96,15 @@ export function ImportView() {
         </div>
       </section>
 
-      {hasYear && (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <HomeSources entries={state.entries} year={state.profile.year} />
-          <HomeProfileForm
-            profile={state.profile}
-            onChange={(profile) => dispatch({ type: "profileChanged", profile })}
-          />
-        </div>
+      {hasYear ? (
+        <HomeSources
+          entries={state.entries}
+          profile={state.profile}
+          onProfileChange={(profile) => dispatch({ type: "profileChanged", profile })}
+        />
+      ) : (
+        <HomeStarterCards isReading={isReading} onLoadSample={() => void openSample()} onChooseFiles={chooseFiles} />
       )}
-
-      <HomeStarterCards
-        hasYear={hasYear}
-        isReading={isReading}
-        onLoadSample={() => void openSample()}
-        onChooseFiles={chooseFiles}
-      />
     </div>
   );
 }

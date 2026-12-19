@@ -2,19 +2,23 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { useAccount } from "@/state/account-context";
 import { useYear } from "@/state/year-context";
 import { AskChat } from "./ask-chat";
 import { EmptyView } from "./empty-view";
 import { EventTab } from "./event-tab";
-import { NAV_ITEMS, START } from "./nav-items";
+import { ACCOUNT, NAV_ITEMS, START } from "./nav-items";
 import { SavedYearChoice } from "./saved-year-choice";
 import { SiteHeader } from "./site-header";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, isReady } = useYear();
+  const { account } = useAccount();
   const pathname = usePathname();
   const mainRef = useFocusOnNavigation(pathname);
   const current = NAV_ITEMS.find((item) => item.href === pathname);
+  // The sign-in page has one job, so the bar stays away until it is done.
+  const hasHeader = pathname !== ACCOUNT || account !== null;
   const needsYear = current !== undefined && pathname !== START && state.entries.length === 0;
 
   return (
@@ -26,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </button>
-      <SiteHeader pathname={pathname} />
+      {hasHeader && <SiteHeader pathname={pathname} />}
       <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-[89rem] px-3 pt-4 pb-24 outline-none sm:px-6 lg:px-18">
         <SavedYearChoice />
         <div key={pathname} className="animate-enter">

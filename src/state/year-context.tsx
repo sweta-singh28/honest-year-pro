@@ -11,7 +11,7 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { initialState, yearReducer, type YearAction, type YearState } from "./year-state";
+import { initialState, upgradeState, yearReducer, type SavedState, type YearAction, type YearState } from "./year-state";
 
 const STORAGE_KEY = "honest-year";
 
@@ -29,7 +29,7 @@ const YearContext = createContext<YearContextValue | null>(null);
 function loadSaved(): YearState | null {
   try {
     const saved = sessionStorage.getItem(STORAGE_KEY);
-    return saved ? { ...initialState, ...(JSON.parse(saved) as YearState) } : null;
+    return saved ? upgradeState(JSON.parse(saved) as SavedState) : null;
   } catch {
     return null;
   }

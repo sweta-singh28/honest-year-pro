@@ -1,4 +1,4 @@
-import type { Entry, Goal, Insight, Profile } from "@/lib/types";
+import type { Entry, Goal, Insight, Plan, Profile } from "@/lib/types";
 
 export const profile: Profile = { subject: "person", name: "Asha", year: 2026 };
 
@@ -33,14 +33,28 @@ export function makeInsight(overrides: Partial<Insight> = {}): Insight {
 
 export function makeGoal(overrides: Partial<Goal> = {}): Goal {
   return {
+    id: "G1",
     title: "Walk twice a week",
     why: "Walks helped.",
     insightIds: ["I1"],
     firstStep: "Pick two days.",
+    isFirstStepDone: false,
     weeklyHours: 2,
     quarter: "Q1",
     measure: "Walks per week",
     risk: "Busy weeks",
+    ...overrides,
+  };
+}
+
+export function makePlan(overrides: Partial<Plan> = {}): Plan {
+  return {
+    id: "plan-1",
+    summary: "Keep it small.",
+    hoursPerWeek: 4,
+    goals: [makeGoal()],
+    parked: [],
+    stopDoing: [],
     ...overrides,
   };
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { downloadText } from "@/lib/download";
 import { selectForModel } from "@/lib/evidence";
 import {
   parsePrivateTerms,
@@ -107,14 +108,7 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
     }
   };
 
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([storyToMarkdown(story)], { type: "text/markdown" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "year-in-review.md";
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  const download = () => downloadText("year-in-review.md", storyToMarkdown(story), "text/markdown");
 
   return (
     <>

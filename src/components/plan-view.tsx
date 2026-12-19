@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { LIMITS, type Goal, type Plan } from "@/lib/types";
+import { useRef, useState, type FormEvent } from "react";
+import { planToIcs } from "@/lib/calendar";
+import { downloadText } from "@/lib/download";
+import { overBudget } from "@/lib/plan";
+import { LIMITS, type Plan } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
+import { GoalItem } from "./goal-item";
 import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const DEFAULT_HOURS = 4;
@@ -13,9 +17,9 @@ export function PlanView() {
   const { state, dispatch } = useYear();
   const { selected } = useAiEntries();
   const { send, isPending, error } = useRequest<Plan>("/api/plan");
-  const [hoursPerWeek, setHoursPerWeek] = useState(DEFAULT_HOURS);
-  const [focus, setFocus] = useState("");
   const { analysis, plan, profile } = state;
+  const [hoursPerWeek, setHoursPerWeek] = useState(plan?.hoursPerWeek ?? DEFAULT_HOURS);
+  const [focus, setFocus] = useState("");
 
   if (!analysis) {
     return (
@@ -73,6 +77,7 @@ export function PlanView() {
           <Button type="submit" isBusy={isPending}>
             {plan ? "Build it again" : "Build my plan"}
           </Button>
+          {plan && <p className="mt-2 text-sm text-muted">This replaces the plan below, including your changes.</p>}
           <Progress isActive={isPending}>Building a plan from your insights.</Progress>
           <ErrorMessage>{error}</ErrorMessage>
         </div>
@@ -81,73 +86,121 @@ export function PlanView() {
       {plan && (
         <>
           {state.isPlanStale && <Notice>Your insights changed after this plan was written. Build it again to update it.</Notice>}
-          <p className="my-8 max-w-3xl text-lg">{plan.summary}</p>
-          <ol className="divide-y divide-line border-y border-line">
-            {plan.goals.map((goal) => (
-              <GoalItem key={goal.title} goal={goal} />
-            ))}
-          </ol>
-          <div className="mt-10 grid gap-10 md:grid-cols-2">
-            {plan.stopDoing.length > 0 && (
-              <div>
-                <h2 className="mb-2 text-xl font-semibold">Stop doing</h2>
-                <ul className="list-disc space-y-1 pl-5">
-                  {plan.stopDoing.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {plan.parked.length > 0 && (
-              <div>
-                <h2 className="text-xl font-semibold">Parked for now</h2>
-                <p className="mb-2 text-muted">Good ideas that don&apos;t fit your weekly hours.</p>
-                <ul className="list-disc space-y-1 pl-5">
-                  {plan.parked.map((goal) => (
-                    <li key={goal.title}>
-                      {goal.title} ({goal.weeklyHours}h a week, {goal.quarter})
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-          <div className="mt-10">
-            <ButtonLink href="/story">Write your story</ButtonLink>
-          </div>
+          <PlanDetails key={plan.id} plan={plan} year={profile.year + 1} />
         </>
       )}
     </>
   );
 }
 
-function GoalItem({ goal }: { goal: Goal }) {
-  const { analysis } = useYear().state;
-  const sources = analysis?.insights.filter((insight) => goal.insightIds.includes(insight.id)) ?? [];
-  const details = [
-    { term: "First step", detail: goal.firstStep },
-    { term: "You'll know it's working when", detail: goal.measure },
-    { term: "What could get in the way", detail: goal.risk },
-    { term: "Comes from", detail: sources.map((insight) => insight.title.replace(/\.$/, "")).join("; ") || "No single insight" },
-  ];
+function PlanDetails({ plan, year }: { plan: Plan; year: number }) {
+  const { dispatch } = useYear();
+  const goalsHeading = useRef<HTMLHeadingElement>(null);
+  const [calendarStatus, setCalendarStatus] = useState("");
+
+  // Both of these take away the button that was pressed, so focus moves to the list that changed.
+  const removeGoal = (id: string) => {
+    dispatch({ type: "goalRemoved", id });
+    goalsHeading.current?.focus();
+  };
+  const unparkGoal = (id: string) => {
+    dispatch({ type: "goalUnparked", id });
+    goalsHeading.current?.focus();
+  };
+
+  const addToCalendar = () => {
+    downloadText(`plan-${year}.ics`, planToIcs(plan, year, new Date()), "text/calendar");
+    setCalendarStatus("Calendar file downloaded. Open it to add your first steps and check-ins.");
+  };
 
   return (
-    <li className="py-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">{goal.title}</h2>
-        <p className="text-sm text-muted tabular-nums">
-          {goal.quarter}, {goal.weeklyHours}h a week
-        </p>
+    <>
+      <p className="my-8 max-w-3xl text-lg">{plan.summary}</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 ref={goalsHeading} tabIndex={-1} className="text-xl font-semibold">
+          Goals
+        </h2>
+        <Button variant="secondary" onClick={addToCalendar} disabled={plan.goals.length === 0}>
+          Add to calendar
+        </Button>
       </div>
-      <p className="mt-1 max-w-3xl">{goal.why}</p>
-      <dl className="mt-4 grid gap-x-10 gap-y-4 text-sm sm:grid-cols-2">
-        {details.map(({ term, detail }) => (
-          <div key={term}>
-            <dt className="text-muted">{term}</dt>
-            <dd>{detail}</dd>
+      <p role="status" className="text-sm text-muted">
+        {calendarStatus}
+      </p>
+      <PlanFit plan={plan} />
+      {plan.goals.length > 0 && (
+        <ol className="divide-y divide-line border-y border-line">
+          {plan.goals.map((goal) => (
+            <GoalItem key={goal.id} goal={goal} onRemove={() => removeGoal(goal.id)} />
+          ))}
+        </ol>
+      )}
+
+      <div className="mt-10 grid gap-10 md:grid-cols-2">
+        {plan.stopDoing.length > 0 && (
+          <div>
+            <h2 className="mb-2 text-xl font-semibold">Stop doing</h2>
+            <ul className="list-disc space-y-1 pl-5">
+              {plan.stopDoing.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
-        ))}
-      </dl>
-    </li>
+        )}
+        {plan.parked.length > 0 && (
+          <div>
+            <h2 className="text-xl font-semibold">Parked for now</h2>
+            <p className="mb-2 text-muted">Good ideas that didn&apos;t fit your weekly hours.</p>
+            <ul className="divide-y divide-line">
+              {plan.parked.map((goal) => (
+                <li key={goal.id} className="flex items-center justify-between gap-4 py-3">
+                  <span>
+                    {goal.title} ({goal.weeklyHours}h a week, {goal.quarter})
+                  </span>
+                  <Button
+                    variant="secondary"
+                    aria-label={`Move into plan: ${goal.title}`}
+                    onClick={() => unparkGoal(goal.id)}
+                  >
+                    Move into plan
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      <div className="mt-10">
+        <ButtonLink href="/story">Write your story</ButtonLink>
+      </div>
+    </>
   );
+}
+
+/** Checked again after every edit, so the plan never quietly asks for more time than there is. */
+function PlanFit({ plan: { goals, hoursPerWeek } }: { plan: Plan }) {
+  const over = hoursPerWeek === null ? [] : overBudget(goals, hoursPerWeek);
+
+  return (
+    <div role="status" className="mt-2 mb-6">
+      {over.length > 0 ? (
+        <Notice>
+          {over.map(({ quarter, hours }) => (
+            <p key={quarter}>
+              {quarter} now needs {hours} hours a week and you said you have {hoursPerWeek}.
+            </p>
+          ))}
+          <p>Change or remove a goal to make it fit.</p>
+        </Notice>
+      ) : (
+        <p className="text-muted">{fitMessage(goals.length, hoursPerWeek)}</p>
+      )}
+    </div>
+  );
+}
+
+function fitMessage(goalCount: number, hoursPerWeek: number | null): string {
+  if (goalCount === 0) return "There are no goals in this plan.";
+  if (hoursPerWeek === null) return "Your weekly hours weren't saved with this plan. Build it again to check that it fits.";
+  return `Every quarter fits the ${hoursPerWeek} ${hoursPerWeek === 1 ? "hour" : "hours"} a week you said you have.`;
 }

@@ -51,8 +51,11 @@ export function OverviewView() {
           {plan ? (
             <ul className="divide-y divide-line">
               {plan.goals.map((goal) => (
-                <li key={goal.title} className="flex justify-between gap-4 py-3">
-                  <span>{goal.title}</span>
+                <li key={goal.id} className="flex justify-between gap-4 py-3">
+                  <div>
+                    <p>{goal.title}</p>
+                    {goal.isFirstStepDone && <p className="text-sm font-medium">First step done</p>}
+                  </div>
                   <span className="shrink-0 text-sm text-muted tabular-nums">
                     {goal.quarter}, {goal.weeklyHours}h a week
                   </span>

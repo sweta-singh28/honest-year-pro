@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { Strength } from "@/lib/types";
 
 const BUTTON_BASE =
@@ -11,7 +11,7 @@ const BUTTON_STYLES = {
 
 type ButtonVariant = keyof typeof BUTTON_STYLES;
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends ComponentProps<"button"> {
   variant?: ButtonVariant;
   isBusy?: boolean;
 }

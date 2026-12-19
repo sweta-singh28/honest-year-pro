@@ -137,6 +137,18 @@ describe("buildPlan", () => {
     expect(plan.parked.map((goal) => goal.title)).toEqual(["Course"]);
   });
 
+  it("numbers every goal, including parked ones, and keeps the hours the plan was built for", async () => {
+    gemini.mockResolvedValue({
+      summary: "",
+      goals: [4, 2].map((weeklyHours) => makeGoal({ id: "made up", weeklyHours })),
+      stopDoing: [],
+    });
+    const plan = await buildPlan(request);
+    expect([...plan.goals, ...plan.parked].map((goal) => goal.id)).toEqual(["G1", "G2"]);
+    expect(plan.goals[0].isFirstStepDone).toBe(false);
+    expect(plan.hoursPerWeek).toBe(4);
+  });
+
   it("sends only the records behind active insights", async () => {
     gemini.mockResolvedValue({ summary: "", goals: [], stopDoing: [] });
     await buildPlan(request);

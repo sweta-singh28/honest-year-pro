@@ -73,7 +73,7 @@ export function HomeComposer({ isReading, onFiles, onChooseFiles }: HomeComposer
               Choose files
             </Button>
             <Button type="submit" isBusy={isReading}>
-              Add to my year
+              Add
             </Button>
           </div>
         </div>

@@ -1,5 +1,7 @@
 import { formatNumber } from "@/lib/format";
 import type { Entry, EntryKind } from "@/lib/types";
+import { useAccount } from "@/state/account-context";
+import { ClearYearButton } from "./clear-year-button";
 import { IconTile } from "./icon-tile";
 import { KIND_STYLES } from "./kinds";
 import { ButtonLink } from "./ui";
@@ -21,11 +23,15 @@ function groupBySource(entries: Entry[]): Source[] {
 }
 
 export function HomeSources({ entries, year }: { entries: Entry[]; year: number }) {
+  const { account } = useAccount();
+
   return (
     <section className="card flex min-w-0 flex-col lg:col-span-2">
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h2 className="text-lg font-medium">In your {year}</h2>
-        <p className="text-sm text-muted tabular-nums">{formatNumber(entries.length)} entries</p>
+        <p className="text-sm text-muted tabular-nums">
+          {formatNumber(entries.length)} entries, kept in {account ? "your account" : "this tab only"}
+        </p>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {groupBySource(entries).map(({ name, kind, count }) => (
@@ -45,6 +51,7 @@ export function HomeSources({ entries, year }: { entries: Entry[]; year: number 
         <ButtonLink href="/evidence" variant="secondary">
           Check entries
         </ButtonLink>
+        <ClearYearButton />
       </div>
     </section>
   );

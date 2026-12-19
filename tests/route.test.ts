@@ -65,12 +65,13 @@ describe("createRoute", () => {
   });
 
   it("limits how often one client can call", async () => {
+    const { perMinute } = ALLOWANCES.ai;
     const statuses: number[] = [];
-    for (let call = 0; call < 16; call += 1) {
+    for (let call = 0; call <= perMinute; call += 1) {
       statuses.push((await route(post(validBody, { "x-forwarded-for": "203.0.113.7" }))).status);
     }
-    expect(statuses.slice(0, 15).every((status) => status === 200)).toBe(true);
-    expect(statuses[15]).toBe(429);
+    expect(statuses.slice(0, perMinute).every((status) => status === 200)).toBe(true);
+    expect(statuses[perMinute]).toBe(429);
   });
 
   it("counts each group of routes on its own", async () => {

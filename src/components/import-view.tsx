@@ -3,21 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useRef, type ChangeEvent } from "react";
 import { SUPPORTED_EXTENSIONS } from "@/lib/parse";
+import type { Profile } from "@/lib/types";
 import { useImport } from "@/state/use-import";
 import { useYear } from "@/state/year-context";
-import { useGreeting } from "./greeting";
 import { HomeComposer } from "./home-composer";
 import { HomeProfileForm } from "./home-profile-form";
 import { HomeSources } from "./home-sources";
 import { HomeStarterCards } from "./home-starter-cards";
-import { ErrorMessage, Notice, Progress } from "./ui";
+import { ASK } from "./nav-items";
+import { ButtonLink, ErrorMessage, Notice, Progress } from "./ui";
+
+function ownerOf({ name, subject }: Profile): string {
+  if (name) return `${name}'s`;
+  return subject === "team" ? "Your team's" : "Your";
+}
 
 export function ImportView() {
   const { state, dispatch } = useYear();
   const router = useRouter();
   const { addFiles, loadSample, isReading, messages, error } = useImport();
-  const greeting = useGreeting();
-  const { name } = state.profile;
   const fileInput = useRef<HTMLInputElement>(null);
   const hasYear = state.entries.length > 0;
 
@@ -42,13 +46,21 @@ export function ImportView() {
       <section className="hero grid items-end gap-x-12 gap-y-6 p-5 sm:p-10 lg:min-h-112 lg:grid-cols-2">
         <div>
           <h1 className="text-4xl leading-[1.05] font-medium sm:text-6xl">
-            {hasYear ? greeting + (name && `, ${name}`) : "See what your year really said"}
+            {hasYear ? `${ownerOf(state.profile)} ${state.profile.year} is ready` : "See what your year really said"}
           </h1>
           <p className="mt-4 text-lg">
-            {hasYear
-              ? "Add more, or pick up where you left off."
-              : "Add your notes. Get honest insights, each with proof."}
+            {hasYear ? "Find out what it says, or add more." : "Add your notes. Get honest insights, each with proof."}
           </p>
+          {hasYear && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              <ButtonLink href="/insights" variant="bright">
+                Open insights
+              </ButtonLink>
+              <ButtonLink href={ASK} variant="light">
+                Ask a question
+              </ButtonLink>
+            </div>
+          )}
         </div>
         <div className="min-w-0">
           <HomeComposer

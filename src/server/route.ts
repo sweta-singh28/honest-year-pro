@@ -8,9 +8,9 @@ interface RouteOptions {
   allowance: Allowance;
 }
 
-/** Each group is counted on its own, so saving a year never uses up the AI's share. */
+/** Each group is counted on its own, so saving a year never uses up the AI's share. A room of people can share one address. */
 export const ALLOWANCES = {
-  ai: { group: "ai", perMinute: 15 },
+  ai: { group: "ai", perMinute: 40 },
   storage: { group: "storage", perMinute: 60 },
   signIn: { group: "sign-in", perMinute: 10 },
 } as const satisfies Record<string, Allowance>;

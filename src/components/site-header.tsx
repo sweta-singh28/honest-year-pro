@@ -3,16 +3,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { useAccount } from "@/state/account-context";
-import { useYear } from "@/state/year-context";
-import { ACCOUNT, NAV_ITEMS, START } from "./nav-items";
+import { ACCOUNT, ACCOUNT_ITEM, NAV_ITEMS, START } from "./nav-items";
 import { OrbitMark } from "./orbit-mark";
 import { SaveStatus } from "./save-status";
 import { ButtonLink } from "./ui";
-import { YearMenu } from "./year-menu";
 
-/** The floating bar at the top: the logo, every page, and whose year is open. */
+/** The floating bar at the top: the logo, every page, and the way into the account. */
 export function SiteHeader({ pathname }: { pathname: string }) {
-  const { state } = useYear();
   const { isAvailable, account } = useAccount();
   // Remembers where the phone menu was opened, so going to another page closes it.
   const [menuPath, setMenuPath] = useState<string | null>(null);
@@ -20,7 +17,7 @@ export function SiteHeader({ pathname }: { pathname: string }) {
 
   return (
     <header className="sticky top-0 z-10 px-3 pt-3 sm:px-6">
-      <div className="night mx-auto flex max-w-7xl flex-wrap items-center gap-2 rounded-[1.75rem] p-1.5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <div className="night mx-auto flex max-w-(--page) flex-wrap items-center gap-2 rounded-[1.75rem] p-1.5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           href={START}
           className="flex min-h-11 w-fit items-center gap-2.5 rounded-full pr-3 pl-1.5 text-lg font-medium tracking-tight"
@@ -55,12 +52,11 @@ export function SiteHeader({ pathname }: { pathname: string }) {
         </nav>
         <div className="order-1 ml-auto flex items-center gap-3 lg:order-none">
           <SaveStatus />
-          {isAvailable && !account && pathname !== ACCOUNT && (
+          {isAvailable && pathname !== ACCOUNT && (
             <ButtonLink href={ACCOUNT} variant="light">
-              Sign in
+              {account ? ACCOUNT_ITEM.label : "Sign in"}
             </ButtonLink>
           )}
-          {(state.entries.length > 0 || account) && <YearMenu key={pathname} />}
         </div>
       </div>
     </header>

@@ -17,6 +17,8 @@ A GenAI year-in-review analyst built for PromptWars. It turns a person's or team
 
 ## Try it in two minutes
 
+The **Jury guide** on the right of every page opens each feature in one click and loads a made-up sample year by itself. For the full tour:
+
 1. Choose **Load sample year**. No account is needed.
 2. Open **Entries** and, under **Words to keep out of your story**, type `Rohan, therapy, salary`.
 3. Open **Insights** and choose **Find insights**. Pick one on the left to read its proof.

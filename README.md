@@ -2,6 +2,8 @@
 
 A GenAI year-in-review analyst built for PromptWars Raipur. It turns a person's or team's journals, calendars, expenses and project logs into insights you can check, a plan you can keep, and a story you can safely share.
 
+**[Open the app](https://orbit-year.swetasinghgs28.workers.dev)** | [Watch the demo](https://orbit-year.swetasinghgs28.workers.dev/demo.mp4)
+
 ## How it covers the brief
 
 | The brief asks for | Where it happens |

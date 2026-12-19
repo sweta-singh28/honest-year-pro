@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { byDate } from "@/lib/evidence";
 import { formatDate } from "@/lib/format";
 import { mentionsPrivateTerm, parsePrivateTerms } from "@/lib/privacy";
 import { ENTRY_KINDS, type Entry, type Visibility } from "@/lib/types";
 import { useYear } from "@/state/year-context";
-import { Button, SectionIntro } from "./ui";
-import type { StepProps } from "./workspace";
+import { Button, ButtonLink, PageHeader } from "./ui";
 import { YearGrid } from "./year-grid";
 
 const VISIBILITY_LABELS: Record<Visibility, string> = {
@@ -16,7 +16,7 @@ const VISIBILITY_LABELS: Record<Visibility, string> = {
 };
 const PAGE_SIZE = 60;
 
-export function EvidenceStep({ goTo }: StepProps) {
+export function EvidenceView() {
   const { state, dispatch } = useYear();
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("all");
@@ -28,26 +28,26 @@ export function EvidenceStep({ goTo }: StepProps) {
     return state.entries
       .filter((entry) => kind === "all" || entry.kind === kind)
       .filter((entry) => !query || entry.text.toLowerCase().includes(query))
-      .sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
+      .sort(byDate);
   }, [state.entries, search, kind]);
 
   const setVisibility = (entries: Entry[], visibility: Visibility) =>
     dispatch({ type: "visibilityChanged", ids: entries.map((entry) => entry.id), visibility });
 
   return (
-    <section>
-      <SectionIntro title="Check the evidence">
+    <>
+      <PageHeader title="Evidence">
         Every insight will point back to one of these entries. Decide what stays private before the AI reads anything.
-      </SectionIntro>
+      </PageHeader>
 
       <YearGrid entries={state.entries} year={state.profile.year} />
 
-      <div className="card my-5">
-        <h3 className="text-xl font-bold">Keep it private</h3>
+      <section className="panel my-10">
+        <h2 className="text-xl font-semibold">Keep it private</h2>
         <dl className="my-3 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
-          <dt className="font-semibold">Private</dt>
+          <dt className="font-medium">Private</dt>
           <dd className="text-muted">Used for your own insights, never sent to the story writer.</dd>
-          <dt className="font-semibold">Hidden from AI</dt>
+          <dt className="font-medium">Hidden from AI</dt>
           <dd className="text-muted">Never leaves this browser.</dd>
         </dl>
         <label className="label" htmlFor="private-terms">
@@ -63,7 +63,7 @@ export function EvidenceStep({ goTo }: StepProps) {
         <p id="private-terms-help" className="mt-1 text-sm text-muted">
           Separate with commas, for example: Rohan, therapy, salary. Entries that mention them are left out.
         </p>
-      </div>
+      </section>
 
       <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_12rem]">
         <div>
@@ -102,12 +102,10 @@ export function EvidenceStep({ goTo }: StepProps) {
         </Button>
       </div>
 
-      <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+      <ul className="divide-y divide-line border-y border-line">
         {matches.slice(0, limit).map((entry) => (
-          <li key={entry.id} className="grid gap-2 p-4 sm:grid-cols-[6rem_1fr_11rem] sm:gap-4">
+          <li key={entry.id} className="grid gap-2 py-4 sm:grid-cols-[5rem_1fr_11rem] sm:gap-4">
             <p className="text-sm text-muted tabular-nums">
-              {entry.id}
-              <br />
               {formatDate(entry.date)}
             </p>
             <div>
@@ -116,12 +114,12 @@ export function EvidenceStep({ goTo }: StepProps) {
                 {entry.kind}, {entry.source}
               </p>
               {mentionsPrivateTerm(entry.text, terms) && (
-                <p className="mt-1 text-sm font-semibold text-private">Left out of your story: private word</p>
+                <p className="mt-1 text-sm font-medium text-warn">Left out of your story: private word</p>
               )}
             </div>
             <select
-              aria-label={`Privacy for entry ${entry.id}`}
-              className={`field self-start ${entry.visibility === "shareable" ? "" : "bg-private-soft text-private"}`}
+              aria-label={`Privacy for ${formatDate(entry.date)}: ${entry.text.slice(0, 40)}`}
+              className={`field self-start ${entry.visibility === "shareable" ? "" : "bg-accent-soft font-medium"}`}
               value={entry.visibility}
               onChange={(event) => setVisibility([entry], event.target.value as Visibility)}
             >
@@ -136,13 +134,13 @@ export function EvidenceStep({ goTo }: StepProps) {
       </ul>
 
       <div className="mt-5 flex flex-wrap gap-3">
-        <Button onClick={() => goTo("insights")}>Continue to insights</Button>
+        <ButtonLink href="/insights">Continue to insights</ButtonLink>
         {matches.length > limit && (
           <Button variant="secondary" onClick={() => setLimit(limit + PAGE_SIZE)}>
             Show more entries
           </Button>
         )}
       </div>
-    </section>
+    </>
   );
 }

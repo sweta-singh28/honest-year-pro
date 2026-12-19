@@ -1,53 +1,54 @@
 "use client";
 
-import { Lock } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { byDate } from "@/lib/evidence";
 import { formatDate } from "@/lib/format";
-import type { Entry } from "@/lib/types";
 import { useYear } from "@/state/year-context";
 
-/** The evidence behind a claim. Each button opens the exact entry it refers to. */
-export function Citations({ ids }: { ids: string[] }) {
-  const { state } = useYear();
-  const [openId, setOpenId] = useState<string | null>(null);
-  const panelId = useId();
-  const wanted = new Set(ids);
-  const entries = state.entries.filter((entry) => wanted.has(entry.id));
-  const openEntry = entries.find((entry) => entry.id === openId);
-
-  if (entries.length === 0) return null;
-  return (
-    <div className="mt-3">
-      <ul aria-label="Evidence" className="flex flex-wrap gap-2">
-        {entries.map((entry) => (
-          <li key={entry.id}>
-            <button
-              type="button"
-              aria-expanded={entry.id === openId}
-              aria-controls={panelId}
-              onClick={() => setOpenId(entry.id === openId ? null : entry.id)}
-              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-ground px-3 text-sm tabular-nums hover:border-accent aria-expanded:border-accent aria-expanded:bg-accent aria-expanded:text-on-accent"
-            >
-              {entry.visibility === "private" && <Lock aria-label="Private" className="size-3" />}
-              {entry.id} · {formatDate(entry.date)}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div id={panelId} aria-live="polite">
-        {openEntry && <EntryQuote entry={openEntry} />}
-      </div>
-    </div>
-  );
+interface CitationsProps {
+  ids: string[];
+  /** Extra context shown with the entries once they are open. */
+  children?: ReactNode;
 }
 
-function EntryQuote({ entry }: { entry: Entry }) {
+/** The evidence behind a claim: one button that opens the exact entries it rests on. */
+export function Citations({ ids, children }: CitationsProps) {
+  const { entries } = useYear().state;
+  const [isOpen, setIsOpen] = useState(false);
+  const panelId = useId();
+  const wanted = new Set(ids);
+  const cited = entries.filter((entry) => wanted.has(entry.id)).sort(byDate);
+
+  if (cited.length === 0) return null;
+  const noun = cited.length === 1 ? "entry" : "entries";
   return (
-    <figure className="mt-3 rounded-md bg-sunken p-4">
-      <blockquote>{entry.text}</blockquote>
-      <figcaption className="mt-2 text-sm text-muted">
-        {formatDate(entry.date)}, {entry.kind}, from {entry.source}
-      </figcaption>
-    </figure>
+    <div className="mt-2">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={() => setIsOpen(!isOpen)}
+        className="link min-h-9 text-sm"
+      >
+        {isOpen ? "Hide" : "Show"} {cited.length} {noun}
+      </button>
+      <div id={panelId} hidden={!isOpen}>
+        <ul className="mt-2 divide-y divide-line rounded-md bg-sunken px-4">
+          {cited.map((entry) => (
+            <li key={entry.id} className="grid gap-x-4 py-3 text-sm sm:grid-cols-[4.5rem_1fr]">
+              <span className="text-muted tabular-nums">{formatDate(entry.date)}</span>
+              <div>
+                <p>{entry.text}</p>
+                <p className="text-muted">
+                  {entry.source}
+                  {entry.visibility === "private" && ", private"}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {children}
+      </div>
+    </div>
   );
 }

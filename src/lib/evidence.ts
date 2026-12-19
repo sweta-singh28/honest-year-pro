@@ -22,6 +22,11 @@ export function monthOf(entry: Entry): string | null {
   return entry.date?.slice(0, 7) ?? null;
 }
 
+/** Oldest first, with undated entries at the end. */
+export function byDate(a: Entry, b: Entry): number {
+  return (a.date ?? "9999").localeCompare(b.date ?? "9999");
+}
+
 /** Totals are calculated here, never by the model, so the numbers it explains are right. */
 export function monthlyStats(entries: Entry[], year: number): MonthStats[] {
   const months = Array.from({ length: 12 }, (_, index): MonthStats => ({

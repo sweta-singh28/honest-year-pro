@@ -8,6 +8,8 @@ const STORAGE_KEY = "honest-year";
 interface YearContextValue {
   state: YearState;
   dispatch: Dispatch<YearAction>;
+  /** False until the year saved in this tab has been read back. */
+  isReady: boolean;
 }
 
 const YearContext = createContext<YearContextValue | null>(null);
@@ -24,6 +26,7 @@ function loadSaved(): YearState | null {
 /** Keeps the year in this browser tab only. Closing the tab removes it. */
 export function YearProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(yearReducer, initialState);
+  const [isReady, markReady] = useReducer(() => true, false);
   const hasLoaded = useRef(false);
 
   useEffect(() => {
@@ -31,6 +34,7 @@ export function YearProvider({ children }: { children: ReactNode }) {
       hasLoaded.current = true;
       const saved = loadSaved();
       if (saved) dispatch({ type: "restored", state: saved });
+      markReady();
       return;
     }
     try {
@@ -40,7 +44,7 @@ export function YearProvider({ children }: { children: ReactNode }) {
     }
   }, [state]);
 
-  const value = useMemo(() => ({ state, dispatch }), [state]);
+  const value = useMemo(() => ({ state, dispatch, isReady }), [state, isReady]);
   return <YearContext.Provider value={value}>{children}</YearContext.Provider>;
 }
 

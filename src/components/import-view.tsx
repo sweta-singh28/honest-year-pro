@@ -1,13 +1,12 @@
 "use client";
 
-import { FileUp, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { SUPPORTED_EXTENSIONS } from "@/lib/parse";
 import type { Profile } from "@/lib/types";
 import { useImport } from "@/state/use-import";
 import { useYear } from "@/state/year-context";
-import { Button, ErrorMessage, Notice, SectionIntro } from "./ui";
-import type { StepProps } from "./workspace";
+import { Button, ButtonLink, ErrorMessage, Notice, PageHeader } from "./ui";
 
 const MAX_FILE_BYTES = 2_000_000;
 
@@ -17,8 +16,9 @@ const PASTE_TYPES = [
   { fileName: "Pasted table.csv", label: "CSV with a header row" },
 ] as const;
 
-export function ImportStep({ goTo }: StepProps) {
+export function ImportView() {
   const { state, dispatch } = useYear();
+  const router = useRouter();
   const { addFiles, loadSample, messages, error, setError } = useImport();
   const [pasted, setPasted] = useState("");
   const [pasteType, setPasteType] = useState<string>(PASTE_TYPES[0].fileName);
@@ -41,32 +41,32 @@ export function ImportStep({ goTo }: StepProps) {
     setPasted("");
   };
 
+  const openSample = async () => {
+    if (await loadSample()) router.push("/overview");
+  };
+
   const updateProfile = (profile: Partial<Profile>) => dispatch({ type: "profileChanged", profile });
 
   return (
-    <section>
-      <SectionIntro title="What happened this year?">
+    <>
+      <PageHeader title="What happened this year?">
         Add anything that recorded it: journals, calendar exports, expenses, activity logs, project notes or
         retrospectives. Files are read in your browser. Nothing goes to the AI until you ask for insights.
-      </SectionIntro>
+      </PageHeader>
 
-      <div className="card mb-5 flex flex-wrap items-center justify-between gap-4 bg-highlight">
-        <div className="max-w-xl">
-          <h3 className="text-xl font-bold">See it work in one click</h3>
-          <p className="mt-1 text-muted">Load the fictional 2026 of Asha, a product designer in Pune.</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-accent-soft p-5 sm:p-6">
+        <div>
+          <h2 className="text-lg font-semibold">Try it with a sample year</h2>
+          <p className="mt-1 text-muted">The fictional 2026 of Asha, a product designer in Pune.</p>
         </div>
-        <Button onClick={loadSample}>
-          <Sparkles aria-hidden className="size-4" />
-          Load sample year
-        </Button>
+        <Button onClick={openSample}>Load sample year</Button>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="card">
-          <h3 className="text-xl font-bold">Upload files</h3>
-          <p className="mb-4 mt-1 text-muted">Accepts {SUPPORTED_EXTENSIONS.join(", ")}, up to 2 MB each.</p>
-          <label className="flex min-h-52 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-muted p-4 text-center font-semibold focus-within:border-accent hover:bg-sunken">
-            <FileUp aria-hidden className="size-6" />
+        <div className="panel flex flex-col">
+          <h2 className="text-lg font-semibold">Upload files</h2>
+          <p className="mb-4 mt-1 text-sm text-muted">{SUPPORTED_EXTENSIONS.join(", ")}, up to 2 MB each</p>
+          <label className="flex min-h-52 flex-1 cursor-pointer items-center justify-center rounded-md border border-dashed border-control p-4 font-medium focus-within:outline-2 focus-within:outline-offset-2 hover:bg-sunken">
             Choose files
             <input
               type="file"
@@ -78,8 +78,8 @@ export function ImportStep({ goTo }: StepProps) {
           </label>
         </div>
 
-        <form className="card" onSubmit={handlePaste}>
-          <h3 className="mb-4 text-xl font-bold">Or paste text</h3>
+        <form className="panel" onSubmit={handlePaste}>
+          <h2 className="mb-4 text-lg font-semibold">Or paste text</h2>
           <label className="label" htmlFor="paste-type">
             What is it?
           </label>
@@ -127,8 +127,8 @@ export function ImportStep({ goTo }: StepProps) {
       <ErrorMessage>{error}</ErrorMessage>
 
       {state.entries.length > 0 && (
-        <div className="card mt-5">
-          <h3 className="mb-4 text-xl font-bold">Whose year is it?</h3>
+        <div className="panel mt-5">
+          <h2 className="mb-4 text-lg font-semibold">Whose year is it?</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="label" htmlFor="subject">
@@ -172,10 +172,10 @@ export function ImportStep({ goTo }: StepProps) {
             </div>
           </div>
           <div className="mt-5">
-            <Button onClick={() => goTo("evidence")}>Check {state.entries.length} entries</Button>
+            <ButtonLink href="/evidence">Check {state.entries.length} entries</ButtonLink>
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

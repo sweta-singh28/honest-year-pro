@@ -7,8 +7,7 @@ import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
 import type { Turn } from "@/state/year-state";
 import { Citations } from "./citations";
-import { Button, ErrorMessage, Progress, SectionIntro, StrengthBadge } from "./ui";
-import type { StepProps } from "./workspace";
+import { Button, ButtonLink, ErrorMessage, PageHeader, Progress, StrengthLabel } from "./ui";
 
 const REMEMBERED_TURNS = 5;
 const SUGGESTIONS = [
@@ -18,7 +17,7 @@ const SUGGESTIONS = [
   "What did I quietly stop doing?",
 ];
 
-export function AskStep({ goTo }: StepProps) {
+export function AskView() {
   const { state, dispatch } = useYear();
   const { selected } = useAiEntries();
   const { send, isPending, error } = useRequest<Answer>("/api/ask");
@@ -45,18 +44,12 @@ export function AskStep({ goTo }: StepProps) {
   };
 
   return (
-    <section>
-      <SectionIntro title="Ask about your year">
+    <>
+      <PageHeader title="Ask about your year">
         Answers come only from your entries. If they can&apos;t settle the question, you&apos;ll be told so.
-      </SectionIntro>
+      </PageHeader>
 
-      <div className="mb-8 grid gap-5" aria-live="polite">
-        {state.turns.map((turn, index) => (
-          <AnswerCard key={`${index}-${turn.question}`} turn={turn} />
-        ))}
-      </div>
-
-      <form onSubmit={submit} className="card">
+      <form onSubmit={submit}>
         <label className="label" htmlFor="question">
           {state.turns.length > 0 ? "Ask a follow-up" : "Your question"}
         </label>
@@ -74,43 +67,52 @@ export function AskStep({ goTo }: StepProps) {
             Ask
           </Button>
         </div>
-        <Progress isActive={isPending}>Looking through your entries.</Progress>
-        <ErrorMessage>{error}</ErrorMessage>
-        <p className="mb-2 mt-4 text-sm font-semibold">Or try one of these</p>
-        <ul className="flex flex-wrap gap-2">
-          {SUGGESTIONS.map((suggestion) => (
-            <li key={suggestion}>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => void ask(suggestion)}
-                className="min-h-10 rounded-full border border-line bg-ground px-4 text-left hover:border-accent disabled:opacity-60"
-              >
-                {suggestion}
-              </button>
-            </li>
-          ))}
-        </ul>
       </form>
+      <ul aria-label="Suggested questions" className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+        {SUGGESTIONS.map((suggestion) => (
+          <li key={suggestion}>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => void ask(suggestion)}
+              className="link min-h-9 text-left text-sm disabled:opacity-60"
+            >
+              {suggestion}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Progress isActive={isPending}>Looking through your entries.</Progress>
+      <ErrorMessage>{error}</ErrorMessage>
 
-      <div className="mt-6">
-        <Button variant="secondary" onClick={() => goTo("plan")}>
-          Build a plan
-        </Button>
+      <div className="mt-10 divide-y divide-line border-t border-line" aria-live="polite">
+        {state.turns.toReversed().map((turn, index) => (
+          <AnswerItem key={state.turns.length - index} turn={turn} />
+        ))}
       </div>
-    </section>
+
+      {state.turns.length > 0 && (
+        <div className="mt-8">
+          <ButtonLink href="/plan" variant="secondary">
+            Build a plan
+          </ButtonLink>
+        </div>
+      )}
+    </>
   );
 }
 
-function AnswerCard({ turn: { question, answer } }: { turn: Turn }) {
+function AnswerItem({ turn: { question, answer } }: { turn: Turn }) {
   return (
-    <article className="card">
-      <h3 className="text-lg font-bold">{question}</h3>
-      <p className="my-2 max-w-3xl text-lg">{answer.answer}</p>
-      <StrengthBadge strength={answer.strength} reason={answer.strengthReason} />
-      <ul className="mt-4 grid gap-4">
+    <article className="max-w-3xl py-8">
+      <h2 className="text-muted">{question}</h2>
+      <p className="mt-1 text-xl">{answer.answer}</p>
+      <p className="mt-3 text-sm text-muted">
+        <StrengthLabel strength={answer.strength} />, {answer.strengthReason}
+      </p>
+      <ul className="mt-5 grid gap-4">
         {answer.points.map((point) => (
-          <li key={point.claim} className="border-t border-line pt-4">
+          <li key={point.claim} className="border-l border-line pl-4">
             <p>{point.claim}</p>
             <Citations ids={point.evidenceIds} />
           </li>
@@ -118,7 +120,7 @@ function AnswerCard({ turn: { question, answer } }: { turn: Turn }) {
       </ul>
       {answer.unsupported.length > 0 && (
         <div className="mt-4 text-warn">
-          <p className="font-semibold">Guesses with no entry behind them</p>
+          <p className="font-medium">Guesses with no entry behind them</p>
           <ul className="list-disc pl-5">
             {answer.unsupported.map((claim) => (
               <li key={claim}>{claim}</li>
@@ -128,7 +130,7 @@ function AnswerCard({ turn: { question, answer } }: { turn: Turn }) {
       )}
       {answer.missing && (
         <p className="mt-4 text-sm text-muted">
-          <span className="font-semibold">What&apos;s missing:</span> {answer.missing}
+          <span className="font-medium">What&apos;s missing:</span> {answer.missing}
         </p>
       )}
     </article>

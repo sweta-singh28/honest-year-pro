@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { selectForModel } from "@/lib/evidence";
 import {
@@ -13,8 +14,7 @@ import { storyToMarkdown } from "@/lib/story";
 import { STORY_TONES, type Story, type StoryTone } from "@/lib/types";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
-import { Button, ErrorMessage, Notice, Progress, SectionIntro } from "./ui";
-import type { StepProps } from "./workspace";
+import { Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const TONE_LABELS: Record<StoryTone, string> = {
   warm: "Warm, for friends and family",
@@ -22,7 +22,7 @@ const TONE_LABELS: Record<StoryTone, string> = {
   playful: "Playful, for social posts",
 };
 
-export function StoryStep({ goTo }: StepProps) {
+export function StoryView() {
   const { state, dispatch } = useYear();
   const { send, isPending, error } = useRequest<Story>("/api/story");
   const [tone, setTone] = useState<StoryTone>("warm");
@@ -49,19 +49,19 @@ export function StoryStep({ goTo }: StepProps) {
   };
 
   return (
-    <section>
-      <SectionIntro title="Your shareable story">
+    <>
+      <PageHeader title="Your shareable story">
         The story writer only receives entries you left shareable. It never sees private ones, so it can&apos;t hint at
         them.
-      </SectionIntro>
+      </PageHeader>
 
-      <div className="card mb-6">
+      <div className="mb-10">
         <p className="mb-4">
-          <span className="font-semibold">{shareable.length} entries</span> can be used and{" "}
-          <span className="font-semibold text-private">{leftOut} are left out</span>.{" "}
-          <button type="button" className="text-accent underline" onClick={() => goTo("evidence")}>
+          <span className="font-medium">{shareable.length} entries</span> can be used and{" "}
+          <span className="font-medium">{leftOut} are left out</span>.{" "}
+          <Link href="/evidence" className="link">
             Change what&apos;s private
-          </button>
+          </Link>
         </p>
         <label className="label" htmlFor="tone">
           Tone
@@ -90,12 +90,12 @@ export function StoryStep({ goTo }: StepProps) {
       {saved && isOutdated && (
         <Notice>Your privacy choices or entries changed, so the old story is hidden. Write it again before sharing.</Notice>
       )}
-      {saved && !isOutdated && <StoryView story={saved.story} withheld={saved.withheld} />}
-    </section>
+      {saved && !isOutdated && <StoryArticle story={saved.story} withheld={saved.withheld} />}
+    </>
   );
 }
 
-function StoryView({ story, withheld }: { story: Story; withheld: number }) {
+function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
   const [copyStatus, setCopyStatus] = useState("");
 
   const copy = async () => {
@@ -118,13 +118,13 @@ function StoryView({ story, withheld }: { story: Story; withheld: number }) {
 
   return (
     <>
-      <article className="card px-6 py-10 sm:px-12">
-        <div className="mx-auto max-w-2xl text-lg leading-relaxed">
-          <h3 className="mb-5 text-4xl font-extrabold">{story.title}</h3>
+      <article className="border-t border-line py-12">
+        <div className="max-w-2xl text-lg leading-relaxed">
+          <h2 className="mb-5 text-4xl font-semibold tracking-tight">{story.title}</h2>
           <p className="mb-8">{story.opening}</p>
           {story.chapters.map((chapter) => (
             <section key={chapter.heading} className="mb-8">
-              <h4 className="mb-2 font-display text-2xl font-bold">{chapter.heading}</h4>
+              <h3 className="mb-2 text-xl font-semibold">{chapter.heading}</h3>
               <p>{chapter.body}</p>
             </section>
           ))}
@@ -132,7 +132,7 @@ function StoryView({ story, withheld }: { story: Story; withheld: number }) {
         </div>
       </article>
       {withheld > 0 && (
-        <p className="mt-3 text-private">{withheld} part(s) were removed because they contained a private word.</p>
+        <p className="mt-3 text-warn">{withheld} part(s) were removed because they contained a private word.</p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button onClick={copy}>Copy story</Button>

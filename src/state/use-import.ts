@@ -35,11 +35,14 @@ export function useImport() {
     setError(added.length > 0 ? null : "No entries found. Check that the file isn't empty and try again.");
   };
 
-  const loadSample = async () => {
+  /** Adds the sample year and reports whether it worked. */
+  const loadSample = async (): Promise<boolean> => {
     try {
       addFiles(await Promise.all(SAMPLE_FILES.map(fetchSample)));
+      return true;
     } catch (failure) {
       setError((failure as Error).message);
+      return false;
     }
   };
 

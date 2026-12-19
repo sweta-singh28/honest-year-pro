@@ -1,87 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  --ground: #eef2f1;
-  --surface: #ffffff;
-  --sunken: #e3e9e7;
-  --ink: #14211e;
-  --muted: #4c5c58;
-  --line: #c3cecb;
-  --accent: #0b5c50;
-  --on-accent: #ffffff;
-  --private: #7a2e5d;
-  --private-soft: #f6e6ef;
-  --warn: #8a4600;
-  --warn-soft: #fdeeda;
-  --danger: #a3231c;
-  --highlight: #fdf3d7;
-  --hero: #0a3f37;
-  --on-hero: #ffffff;
-  --hero-muted: #bfdcd5;
-}
+@theme {
+  --color-surface: #ffffff;
+  --color-sunken: #f7f7f4;
+  --color-ink: #1d1c18;
+  --color-muted: #5f5e57;
+  --color-line: #e7e6e0;
+  --color-control: #8b8a82;
+  --color-accent: #ffd02b;
+  --color-accent-strong: #f5bf00;
+  --color-accent-soft: #fff5d1;
+  --color-warn: #8a4600;
+  --color-danger: #b3261e;
+  --font-sans: var(--font-google-sans), system-ui, sans-serif;
+  --animate-slide: slide 1.2s ease-in-out infinite;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0f1716;
-    --surface: #182322;
-    --sunken: #22302e;
-    --ink: #e8efed;
-    --muted: #a5b5b1;
-    --line: #3a4b48;
-    --accent: #6fcdb9;
-    --on-accent: #08211c;
-    --private: #f0a6cf;
-    --private-soft: #3a2131;
-    --warn: #f3b871;
-    --warn-soft: #3a2a15;
-    --danger: #ff9d94;
-    --highlight: #2c2a18;
+  @keyframes slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
   }
-}
-
-@theme inline {
-  --color-ground: var(--ground);
-  --color-surface: var(--surface);
-  --color-sunken: var(--sunken);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-  --color-private: var(--private);
-  --color-private-soft: var(--private-soft);
-  --color-warn: var(--warn);
-  --color-warn-soft: var(--warn-soft);
-  --color-danger: var(--danger);
-  --color-highlight: var(--highlight);
-  --color-hero: var(--hero);
-  --color-on-hero: var(--on-hero);
-  --color-hero-muted: var(--hero-muted);
-  --font-sans: var(--font-body), system-ui, sans-serif;
-  --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
 }
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: light;
   }
 
   body {
-    @apply bg-ground font-sans text-ink antialiased;
+    @apply bg-surface font-sans text-ink antialiased;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-display text-balance;
-  }
-
-  header :focus-visible {
-    outline-color: var(--on-hero);
+    @apply text-balance;
   }
 
   :focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 
@@ -96,15 +56,19 @@
 }
 
 @layer components {
-  .card {
-    @apply rounded-2xl border border-line bg-surface p-6 shadow-sm;
+  .panel {
+    @apply rounded-lg border border-line p-5 sm:p-6;
   }
 
   .field {
-    @apply w-full rounded-md border border-muted bg-surface px-3 py-2 text-ink placeholder:text-muted;
+    @apply min-h-11 w-full rounded-md border border-control bg-surface px-3 py-2 text-ink placeholder:text-muted;
   }
 
   .label {
-    @apply mb-1 block text-sm font-semibold;
+    @apply mb-1.5 block text-sm font-medium;
+  }
+
+  .link {
+    @apply font-medium underline decoration-accent-strong decoration-2 underline-offset-4 hover:decoration-ink;
   }
 }

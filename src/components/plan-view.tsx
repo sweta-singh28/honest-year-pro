@@ -5,12 +5,11 @@ import { LIMITS, type Goal, type Plan } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
-import { Button, ErrorMessage, Notice, Progress, SectionIntro } from "./ui";
-import type { StepProps } from "./workspace";
+import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const DEFAULT_HOURS = 4;
 
-export function PlanStep({ goTo }: StepProps) {
+export function PlanView() {
   const { state, dispatch } = useYear();
   const { selected } = useAiEntries();
   const { send, isPending, error } = useRequest<Plan>("/api/plan");
@@ -20,12 +19,12 @@ export function PlanStep({ goTo }: StepProps) {
 
   if (!analysis) {
     return (
-      <section>
-        <SectionIntro title={`Plan ${profile.year + 1}`}>
+      <>
+        <PageHeader title={`Plan for ${profile.year + 1}`}>
           Your plan is built from your insights, so you need those first.
-        </SectionIntro>
-        <Button onClick={() => goTo("insights")}>Find insights</Button>
-      </section>
+        </PageHeader>
+        <ButtonLink href="/insights">Find insights</ButtonLink>
+      </>
     );
   }
 
@@ -36,13 +35,13 @@ export function PlanStep({ goTo }: StepProps) {
   };
 
   return (
-    <section>
-      <SectionIntro title={`Plan ${profile.year + 1}`}>
+    <>
+      <PageHeader title={`Plan for ${profile.year + 1}`}>
         A few goals that come from this year&apos;s insights and fit the time you really have. Insights you dismissed
         are left out.
-      </SectionIntro>
+      </PageHeader>
 
-      <form onSubmit={submit} className="card mb-6 grid gap-4 sm:grid-cols-[12rem_1fr]">
+      <form onSubmit={submit} className="mb-10 grid gap-4 sm:grid-cols-[12rem_1fr]">
         <div>
           <label className="label" htmlFor="hours">
             Spare hours a week
@@ -82,16 +81,16 @@ export function PlanStep({ goTo }: StepProps) {
       {plan && (
         <>
           {state.isPlanStale && <Notice>Your insights changed after this plan was written. Build it again to update it.</Notice>}
-          <p className="my-5 max-w-3xl text-lg">{plan.summary}</p>
-          <ol className="grid gap-4">
+          <p className="my-8 max-w-3xl text-lg">{plan.summary}</p>
+          <ol className="divide-y divide-line border-y border-line">
             {plan.goals.map((goal) => (
-              <GoalCard key={goal.title} goal={goal} />
+              <GoalItem key={goal.title} goal={goal} />
             ))}
           </ol>
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div className="mt-10 grid gap-10 md:grid-cols-2">
             {plan.stopDoing.length > 0 && (
-              <div className="card">
-                <h3 className="mb-2 text-xl font-bold">Stop doing</h3>
+              <div>
+                <h2 className="mb-2 text-xl font-semibold">Stop doing</h2>
                 <ul className="list-disc space-y-1 pl-5">
                   {plan.stopDoing.map((item) => (
                     <li key={item}>{item}</li>
@@ -100,8 +99,8 @@ export function PlanStep({ goTo }: StepProps) {
               </div>
             )}
             {plan.parked.length > 0 && (
-              <div className="card">
-                <h3 className="text-xl font-bold">Parked for now</h3>
+              <div>
+                <h2 className="text-xl font-semibold">Parked for now</h2>
                 <p className="mb-2 text-muted">Good ideas that don&apos;t fit your weekly hours.</p>
                 <ul className="list-disc space-y-1 pl-5">
                   {plan.parked.map((goal) => (
@@ -113,16 +112,16 @@ export function PlanStep({ goTo }: StepProps) {
               </div>
             )}
           </div>
-          <div className="mt-6">
-            <Button onClick={() => goTo("story")}>Write your story</Button>
+          <div className="mt-10">
+            <ButtonLink href="/story">Write your story</ButtonLink>
           </div>
         </>
       )}
-    </section>
+    </>
   );
 }
 
-function GoalCard({ goal }: { goal: Goal }) {
+function GoalItem({ goal }: { goal: Goal }) {
   const { analysis } = useYear().state;
   const sources = analysis?.insights.filter((insight) => goal.insightIds.includes(insight.id)) ?? [];
   const details = [
@@ -133,18 +132,18 @@ function GoalCard({ goal }: { goal: Goal }) {
   ];
 
   return (
-    <li className="card">
+    <li className="py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-bold">{goal.title}</h3>
-        <p className="font-semibold tabular-nums">
+        <h2 className="text-lg font-semibold">{goal.title}</h2>
+        <p className="text-sm text-muted tabular-nums">
           {goal.quarter}, {goal.weeklyHours}h a week
         </p>
       </div>
-      <p className="my-2 max-w-3xl">{goal.why}</p>
-      <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      <p className="mt-1 max-w-3xl">{goal.why}</p>
+      <dl className="mt-4 grid gap-x-10 gap-y-4 text-sm sm:grid-cols-2">
         {details.map(({ term, detail }) => (
           <div key={term}>
-            <dt className="text-sm font-semibold text-muted">{term}</dt>
+            <dt className="text-muted">{term}</dt>
             <dd>{detail}</dd>
           </div>
         ))}

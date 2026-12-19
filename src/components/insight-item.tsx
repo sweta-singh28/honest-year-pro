@@ -6,7 +6,7 @@ import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
 import { Citations } from "./citations";
-import { Button, ErrorMessage, Progress, StrengthBadge } from "./ui";
+import { Button, ErrorMessage, Progress, StrengthLabel } from "./ui";
 
 const VERDICTS: Record<ChallengeResult["verdict"], string> = {
   upheld: "Kept as it was",
@@ -29,7 +29,7 @@ function createNote(text: string, entries: Entry[]): Entry {
   };
 }
 
-export function InsightCard({ insight }: { insight: Insight }) {
+export function InsightItem({ insight }: { insight: Insight }) {
   const { state, dispatch } = useYear();
   const [isChallenging, setIsChallenging] = useState(false);
   const reply = state.challengeReplies[insight.id];
@@ -38,33 +38,28 @@ export function InsightCard({ insight }: { insight: Insight }) {
   const setStatus = (status: Insight["status"]) => dispatch({ type: "insightStatusChanged", id: insight.id, status });
 
   return (
-    <article className={`card ${isDismissed ? "border-dashed bg-transparent" : ""}`}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h4 className={`max-w-2xl font-display text-lg font-bold ${isDismissed ? "text-muted line-through" : ""}`}>
-          {insight.title}
-        </h4>
-        {insight.status !== "active" && (
-          <span className="rounded-full bg-sunken px-3 py-1 text-sm font-semibold">
-            {isDismissed ? "Not used" : "Revised with you"}
-          </span>
-        )}
-      </div>
+    <article className="py-6">
+      <h3 className={`max-w-3xl text-lg font-semibold ${isDismissed ? "text-muted line-through" : ""}`}>{insight.title}</h3>
 
       {!isDismissed && (
         <>
-          <p className="my-2 max-w-3xl">{insight.explanation}</p>
-          <StrengthBadge strength={insight.strength} reason={insight.strengthReason} />
-          <Citations ids={insight.evidenceIds} />
+          <p className="mt-1 max-w-3xl">{insight.explanation}</p>
           <p className="mt-3 text-sm text-muted">
-            <span className="font-semibold">What would change this:</span> {insight.wouldChange}
+            <StrengthLabel strength={insight.strength} />, {insight.strengthReason}
+            {insight.status === "revised" && ". Revised with you"}
           </p>
+          <Citations ids={insight.evidenceIds}>
+            <p className="mt-3 text-sm">
+              <span className="font-medium">What would change this:</span> {insight.wouldChange}
+            </p>
+          </Citations>
         </>
       )}
 
       <div aria-live="polite">
         {reply && (
-          <p className="mt-4 rounded-md bg-sunken p-4">
-            <span className="font-semibold">{VERDICTS[reply.verdict]}.</span> {reply.reply}
+          <p className="mt-4 max-w-3xl rounded-md bg-accent-soft px-4 py-3">
+            <span className="font-medium">{VERDICTS[reply.verdict]}.</span> {reply.reply}
           </p>
         )}
       </div>
@@ -79,7 +74,7 @@ export function InsightCard({ insight }: { insight: Insight }) {
             <Button variant="secondary" aria-expanded={isChallenging} onClick={() => setIsChallenging(!isChallenging)}>
               I disagree
             </Button>
-            <Button variant="quiet" onClick={() => setStatus("dismissed")}>
+            <Button variant="secondary" onClick={() => setStatus("dismissed")}>
               Don&apos;t use this
             </Button>
           </>
@@ -113,7 +108,7 @@ function ChallengeForm({ insight, onDone }: { insight: Insight; onDone: () => vo
   };
 
   return (
-    <form onSubmit={submit} className="mt-4 border-t border-line pt-4">
+    <form onSubmit={submit} className="mt-5 max-w-3xl">
       <label className="label" htmlFor={fieldId}>
         What did it get wrong, or what is it missing?
       </label>

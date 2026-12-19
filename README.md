@@ -6,28 +6,28 @@ A GenAI year-in-review analyst built for PromptWars Raipur. It turns a person's 
 
 | The brief asks for | Where it happens |
 |---|---|
-| Make sense of whatever the user brings | **Home**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. A sample year is built in. |
+| Make sense of whatever the user brings | **Home**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. |
 | Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. **Overview** is a dashboard of the year: totals, a monthly chart, the mix of records, and every number by month. Picking a month shows which insights rest on it. |
 | Every insight tied to specific evidence | Each insight shows the original text of its entries, and when in the year they happened. |
 | A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a count of the months with enough data. |
-| Ask anything about the year | The **chat** in the corner of every page: short cited answers with follow-up questions. |
+| Ask anything about the year | The **chat** on the right of every page: short cited answers with follow-up questions. |
 | Challenge or reshape the conclusions | **I disagree**: Gemini rechecks the evidence, then keeps, revises or withdraws the insight. You can also drop or restore one yourself. |
 | A realistic plan for the year ahead | **Plan**: goals sized to your spare hours. Anything that doesn't fit is parked. Edit, remove or tick goals, see at once if a quarter no longer fits, and add the plan to your calendar. |
 | A shareable story without private details | **Story**: written only from entries you left shareable. Share it as a public link that you can turn off. |
 
 ## Try it in two minutes
 
-1. Choose **Load sample year**. No account is needed.
+1. Add your own files on **Home**, or the test files in [`tests/sample-year`](tests/sample-year) (a fictional person's 2026). No account is needed.
 2. Open **Entries** and, under **Words to keep out of your story**, type `Rohan, therapy, salary`.
 3. Open **Insights** and choose **Find insights**. Open one to read it, then its proof.
 4. Choose **I disagree** on one insight and explain why.
-5. Open the chat in the corner and try "What drained me most?"
+5. Open the chat on the right and try "What drained me most?"
 6. Build a **Plan**, change a goal, then write your **Story**.
 7. **Sign in** or create an account to save the year and share the story as a link.
 
 ## Run it
 
-You need Node.js 22.12 or later and a Gemini API key from [Google AI Studio](https://aistudio.google.com/).
+You need Node.js 22.19 or later and a Gemini API key from [Google AI Studio](https://aistudio.google.com/).
 
 ```bash
 npm install
@@ -39,11 +39,7 @@ Open http://localhost:3000.
 
 ### Accounts (optional)
 
-Without a database the app runs in guest mode and hides everything about accounts. To turn accounts on:
-
-1. Create a [Supabase](https://supabase.com/) project.
-2. Open its **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and choose **Run**.
-3. Add the project URL as `SUPABASE_URL` and the publishable key as `SUPABASE_PUBLISHABLE_KEY`. The app never needs the secret key.
+Accounts are kept in a [Cloudflare D1](https://developers.cloudflare.com/d1/) database. Without one, for example with `npm run dev`, the app runs in guest mode and hides everything about accounts.
 
 | Command | What it does |
 |---|---|
@@ -51,7 +47,15 @@ Without a database the app runs in guest mode and hides everything about account
 | `npm run lint` and `npm run typecheck` | Check the code. |
 | `npm run build` | Makes the production build. |
 
-To deploy on Vercel, import the repository and set the same variables in the project's settings.
+### Deploy to Cloudflare
+
+```bash
+npx wrangler login
+npx wrangler d1 create orbit-year           # put the id it prints in wrangler.jsonc
+npx wrangler d1 migrations apply DB --remote
+npm run deploy
+npx wrangler secret put GEMINI_API_KEY
+```
 
 ## How it works
 
@@ -60,8 +64,8 @@ Browser                                    Server                        Gemini
 files -> entries with IDs -> privacy  ->   validate -> prompt       ->   structured JSON
 insights, answers, plan, story        <-   check citations, rate    <-
 
-signed in: the year, without          ->   check shape and owner    ->   Supabase
-hidden entries                                                           row level security
+signed in: the year, without          ->   check shape and owner    ->   Cloudflare D1
+hidden entries
 ```
 
 | Folder | Responsibility |
@@ -70,7 +74,7 @@ hidden entries                                                           row lev
 | `src/server` | Gemini client, prompts, schemas, request checks, the five analyst tasks, the PDF and photo reader, accounts and saving |
 | `src/app/api` | One thin route per task |
 | `src/state` | The year in the browser tab, autosave and the visitor's account |
-| `supabase` | Tables, row rules and the two database functions |
+| `migrations` | The database tables |
 | `src/components` | One view per page, its parts (`home-*`, `entry-*`, `insight-*`, `ask-*`, `plan-*`), the frame, and shared pieces. `kinds.ts` gives each kind of record one colour and icon everywhere |
 
 ### Decisions worth knowing
@@ -87,7 +91,8 @@ hidden entries                                                           row lev
 ### Security
 
 - The Gemini key stays on the server.
-- The database checks ownership itself with row level security, so a bug in the app can't open someone else's year. Public stories can only be opened by their exact link, never listed.
+- Every read and write of a saved year uses the id from the session, never one sent by the browser. Public stories can only be opened by their exact link, never listed.
+- Passwords are stored as salted PBKDF2 hashes. The database holds only a hash of each session, so a copy of it can't be used to sign in.
 - Sessions are kept in cookies that page scripts can't read.
 - Every request is checked for origin, size, rate and shape before it reaches Gemini or the database.
 - Uploaded text is treated as data in prompts and shown as plain text, never as HTML.

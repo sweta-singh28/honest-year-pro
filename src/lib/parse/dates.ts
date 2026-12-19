@@ -61,6 +61,9 @@ export function readLeadingDate(line: string): LeadingDate | null {
   const text = line.replace(WEEKDAY, "");
   const resolved = resolve(text);
   if (!resolved?.date) return null;
-  const rest = text.slice(resolved.length).replace(/^[\s:,|\-–—*]+/, "").trim();
+  const rest = text
+    .slice(resolved.length)
+    .replace(/^[\s:,|\-–—*]+/, "")
+    .trim();
   return { date: resolved.date, rest };
 }

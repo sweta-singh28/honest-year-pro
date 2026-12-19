@@ -9,7 +9,7 @@ import { useYear } from "@/state/year-context";
 import { EntryPrivacyCard } from "./entry-privacy-card";
 import { EntryRow } from "./entry-row";
 import { KIND_STYLES, KINDS_IN_ORDER } from "./kinds";
-import { Button, ButtonLink, Chip, PageHeader } from "./ui";
+import { Accent, Button, ButtonLink, Chip, PageHeader } from "./ui";
 
 const PAGE_SIZE = 60;
 
@@ -38,9 +38,14 @@ export function EvidenceView() {
 
   return (
     <>
-      <PageHeader title="Evidence" actions={<ButtonLink href="/insights">Continue to insights</ButtonLink>}>
-        Every insight points back to one of these entries. Decide what stays private before the AI reads anything.
-      </PageHeader>
+      <PageHeader
+        title={
+          <>
+            You decide what stays <Accent>private</Accent>
+          </>
+        }
+        actions={<ButtonLink href="/insights">Continue to insights</ButtonLink>}
+      />
 
       <EntryPrivacyCard
         entries={state.entries}
@@ -61,7 +66,7 @@ export function EvidenceView() {
               type="search"
               aria-label="Search entries"
               placeholder="Search entries"
-              className="field rounded-3xl pl-11"
+              className="field rounded-full pl-11"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -88,7 +93,7 @@ export function EvidenceView() {
             {matches.length} of {state.entries.length} entries
           </p>
           <Button variant="secondary" disabled={matches.length === 0} onClick={() => setVisibility(matches, "private")}>
-            Mark these {matches.length} private
+            Make {matches.length} private
           </Button>
         </div>
 

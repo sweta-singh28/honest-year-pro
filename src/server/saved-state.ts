@@ -1,13 +1,6 @@
 import { z } from "zod";
 import type { PublicStory } from "@/lib/account";
-import {
-  entrySchema,
-  insightSchema,
-  LIMITS,
-  profileSchema,
-  QUARTERS,
-  STRENGTHS,
-} from "@/lib/types";
+import { entrySchema, insightSchema, LIMITS, profileSchema, QUARTERS, STRENGTHS } from "@/lib/types";
 import type { YearState } from "@/state/year-state";
 
 const prose = z.string().max(5000);

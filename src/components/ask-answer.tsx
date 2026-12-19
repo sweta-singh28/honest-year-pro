@@ -7,7 +7,7 @@ export function AskAnswer({ turn: { question, answer } }: { turn: Turn }) {
   return (
     <article>
       <AskExchange question={question}>
-        <p className="text-xl leading-snug font-medium">{answer.answer}</p>
+        <p className="text-2xl leading-snug font-medium tracking-tight">{answer.answer}</p>
         <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
           <StrengthLabel strength={answer.strength} />
           {answer.strengthReason}
@@ -23,7 +23,7 @@ export function AskAnswer({ turn: { question, answer } }: { turn: Turn }) {
           </ul>
         )}
         {answer.unsupported.length > 0 && (
-          <div className="mt-4 rounded-xl bg-expense/10 px-4 py-3 text-warn">
+          <div className="mt-4 rounded-2xl bg-accent-soft px-4 py-3 text-warn">
             <p className="font-medium">Guesses with no entry behind them</p>
             <ul className="list-disc pl-5">
               {answer.unsupported.map((claim) => (

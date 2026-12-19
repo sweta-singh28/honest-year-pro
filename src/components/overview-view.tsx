@@ -2,76 +2,91 @@
 
 import { CalendarCheck, Clock, Files, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { monthlyStats, type MonthStats } from "@/lib/evidence";
-import { formatLongMonth, formatNumber } from "@/lib/format";
+import { formatLongMonth, formatMonth, formatNumber } from "@/lib/format";
 import { insightsCiting, MEASURES, peakMonth, readMeasure, THIN_MONTH, totalOf, type Measure } from "@/lib/overview";
 import type { Plan } from "@/lib/types";
 import { useYear } from "@/state/year-context";
-import { IconTile } from "./icon-tile";
-import { InsightTable } from "./insight-table";
-import { KindDonut } from "./kind-donut";
+import { AskField } from "./ask-field";
+import { InsightList } from "./insight-list";
+import { KindRing } from "./kind-ring";
 import { TONES, type Tone } from "./kinds";
 import { MonthChart } from "./month-chart";
-import { Sparkline } from "./sparkline";
-import { ButtonLink, Chip, PageHeader } from "./ui";
+import { ASK } from "./nav-items";
+import { SparkBars } from "./spark-bars";
+import { Accent, ButtonLink, Chip, PageHeader } from "./ui";
 import { YearGrid } from "./year-grid";
 
+const TOP_INSIGHTS = 4;
 const MEASURE_LABELS: Record<Measure, string> = { entries: "Entries", hours: "Hours", spend: "Spend" };
 
 export function OverviewView() {
   const { entries, profile, analysis, plan } = useYear().state;
+  const router = useRouter();
   const months = useMemo(() => monthlyStats(entries, profile.year), [entries, profile.year]);
   const insights = analysis?.insights.filter((insight) => insight.status !== "dismissed") ?? [];
   const undated = entries.length - totalOf(months, "entries");
   const clearMonths = months.filter((stats) => stats.total >= THIN_MONTH).length;
-  const owner = profile.name || (profile.subject === "team" ? "Your team" : "Your year");
+  const owner = profile.name ? `${profile.name}'s` : "Your";
 
   return (
     <>
       <PageHeader
-        title={`${owner}, ${profile.year}`}
-        actions={<ButtonLink href="/insights">{analysis ? "Read the insights" : "Find insights"}</ButtonLink>}
-      >
-        {analysis?.headline ?? "Your entries are in. Find your insights to see what the year adds up to."}
-      </PageHeader>
+        title={
+          <>
+            {owner} <Accent>{profile.year}</Accent>
+          </>
+        }
+        actions={
+          <div className="w-[min(26rem,calc(100vw-2rem))]">
+            <AskField label={`Ask anything about ${profile.year}`} onAsk={() => router.push(ASK)} />
+          </div>
+        }
+      />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-3 xl:grid-cols-4">
+      <div className="stagger grid gap-4 lg:grid-cols-4">
+        <section className="ember flex min-h-72 flex-col justify-between gap-8 p-6 sm:p-8 lg:col-span-2">
+          <h2 className="max-w-lg text-3xl leading-tight font-medium tracking-tight sm:text-4xl">
+            {analysis?.headline ?? `Ready to hear what ${profile.year} really said?`}
+          </h2>
+          <div>
+            <ButtonLink href="/insights" variant="light">
+              {analysis ? "Read the insights" : "Find insights"}
+            </ButtonLink>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-2 gap-4 lg:col-span-2">
           <MeasureCard
             label="Entries"
             measure="entries"
             months={months}
             Icon={Files}
             tone={TONES.blue}
-            extraNote={undated > 0 ? `${formatNumber(undated)} more have no ${profile.year} date` : undefined}
+            extraNote={undated > 0 ? `${formatNumber(undated)} undated` : undefined}
           />
           <MeasureCard label="Hours logged" measure="hours" months={months} Icon={Clock} tone={TONES.green} />
-          <MeasureCard label="Spend" measure="spend" months={months} Icon={Wallet} tone={TONES.orange} />
-          <NumberCard
-            label="Months with enough data"
-            value={`${clearMonths} of 12`}
-            note={clearMonths === 12 ? "Every month can be judged" : "The rest are too thin to judge"}
-            Icon={CalendarCheck}
-            tone={TONES.purple}
-          >
+          <MeasureCard label="Spend" measure="spend" months={months} Icon={Wallet} tone={TONES.pink} />
+          <NumberCard label="Months with enough data" value={`${clearMonths}/12`} Icon={CalendarCheck}>
             <MonthDots months={months} />
           </NumberCard>
         </div>
 
         <MonthExplorer months={months} />
 
-        <Panel title="What it's built from">
-          <KindDonut months={months} />
+        <Panel title="Made from">
+          <KindRing months={months} />
         </Panel>
 
         <Panel
           title="What stands out"
-          link={insights.length > 0 ? { href: "/insights", text: "View all" } : null}
+          link={insights.length > 0 ? { href: "/insights", text: `View all ${insights.length}` } : null}
           isWide
         >
           {insights.length > 0 ? (
-            <InsightTable insights={insights} />
+            <InsightList insights={insights.slice(0, TOP_INSIGHTS)} />
           ) : (
             <EmptyPanel href="/insights" action="Find insights">
               Gemini hasn&apos;t read this year yet.
@@ -79,17 +94,17 @@ export function OverviewView() {
           )}
         </Panel>
 
-        <Panel title={`Plan for ${profile.year + 1}`} link={plan ? { href: "/plan", text: "View plan" } : null}>
+        <Panel title={`Plan for ${profile.year + 1}`} link={plan ? { href: "/plan", text: "View plan" } : null} isWide>
           {plan ? (
             <PlanSummary plan={plan} />
           ) : (
             <EmptyPanel href="/plan" action="Build a plan">
-              Your plan is built from your insights.
+              Built from your insights.
             </EmptyPanel>
           )}
         </Panel>
 
-        <div className="min-w-0 lg:col-span-3">
+        <div className="min-w-0 lg:col-span-4">
           <YearGrid entries={entries} year={profile.year} />
         </div>
       </div>
@@ -102,8 +117,10 @@ function PlanSummary({ plan }: { plan: Plan }) {
     <>
       <ul className="space-y-2">
         {plan.goals.map((goal) => (
-          <li key={goal.id} className="flex items-start gap-3 rounded-xl bg-sunken p-3">
-            <span className="rounded-lg bg-accent px-2.5 py-1 text-sm font-medium">{goal.quarter}</span>
+          <li key={goal.id} className="flex items-start gap-4 rounded-2xl bg-sunken p-3">
+            <span className="w-12 rounded-xl bg-ink py-1.5 text-center text-sm font-medium text-surface">
+              {goal.quarter}
+            </span>
             <div>
               <p>{goal.title}</p>
               <p className="text-sm text-muted">
@@ -130,24 +147,24 @@ function PlanSummary({ plan }: { plan: Plan }) {
 interface NumberCardProps {
   label: string;
   value: string;
-  note: string;
+  note?: string;
   Icon: LucideIcon;
-  tone: Tone;
+  /** The small chart beside the icon. */
   children: ReactNode;
 }
 
-function NumberCard({ label, value, note, Icon, tone, children }: NumberCardProps) {
+function NumberCard({ label, value, note, Icon, children }: NumberCardProps) {
   return (
-    <section className="card flex min-w-0 flex-col gap-4 max-sm:p-4">
-      <div className="flex gap-3 max-sm:flex-col sm:items-center">
-        <IconTile Icon={Icon} tone={tone} />
-        <h2 className="text-sm font-medium">{label}</h2>
+    <section className="card flex min-w-0 flex-col justify-between gap-5 max-sm:p-4">
+      <div className="flex items-start justify-between gap-3">
+        <Icon aria-hidden="true" className="size-6 shrink-0 max-sm:hidden" strokeWidth={1.5} />
+        {children}
       </div>
       <div>
-        <p className="text-3xl font-medium tracking-tight tabular-nums">{value}</p>
-        <p className="text-sm text-muted">{note}</p>
+        <p className="text-4xl font-medium tracking-tighter tabular-nums">{value}</p>
+        <h2 className="text-sm font-medium tracking-normal">{label}</h2>
+        {note && <p className="text-sm text-muted">{note}</p>}
       </div>
-      <div className="mt-auto">{children}</div>
     </section>
   );
 }
@@ -163,23 +180,23 @@ interface MeasureCardProps {
 
 function MeasureCard({ label, measure, months, Icon, tone, extraNote }: MeasureCardProps) {
   const total = totalOf(months, measure);
-  const peak = total === 0 ? "Nothing recorded" : `Highest in ${formatLongMonth(peakMonth(months, measure).month)}`;
-  const note = extraNote ? `${peak}. ${extraNote}` : peak;
+  const peak = total === 0 ? "Nothing recorded" : `Peak in ${formatMonth(peakMonth(months, measure).month)}`;
+  const note = extraNote ? `${peak}, ${extraNote}` : peak;
   return (
-    <NumberCard label={label} value={formatNumber(total)} note={note} Icon={Icon} tone={tone}>
-      <Sparkline values={months.map((stats) => readMeasure(stats, measure))} tone={tone} />
+    <NumberCard label={label} value={formatNumber(total)} note={note} Icon={Icon}>
+      <SparkBars values={months.map((stats) => readMeasure(stats, measure))} tone={tone} />
     </NumberCard>
   );
 }
 
-/** Twelve marks, filled for the months that have enough entries. */
+/** Twelve dots, filled for the months that have enough entries. */
 function MonthDots({ months }: { months: MonthStats[] }) {
   return (
-    <div aria-hidden="true" className="grid h-10 grid-cols-12 items-end gap-1">
+    <div aria-hidden="true" className="grid h-10 w-24 grid-cols-6 content-end gap-1.5">
       {months.map((stats) => (
         <span
           key={stats.month}
-          className={`h-6 rounded-sm ${stats.total >= THIN_MONTH ? "bg-project/60" : "border border-control border-dashed"}`}
+          className={`aspect-square rounded-full ${stats.total >= THIN_MONTH ? "bg-project" : "border border-control border-dashed"}`}
         />
       ))}
     </div>
@@ -197,7 +214,7 @@ function MonthExplorer({ months }: { months: MonthStats[] }) {
   const related = insightsCiting(analysis?.insights ?? [], entries, selectedMonth);
 
   return (
-    <section className="card flex flex-col lg:col-span-2">
+    <section className="card flex min-w-0 flex-col lg:col-span-3">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-medium">Month by month</h2>
         <div role="group" aria-label="Show" className="flex gap-1.5">
@@ -209,17 +226,17 @@ function MonthExplorer({ months }: { months: MonthStats[] }) {
         </div>
       </div>
       <MonthChart months={months} measure={measure} selectedMonth={selectedMonth} onSelect={setChosenMonth} />
-      <div aria-live="polite" className="mt-5 grow rounded-xl bg-sunken p-4">
+      <div aria-live="polite" className="mt-5 grow rounded-2xl bg-sunken p-4">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <h3 className="font-medium">{formatLongMonth(selectedMonth)}</h3>
           <p className="text-sm text-muted">
-            {formatNumber(stats.total)} entries, {formatNumber(stats.hours)} hours, {formatNumber(stats.spend)} spent.
-            {stats.total < THIN_MONTH && " Too little to judge this month by."}
+            {formatNumber(stats.total)} entries, {formatNumber(stats.hours)} hours, {formatNumber(stats.spend)} spent
+            {stats.total < THIN_MONTH && ". Too little to judge this month by."}
           </p>
         </div>
         {related.length > 0 && (
           <>
-            <p className="mt-3 text-sm font-medium">Insights that rest on this month</p>
+            <p className="mt-3 text-sm font-medium">Behind these insights</p>
             <ul className="mt-1 grid list-outside list-disc gap-x-8 gap-y-1 pl-5 text-sm sm:grid-cols-2">
               {related.map((insight) => (
                 <li key={insight.id}>{insight.title}</li>

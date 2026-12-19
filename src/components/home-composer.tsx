@@ -47,17 +47,17 @@ export function HomeComposer({ isReading, onFiles, onChooseFiles }: HomeComposer
         <textarea
           aria-label="Text to add"
           aria-describedby="add-help"
-          rows={4}
+          rows={3}
           required
           value={pasted}
           onChange={(event) => setPasted(event.target.value)}
-          placeholder="Paste a journal, notes or a table, or drop your files here"
+          placeholder="Paste your notes, or drop files here"
           className="block w-full resize-y bg-transparent px-3 py-2 text-lg outline-none placeholder:text-muted"
         />
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select
             aria-label="What the pasted text is"
-            className="field w-auto rounded-3xl border-line text-sm max-sm:w-full"
+            className="field min-h-11 w-auto rounded-full border-transparent bg-tonal text-sm max-sm:w-full"
             value={pasteType}
             onChange={(event) => setPasteType(event.target.value)}
           >
@@ -83,9 +83,8 @@ export function HomeComposer({ isReading, onFiles, onChooseFiles }: HomeComposer
           </p>
         )}
       </form>
-      <p id="add-help" className="mt-4 text-center text-sm text-muted">
-        Journals, calendars, CSV, Word and Excel files are read in your browser, up to 2 MB each. PDFs (up to 3 MB) and
-        photos are sent to Google&apos;s Gemini as soon as you add them.
+      <p id="add-help" className="mt-4 text-center text-sm text-ink/80">
+        Text files are read in your browser, up to 2 MB each. PDFs (up to 3 MB) and photos are sent to Gemini.
       </p>
     </>
   );

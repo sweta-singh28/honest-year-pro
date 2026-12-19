@@ -6,10 +6,8 @@ import { useYear } from "@/state/year-context";
 import { EmptyView } from "./empty-view";
 import { NAV_ITEMS, START } from "./nav-items";
 import { SavedYearChoice } from "./saved-year-choice";
-import { Sidebar } from "./sidebar";
-import { TopBar } from "./top-bar";
+import { SiteHeader } from "./site-header";
 
-/** A grey frame with the menu on it, and one white panel that holds the page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, isReady } = useYear();
   const pathname = usePathname();
@@ -18,27 +16,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const needsYear = current !== undefined && pathname !== START && state.entries.length === 0;
 
   return (
-    <div className="lg:grid lg:grid-cols-[17rem_1fr]">
+    <>
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
-        className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-3 focus:rounded-3xl focus:bg-ink focus:px-6 focus:py-3 focus:text-surface"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-3 focus:rounded-full focus:bg-ink focus:px-6 focus:py-3 focus:text-surface"
       >
         Skip to content
       </button>
-      <Sidebar pathname={pathname} />
-      <div className="min-w-0 max-lg:mx-2 max-lg:mb-2 lg:my-3 lg:mr-3">
-        <div className="min-h-[calc(100dvh-1.5rem)] rounded-3xl border border-line bg-surface">
-          <TopBar pathname={pathname} />
-          <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-400 px-4 py-6 outline-none sm:px-8 sm:py-8">
-            <SavedYearChoice />
-            <div key={pathname} className="animate-enter">
-              {needsYear ? isReady && <EmptyView pageName={current.label} /> : children}
-            </div>
-          </main>
+      <SiteHeader pathname={pathname} />
+      <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-7xl px-4 pt-10 pb-16 outline-none sm:px-6 sm:pt-14">
+        <SavedYearChoice />
+        <div key={pathname} className="animate-enter">
+          {needsYear ? isReady && <EmptyView pageName={current.label} /> : children}
         </div>
-      </div>
-    </div>
+      </main>
+    </>
   );
 }
 

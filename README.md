@@ -1,4 +1,4 @@
-# Honest Year
+# Hindsight
 
 A GenAI year-in-review analyst built for PromptWars. It turns a person's or team's journals, calendars, expenses and project logs into insights you can check, a plan you can keep, and a story you can safely share.
 
@@ -9,7 +9,7 @@ A GenAI year-in-review analyst built for PromptWars. It turns a person's or team
 | Make sense of whatever the user brings | **Home**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. A sample year is built in. |
 | Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. **Overview** is a dashboard of the year: totals, a monthly chart, the mix of records, and every number by month. Picking a month shows which insights rest on it. |
 | Every insight tied to specific evidence | Each insight lists its entries. Open one to read the original text. |
-| A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a warning for thin months. |
+| A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a count of the months with enough data. |
 | Ask anything about the year | **Ask**: cited answers with follow-up questions. |
 | Challenge or reshape the conclusions | **I disagree**: Gemini rechecks the evidence, then keeps, revises or withdraws the insight. You can also drop or restore one yourself. |
 | A realistic plan for the year ahead | **Plan**: goals sized to your spare hours. Anything that doesn't fit is parked. Edit, remove or tick goals, see at once if a quarter no longer fits, and add the plan to your calendar. |
@@ -18,7 +18,7 @@ A GenAI year-in-review analyst built for PromptWars. It turns a person's or team
 ## Try it in two minutes
 
 1. Choose **Load sample year**. No account is needed.
-2. Open **Evidence** and, under **Keep it private**, type `Rohan, therapy, salary`.
+2. Open **Evidence** and, under **Words to keep out of your story**, type `Rohan, therapy, salary`.
 3. Open **Insights** and choose **Find insights**. Open a few entries to check the evidence.
 4. Choose **I disagree** on one insight and explain why.
 5. In **Ask**, try "Which months drained me most, and why?"

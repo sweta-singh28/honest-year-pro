@@ -21,9 +21,9 @@ export function AccountView() {
 }
 
 const MODES = {
-  signIn: { title: "Sign in", submit: "Sign in", other: "Create an account", autoComplete: "current-password" },
+  signIn: { title: "Welcome back", submit: "Sign in", other: "Create an account", autoComplete: "current-password" },
   signUp: {
-    title: "Create an account",
+    title: "Keep your year",
     submit: "Create account",
     other: "I have an account",
     autoComplete: "new-password",
@@ -52,10 +52,8 @@ function SignInForm() {
   return (
     <div className="mx-auto max-w-md py-4 sm:py-10">
       <header className="mb-6 text-center">
-        <h1 className="text-3xl font-medium tracking-tight">{title}</h1>
-        <p className="mt-2 text-muted">
-          Your year is saved as you work, and only you can open it. Entries you hide from the AI are never saved.
-        </p>
+        <h1 className="text-5xl leading-none font-medium tracking-tighter">{title}</h1>
+        <p className="mt-4 text-ink/80">Your year saves as you work. Only you can open it.</p>
       </header>
       <form onSubmit={onSubmit} className="card space-y-5">
         <div>
@@ -102,12 +100,12 @@ function SignInForm() {
           </Button>
         </div>
       </form>
-      <p className="mt-5 text-center text-sm text-muted">
+      <p className="mt-5 text-center text-sm text-ink/80">
         You can also{" "}
         <Link href="/" className="link">
           continue as a guest
         </Link>
-        . Everything works except saving and story links.
+        , without saving or story links.
       </p>
     </div>
   );

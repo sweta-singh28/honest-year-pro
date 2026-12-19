@@ -16,7 +16,7 @@ export function MonthChart({ months, measure, selectedMonth, onSelect }: MonthCh
 
   return (
     <div className="relative pl-9">
-      <div aria-hidden="true" className="absolute inset-x-0 top-6 h-56 text-xs text-muted tabular-nums">
+      <div aria-hidden="true" className="absolute inset-x-0 top-8 h-56 text-xs text-muted tabular-nums">
         {ticks.map((tick) => (
           <div
             key={tick}
@@ -29,7 +29,7 @@ export function MonthChart({ months, measure, selectedMonth, onSelect }: MonthCh
         ))}
       </div>
       <ul className="relative grid grid-cols-12 gap-1 sm:gap-3" aria-label={`${measure} by month`}>
-        {months.map((stats) => {
+        {months.map((stats, index) => {
           const value = readMeasure(stats, measure);
           return (
             <li key={stats.month}>
@@ -40,13 +40,13 @@ export function MonthChart({ months, measure, selectedMonth, onSelect }: MonthCh
                 onClick={() => onSelect(stats.month)}
                 className="group flex w-full flex-col items-stretch rounded-lg text-center text-xs text-muted tabular-nums aria-pressed:font-medium aria-pressed:text-ink sm:text-sm"
               >
-                <span className="flex h-62 flex-col justify-end">
-                  <span className="pb-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-pressed:opacity-100">
+                <span className="flex h-64 flex-col justify-end">
+                  <span className="mx-auto mb-2 w-fit rounded-full px-2 py-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-pressed:bg-ink group-aria-pressed:text-surface group-aria-pressed:opacity-100">
                     {formatCompact(value)}
                   </span>
                   <span
-                    className="rounded-t-md bg-accent/45 transition-[height,background-color] duration-300 ease-emphasized group-hover:bg-accent group-aria-pressed:bg-accent-strong sm:rounded-t-lg"
-                    style={{ height: `${(value / top) * 14}rem` }}
+                    className="fine-lines origin-bottom animate-grow text-accent/30 transition-[height,color] duration-500 ease-emphasized group-hover:text-accent/60 group-aria-pressed:text-accent"
+                    style={{ height: `${(value / top) * 14}rem`, animationDelay: `${index * 40}ms` }}
                   />
                 </span>
                 <span className="pt-2 pb-1 max-sm:hidden">{formatMonth(stats.month)}</span>

@@ -31,7 +31,7 @@ export function GoalItem({ goal, onLeave }: GoalItemProps) {
   };
 
   return (
-    <li className="card p-4">
+    <li className="card p-4 sm:p-5">
       {form === "open" ? (
         <PlanGoalForm goal={goal} onSave={save} onCancel={() => setForm("closed")} />
       ) : (
@@ -70,12 +70,12 @@ function GoalDetails({ goal }: { goal: Goal }) {
       <p className="mt-2 text-sm">{goal.why}</p>
       <Citations ids={sources.flatMap((insight) => insight.evidenceIds)} />
 
-      <div className="mt-3 rounded-xl bg-accent-soft p-3 text-sm">
+      <div className="mt-3 rounded-2xl bg-accent-soft p-3 text-sm">
         <p className="font-medium">First step</p>
         <label className="mt-1 flex min-h-9 items-start gap-2.5">
           <input
             type="checkbox"
-            className="mt-0.5 size-5 shrink-0 accent-ink"
+            className="mt-0.5 size-5 shrink-0 accent-accent-strong"
             checked={goal.isFirstStepDone}
             onChange={(event) => dispatch({ type: "firstStepTicked", id: goal.id, isDone: event.target.checked })}
           />
@@ -88,11 +88,11 @@ function GoalDetails({ goal }: { goal: Goal }) {
 
       <dl className="mt-4 space-y-3 text-sm">
         <div>
-          <dt className="text-muted">You&apos;ll know it&apos;s working when</dt>
+          <dt className="text-muted">It&apos;s working when</dt>
           <dd>{goal.measure}</dd>
         </div>
         <div>
-          <dt className="text-muted">What could get in the way</dt>
+          <dt className="text-muted">Could get in the way</dt>
           <dd>{goal.risk}</dd>
         </div>
         <div>

@@ -156,7 +156,13 @@ describe("parseSheets", () => {
 
   it("reads Excel dates, numbers and yes or no cells like a CSV", () => {
     const { entries, warnings } = parseSheets([
-      { sheet: "Costs", data: [["Date", "Item", "Amount", "Shared"], [march4, "Dinner", 1250.5, true]] },
+      {
+        sheet: "Costs",
+        data: [
+          ["Date", "Item", "Amount", "Shared"],
+          [march4, "Dinner", 1250.5, true],
+        ],
+      },
     ]);
     expect(warnings).toEqual([]);
     expect(entries).toHaveLength(1);
@@ -166,7 +172,15 @@ describe("parseSheets", () => {
 
   it.each(["Pacific/Auckland", "America/Los_Angeles"])("keeps the same day in %s", (timeZone) => {
     vi.stubEnv("TZ", timeZone);
-    const { entries } = parseSheets([{ sheet: "Runs", data: [["Date", "Activity"], [march4, "Run"]] }]);
+    const { entries } = parseSheets([
+      {
+        sheet: "Runs",
+        data: [
+          ["Date", "Activity"],
+          [march4, "Run"],
+        ],
+      },
+    ]);
     vi.unstubAllEnvs();
     expect(entries[0].date).toBe("2026-03-04");
   });
@@ -174,16 +188,36 @@ describe("parseSheets", () => {
   it("reads a cell that holds only a time as a duration", () => {
     const duration = new Date("1899-12-31T01:30:00Z");
     const { entries } = parseSheets([
-      { sheet: "Runs", data: [["Date", "Activity", "Duration"], [march4, "Run", duration]] },
+      {
+        sheet: "Runs",
+        data: [
+          ["Date", "Activity", "Duration"],
+          [march4, "Run", duration],
+        ],
+      },
     ]);
     expect(entries[0]).toMatchObject({ kind: "activity", hours: 1.5 });
   });
 
   it("reads every sheet, skipping empty ones and titles above the table", () => {
     const { entries } = parseSheets([
-      { sheet: "Costs", data: [["My 2026 spending", null], [null, null], ["Date", "Amount"], [march4, 40]] },
+      {
+        sheet: "Costs",
+        data: [
+          ["My 2026 spending", null],
+          [null, null],
+          ["Date", "Amount"],
+          [march4, 40],
+        ],
+      },
       { sheet: "Blank", data: [] },
-      { sheet: "Runs", data: [["Date", "Activity"], [march4, "Run"]] },
+      {
+        sheet: "Runs",
+        data: [
+          ["Date", "Activity"],
+          [march4, "Run"],
+        ],
+      },
     ]);
     expect(entries.map(({ kind, text }) => [kind, text])).toEqual([
       ["expense", "Amount: 40"],
@@ -192,7 +226,15 @@ describe("parseSheets", () => {
   });
 
   it("names the sheet that has no dates", () => {
-    const { warnings } = parseSheets([{ sheet: "Books", data: [["Title", "Author"], ["Emma", "Austen"]] }]);
+    const { warnings } = parseSheets([
+      {
+        sheet: "Books",
+        data: [
+          ["Title", "Author"],
+          ["Emma", "Austen"],
+        ],
+      },
+    ]);
     expect(warnings).toEqual([expect.stringContaining('Sheet "Books": No date column')]);
   });
 });
@@ -202,7 +244,9 @@ describe("parseIcs", () => {
     ["BEGIN:VCALENDAR", "BEGIN:VEVENT", ...lines, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 
   it("joins folded lines and unescapes commas", () => {
-    const { entries } = parseIcs(event("DTSTART:20260304T090000Z", "SUMMARY:Lunch\\, then a long pla", " nning session"));
+    const { entries } = parseIcs(
+      event("DTSTART:20260304T090000Z", "SUMMARY:Lunch\\, then a long pla", " nning session"),
+    );
     expect(entries[0].text).toBe("Lunch, then a long planning session");
   });
 
@@ -224,9 +268,7 @@ describe("parseIcs", () => {
   });
 
   it("gives all-day events no hours and no time", () => {
-    const { entries } = parseIcs(
-      event("DTSTART;VALUE=DATE:20260304", "DTEND;VALUE=DATE:20260305", "SUMMARY:Holiday"),
-    );
+    const { entries } = parseIcs(event("DTSTART;VALUE=DATE:20260304", "DTEND;VALUE=DATE:20260305", "SUMMARY:Holiday"));
     expect(entries[0]).toMatchObject({ date: "2026-03-04", text: "Holiday", hours: null });
   });
 

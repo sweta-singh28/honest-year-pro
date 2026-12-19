@@ -10,7 +10,7 @@ import { InsightCardIntro } from "./insight-card-intro";
 import { InsightItem } from "./insight-item";
 import { INSIGHT_KIND_STYLES } from "./insight-kinds";
 import { TONES } from "./kinds";
-import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
+import { Accent, Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 export function InsightsView() {
   const { state, dispatch } = useYear();
@@ -37,7 +37,7 @@ export function InsightsView() {
     return (
       <InsightCardIntro
         action={
-          <Button onClick={findInsights} isBusy={isPending} variant="strong">
+          <Button onClick={findInsights} isBusy={isPending} variant="light">
             {`Find insights in ${selected.length} entries`}
           </Button>
         }
@@ -50,23 +50,29 @@ export function InsightsView() {
   return (
     <>
       <PageHeader
-        title="Insights"
+        title={
+          <>
+            What {profile.year} <Accent>really</Accent> said
+          </>
+        }
         actions={
-          <Button onClick={findInsights} isBusy={isPending} variant="secondary">
+          <Button onClick={findInsights} isBusy={isPending} variant="light">
             <RefreshCw aria-hidden="true" />
             Find insights again
           </Button>
         }
-      >
-        What {profile.year} adds up to. Every insight shows the entries it rests on, and you can argue with it.
-      </PageHeader>
+      />
       <div className="has-[p]:mb-5">{requestStatus}</div>
       {isAnalysisStale && (
         <div className="mb-4">
-          <Notice>Your entries changed after these insights were written. Find insights again to update them.</Notice>
+          <Notice>Your entries changed. Find insights again to update these.</Notice>
         </div>
       )}
-      <p className="rounded-card bg-accent px-5 py-4 text-xl leading-snug sm:px-6 sm:py-5">{analysis.headline}</p>
+      <div className="ember p-6 sm:p-10">
+        <p className="max-w-3xl text-2xl leading-tight font-medium tracking-tight text-balance sm:text-4xl">
+          {analysis.headline}
+        </p>
+      </div>
 
       {INSIGHT_KIND_STYLES.map((style) => (
         <InsightGroup
@@ -77,9 +83,9 @@ export function InsightsView() {
       ))}
       {analysis.gaps.length > 0 && <Gaps gaps={analysis.gaps} />}
 
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div className="mt-10 flex flex-wrap justify-center gap-3">
         <ButtonLink href="/plan">Build a plan</ButtonLink>
-        <ButtonLink href="/ask" variant="secondary">
+        <ButtonLink href="/ask" variant="light">
           Ask about your year
         </ButtonLink>
       </div>
@@ -95,17 +101,16 @@ interface InsightGroupProps {
 function InsightGroup({ style: { title, meaning, Icon, tone }, insights }: InsightGroupProps) {
   if (insights.length === 0) return null;
   return (
-    <section className="mt-8">
-      <div className="mb-4 flex items-center gap-3">
+    <section className="mt-12">
+      <div className="mb-5 flex items-center gap-4">
         <IconTile Icon={Icon} tone={tone} />
         <div>
-          <h2 className="text-lg leading-tight font-medium">{title}</h2>
-          <p className="text-sm text-muted">{meaning}</p>
+          <h2 className="text-2xl leading-tight font-medium">{title}</h2>
+          <p className="text-sm text-ink/80">{meaning}</p>
         </div>
-        <p className="ml-auto text-sm whitespace-nowrap text-muted tabular-nums">{insights.length} found</p>
       </div>
       {/* Cards in a row share a height until one is opened, so its neighbour doesn't stretch with it. */}
-      <div className="grid gap-4 has-[[aria-expanded=true]]:items-start lg:grid-cols-2">
+      <div className="stagger grid gap-4 has-[[aria-expanded=true]]:items-start lg:grid-cols-2">
         {insights.map((insight) => (
           <InsightItem key={insight.id} insight={insight} />
         ))}
@@ -116,13 +121,10 @@ function InsightGroup({ style: { title, meaning, Icon, tone }, insights }: Insig
 
 function Gaps({ gaps }: { gaps: string[] }) {
   return (
-    <section className="mt-8 rounded-card border border-dashed border-control bg-sunken p-5 sm:p-6">
+    <section className="card mt-12">
       <div className="mb-4 flex items-center gap-3">
         <IconTile Icon={CircleQuestionMark} tone={TONES.grey} />
-        <div>
-          <h2 className="text-lg leading-tight font-medium">What your data can&apos;t tell you</h2>
-          <p className="text-sm text-muted">Too little evidence to say either way</p>
-        </div>
+        <h2 className="text-2xl leading-tight font-medium">What your data can&apos;t tell you</h2>
       </div>
       <ul className="grid list-disc gap-x-10 gap-y-2 pl-5 lg:grid-cols-2">
         {gaps.map((gap) => (

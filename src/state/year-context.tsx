@@ -11,7 +11,14 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { initialState, upgradeState, yearReducer, type SavedState, type YearAction, type YearState } from "./year-state";
+import {
+  initialState,
+  upgradeState,
+  yearReducer,
+  type SavedState,
+  type YearAction,
+  type YearState,
+} from "./year-state";
 
 const STORAGE_KEY = "honest-year";
 

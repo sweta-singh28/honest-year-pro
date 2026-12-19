@@ -8,12 +8,12 @@ interface HomeProfileFormProps {
 export function HomeProfileForm({ profile, onChange }: HomeProfileFormProps) {
   return (
     <section className="card">
-      <h2 className="mb-4 text-lg font-medium">Whose year is it?</h2>
+      <h2 className="mb-4 text-lg font-medium">Whose year?</h2>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="subject">
-              It belongs to
+              Belongs to
             </label>
             <select
               id="subject"
@@ -27,7 +27,7 @@ export function HomeProfileForm({ profile, onChange }: HomeProfileFormProps) {
           </div>
           <div>
             <label className="label" htmlFor="year">
-              Year to review
+              Year
             </label>
             <input
               id="year"

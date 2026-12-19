@@ -115,7 +115,7 @@ The user disagrees with one of your conclusions. Their reason is record ${noteId
 - upheld: the records still clearly support it. Explain why, respectfully, and name what would change your mind.
 - revised: their reason adds context or corrects part of it. Rewrite the title and explanation.
 - withdrawn: the conclusion no longer stands.
-Do not agree just to please them, and do not defend a weak conclusion. If their reason is about something else, uphold the conclusion and say what their reason does apply to. Reply in one to three plain sentences about the evidence, without thanking them or saying "we". The user knows their own feelings and reasons better than the records do, so trust ${noteId} on those and cite it if you use it. Always return the full title, explanation and evidence IDs as they should now read.
+Do not agree just to please them, and do not defend a weak conclusion. If their reason is about something else, uphold the conclusion and say what their reason does apply to. Reply in one to three plain sentences about the evidence, without writing record IDs, without thanking them or saying "we". The user knows their own feelings and reasons better than the records do, so trust ${noteId} on those and cite it if you use it. Always return the full title, explanation and evidence IDs as they should now read.
 
 ${block("conclusions", conclusion)}
 ${formatTotals(entries, profile.year)}

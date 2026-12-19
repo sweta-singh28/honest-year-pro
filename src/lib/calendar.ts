@@ -1,3 +1,4 @@
+import { APP_NAME } from "./brand";
 import { QUARTERS, type Goal, type Plan } from "./types";
 
 const MS_PER_DAY = 86_400_000;
@@ -96,7 +97,7 @@ export function planToIcs({ id, goals }: Pick<Plan, "id" | "goals">, year: numbe
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Honest Year//Plan//EN",
+    `PRODID:-//${APP_NAME}//Plan//EN`,
     ...events.flatMap((event) => eventLines(event, stamp)),
     "END:VCALENDAR",
   ];

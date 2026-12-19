@@ -18,7 +18,7 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     kind: "turning_point",
     label: "Turning point",
     title: "Turning points",
-    meaning: "Moments after which the year looked different",
+    meaning: "When things changed",
     Icon: Milestone,
     tone: TONES.blue,
   },
@@ -34,9 +34,9 @@ export const INSIGHT_KIND_STYLES: InsightKindStyle[] = [
     kind: "blind_spot",
     label: "Blind spot",
     title: "Blind spots",
-    meaning: "What you may not have noticed",
+    meaning: "What you may have missed",
     Icon: EyeOff,
-    tone: TONES.orange,
+    tone: TONES.pink,
   },
 ];
 

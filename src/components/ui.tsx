@@ -1,15 +1,15 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { STRENGTHS, type Strength } from "@/lib/types";
+import { YearMark } from "./year-mark";
 
-/** Pills that tighten while pressed, so every tap gets a physical answer. */
 const BUTTON_BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-3xl px-5 py-2 text-center text-sm font-medium transition-[background-color,border-radius] duration-200 ease-emphasized active:rounded-xl [&>svg]:size-4.5 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-center text-sm font-medium transition duration-200 ease-emphasized active:scale-97 [&>svg]:size-4.5 disabled:cursor-not-allowed disabled:opacity-60";
 const BUTTON_STYLES = {
-  primary: "bg-accent text-ink hover:bg-accent-strong",
-  secondary: "bg-tonal text-ink hover:bg-accent-soft",
-  /** For use on a yellow surface. */
-  strong: "bg-ink text-surface hover:bg-ink/85",
+  primary: "bg-ink text-surface hover:bg-ink/85",
+  secondary: "bg-tonal text-ink hover:bg-line",
+  /** For use on a dark or colourful surface. */
+  light: "bg-surface text-ink hover:bg-surface/85",
 } as const;
 
 type ButtonVariant = keyof typeof BUTTON_STYLES;
@@ -58,26 +58,31 @@ export function Chip({ isSelected, children, ...props }: ChipProps) {
       type="button"
       {...props}
       aria-pressed={isSelected}
-      className="inline-flex min-h-10 items-center gap-2 rounded-3xl border border-line bg-surface px-4 py-1.5 text-left text-sm [&>svg]:size-4 transition-colors hover:border-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-medium disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex min-h-10 items-center gap-2 rounded-3xl bg-tonal px-4 py-1.5 text-left text-sm font-medium transition-colors hover:bg-line disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:bg-ink aria-pressed:text-surface [&>svg]:size-4"
     >
       {children}
     </button>
   );
 }
 
+/** The one word in a headline that gets the elegant voice. */
+export function Accent({ children }: { children: ReactNode }) {
+  return <em className="font-serif text-[1.12em] font-normal tracking-normal">{children}</em>;
+}
+
 interface PageHeaderProps {
-  title: string;
+  title: ReactNode;
   /** Buttons that belong to the whole page. */
   actions?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function PageHeader({ title, actions, children }: PageHeaderProps) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-5">
       <div className="max-w-3xl">
-        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-muted">{children}</p>
+        <h1 className="text-4xl leading-tight font-medium tracking-tighter sm:text-6xl">{title}</h1>
+        {children && <p className="mt-2 text-lg text-ink/80">{children}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -89,7 +94,7 @@ export function ErrorMessage({ children }: { children: string | null }) {
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl bg-accent-soft px-5 py-4">{children}</div>;
+  return <div className="rounded-3xl bg-accent-soft px-5 py-4">{children}</div>;
 }
 
 /** Announces long waits to everyone, including people using a screen reader. */
@@ -97,21 +102,19 @@ export function Progress({ isActive, children }: { isActive: boolean; children: 
   return (
     <div role="status">
       {isActive && (
-        <div className="mt-5 max-w-sm">
-          <p className="text-sm">{children}</p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-tonal">
-            <div className="h-full w-1/3 animate-slide rounded-full bg-accent-strong" />
-          </div>
-        </div>
+        <p className="mt-5 flex animate-enter items-center gap-3 font-medium">
+          <YearMark isBusy />
+          {children}
+        </p>
       )}
     </div>
   );
 }
 
 const STRENGTH_STYLES: Record<Strength, { label: string; className: string }> = {
-  strong: { label: "Strong evidence", className: "bg-calendar/10 text-[#0d652d]" },
-  moderate: { label: "Moderate evidence", className: "bg-accent-soft text-[#6b4b00]" },
-  thin: { label: "Thin evidence", className: "bg-expense/12 text-warn" },
+  strong: { label: "Strong", className: "bg-calendar/12 text-[#0a6b3b]" },
+  moderate: { label: "Moderate", className: "bg-journal/10 text-[#1a45c2]" },
+  thin: { label: "Thin", className: "bg-accent-soft text-warn" },
 };
 const METER_HEIGHTS = ["h-1.5", "h-2.5", "h-3.5"];
 
@@ -131,7 +134,7 @@ export function StrengthLabel({ strength }: { strength: Strength }) {
           />
         ))}
       </span>
-      {label}
+      {label} <span className="sr-only">evidence</span>
     </span>
   );
 }

@@ -15,24 +15,23 @@ export function EntryPrivacyCard({ entries, terms, privateTerms, onTermsChange }
   const heldBack = countOf("shareable") - shareable;
 
   return (
-    <section className="mb-4 grid gap-x-10 gap-y-6 rounded-card bg-accent-soft p-5 sm:p-6 lg:grid-cols-[3fr_2fr]">
-      <div>
-        <h2 className="text-lg font-medium">Keep it private</h2>
-        <dl className="mt-3 grid gap-4 sm:grid-cols-3">
-          <PrivacyCount label="Shareable" count={shareable}>
-            Can appear in your story
+    <div className="mb-4 grid gap-4 lg:grid-cols-2">
+      <section aria-label="Privacy at a glance">
+        <dl className="grid h-full grid-cols-3 gap-4 max-sm:gap-2">
+          <PrivacyCount label="Shareable" count={shareable} color="bg-calendar">
+            Can be in your story
           </PrivacyCount>
-          <PrivacyCount label="Private" count={countOf("private")}>
-            Used for your own insights, never sent to the story writer
+          <PrivacyCount label="Private" count={countOf("private")} color="bg-expense">
+            For your insights only
           </PrivacyCount>
-          <PrivacyCount label="Hidden from AI" count={countOf("excluded")}>
+          <PrivacyCount label="Hidden from AI" count={countOf("excluded")} color="bg-ink">
             Never leaves this browser
           </PrivacyCount>
         </dl>
-      </div>
-      <div>
+      </section>
+      <section className="card">
         <label className="label" htmlFor="private-terms">
-          Names or words to keep out of your story
+          Words to keep out of your story
         </label>
         <input
           id="private-terms"
@@ -42,22 +41,33 @@ export function EntryPrivacyCard({ entries, terms, privateTerms, onTermsChange }
           aria-describedby="private-terms-help"
           onChange={(event) => onTermsChange(event.target.value)}
         />
-        <p id="private-terms-help" className="mt-2 text-sm">
-          Separate them with commas. Entries that mention them are left out
-          {terms.length > 0 ? `: ${formatNumber(heldBack)} right now.` : "."}
+        <p id="private-terms-help" className="mt-2 text-sm text-muted">
+          {terms.length > 0
+            ? `${formatNumber(heldBack)} entries left out because of these.`
+            : "Separate them with commas."}
         </p>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
 
-function PrivacyCount({ label, count, children }: { label: string; count: number; children: string }) {
+interface PrivacyCountProps {
+  label: string;
+  count: number;
+  color: string;
+  children: string;
+}
+
+function PrivacyCount({ label, count, color, children }: PrivacyCountProps) {
   return (
-    <div>
-      <dt className="text-sm font-medium">{label}</dt>
+    <div className="card flex flex-col justify-between gap-4 max-sm:p-4">
+      <dt className="flex items-center gap-2 text-sm font-medium">
+        <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${color}`} />
+        {label}
+      </dt>
       <dd>
-        <span className="block text-2xl font-medium tabular-nums">{formatNumber(count)}</span>
-        <span className="block text-sm">{children}</span>
+        <span className="block text-4xl font-medium tracking-tighter tabular-nums">{formatNumber(count)}</span>
+        <span className="block text-sm text-muted">{children}</span>
       </dd>
     </div>
   );

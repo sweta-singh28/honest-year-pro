@@ -46,9 +46,9 @@ export function InsightCardChallenge({ insight, onDone }: { insight: Insight; on
   };
 
   return (
-    <form onSubmit={submit} className="mt-4 rounded-xl bg-sunken p-4">
+    <form onSubmit={submit} className="mt-4 rounded-2xl bg-sunken p-4">
       <label className="label" htmlFor={fieldId}>
-        What did it get wrong, or what is it missing?
+        What did it get wrong?
       </label>
       <textarea
         id={fieldId}

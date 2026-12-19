@@ -19,7 +19,7 @@ import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
 import { ShareLink } from "./share-link";
 import { StoryText } from "./story-text";
-import { Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
+import { Accent, Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const TONE_LABELS: Record<StoryTone, string> = {
   warm: "Warm, for friends and family",
@@ -56,13 +56,18 @@ export function StoryView() {
 
   return (
     <>
-      <PageHeader title="Your shareable story">
-        The story writer only receives entries you left shareable. It never sees private ones, so it can&apos;t hint at
-        them.
+      <PageHeader
+        title={
+          <>
+            A story worth <Accent>sharing</Accent>
+          </>
+        }
+      >
+        The writer never sees anything you marked private.
       </PageHeader>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-4 lg:order-last lg:sticky lg:top-4">
+        <div className="space-y-4 lg:order-last lg:sticky lg:top-28">
           <section className="card space-y-5">
             <ShareableCount shareable={shareable.length} leftOut={leftOut} />
             <div>
@@ -95,11 +100,7 @@ export function StoryView() {
         </div>
 
         <div className="min-w-0">
-          {isOutdated && (
-            <Notice>
-              Your privacy choices or entries changed, so the old story is hidden. Write it again before sharing.
-            </Notice>
-          )}
+          {isOutdated && <Notice>Your entries or privacy changed, so the old story is hidden. Write it again.</Notice>}
           {isReadable && <StoryArticle story={saved.story} withheld={saved.withheld} />}
           {!saved && <StoryPlaceholder year={profile.year} />}
         </div>
@@ -112,13 +113,13 @@ function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: nu
   return (
     <div>
       <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-calendar/8 p-3">
+        <div className="rounded-2xl bg-calendar/10 p-4">
           <dt className="text-sm">Can be used</dt>
-          <dd className="text-2xl font-medium tabular-nums">{shareable}</dd>
+          <dd className="text-3xl font-medium tracking-tighter tabular-nums">{shareable}</dd>
         </div>
-        <div className="rounded-xl bg-tonal p-3">
+        <div className="rounded-2xl bg-tonal p-4">
           <dt className="text-sm">Left out</dt>
-          <dd className="text-2xl font-medium tabular-nums">{leftOut}</dd>
+          <dd className="text-3xl font-medium tracking-tighter tabular-nums">{leftOut}</dd>
         </div>
       </dl>
       <Link href="/evidence" className="link mt-2 inline-block text-sm">
@@ -131,11 +132,11 @@ function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: nu
 /** Says what will appear here, so the page isn't blank before the first story. */
 function StoryPlaceholder({ year }: { year: number }) {
   return (
-    <div className="flex min-h-96 flex-col items-center justify-center rounded-card border border-dashed border-control/60 bg-sunken p-8 text-center">
-      <h2 className="text-2xl">Your story of {year} goes here</h2>
-      <p className="mt-2 max-w-md text-muted">
-        Choose a tone and write it. You can read it through before you copy, download or share it.
-      </p>
+    <div className="ember flex min-h-112 flex-col justify-end p-6 sm:p-12">
+      <h2 className="max-w-lg text-4xl leading-none font-medium tracking-tighter sm:text-6xl">
+        Your <Accent>{year}</Accent> goes here
+      </h2>
+      <p className="mt-4 text-lg">Pick a tone and write it.</p>
     </div>
   );
 }
@@ -156,22 +157,22 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
 
   return (
     <>
-      <article className="overflow-hidden rounded-card border border-line">
+      <article className="overflow-hidden rounded-card shadow-float">
         <StoryText story={story} />
       </article>
       {withheld > 0 && (
-        <p className="mt-3 text-warn">{withheld} part(s) were removed because they contained a private word.</p>
+        <p className="mt-3 font-medium">{withheld} part(s) were removed because they contained a private word.</p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button onClick={copy}>
           <Copy aria-hidden="true" />
           Copy story
         </Button>
-        <Button variant="secondary" onClick={download}>
+        <Button variant="light" onClick={download}>
           <Download aria-hidden="true" />
           Download
         </Button>
-        <p role="status" className="text-muted">
+        <p role="status" className="text-ink/80">
           {copyStatus}
         </p>
       </div>

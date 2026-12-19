@@ -7,7 +7,7 @@ import { TONES, type Tone } from "./kinds";
 import { Chip } from "./ui";
 
 const STARTERS: { question: string; Icon: LucideIcon; tone: Tone }[] = [
-  { question: "Which months drained me most, and why?", Icon: BatteryLow, tone: TONES.orange },
+  { question: "Which months drained me most, and why?", Icon: BatteryLow, tone: TONES.pink },
   { question: "What did I say mattered but rarely make time for?", Icon: Scale, tone: TONES.blue },
   { question: "When was I at my best, and what was different?", Icon: TrendingUp, tone: TONES.green },
   { question: "What did I quietly stop doing?", Icon: CirclePause, tone: TONES.purple },
@@ -19,7 +19,10 @@ export function AskStarters({ isCompact }: { isCompact: boolean }) {
 
   if (isCompact) {
     return (
-      <ul aria-label="Suggested questions" className="mt-2 flex flex-wrap justify-center gap-2">
+      <ul
+        aria-label="Suggested questions"
+        className="mt-2 flex flex-wrap justify-center gap-2 [&_button]:bg-surface/80"
+      >
         {STARTERS.map(({ question }) => (
           <li key={question}>
             <Chip disabled={isPending} onClick={() => void ask(question)}>
@@ -32,17 +35,17 @@ export function AskStarters({ isCompact }: { isCompact: boolean }) {
   }
 
   return (
-    <ul aria-label="Suggested questions" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ul aria-label="Suggested questions" className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {STARTERS.map(({ question, Icon, tone }) => (
         <li key={question}>
           <button
             type="button"
             disabled={isPending}
             onClick={() => void ask(question)}
-            className={`flex h-full w-full items-center gap-4 rounded-card border border-transparent p-4 text-left transition-colors hover:border-current disabled:opacity-60 sm:flex-col sm:items-start sm:p-5 ${tone.wash} ${tone.text}`}
+            className="card flex h-full w-full items-center gap-4 text-left transition duration-300 ease-emphasized hover:-translate-y-1 hover:shadow-float disabled:opacity-60 sm:min-h-44 sm:flex-col sm:items-start sm:justify-between"
           >
             <IconTile Icon={Icon} tone={tone} />
-            <span className="font-medium text-ink">{question}</span>
+            <span className="text-lg leading-snug font-medium">{question}</span>
           </button>
         </li>
       ))}

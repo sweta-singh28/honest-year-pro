@@ -1,0 +1,64 @@
+import { Menu } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { APP_NAME } from "@/lib/brand";
+import { useAccount } from "@/state/account-context";
+import { useYear } from "@/state/year-context";
+import { ACCOUNT, NAV_ITEMS, START } from "./nav-items";
+import { SaveStatus } from "./save-status";
+import { ButtonLink } from "./ui";
+import { YearMark } from "./year-mark";
+import { YearMenu } from "./year-menu";
+
+/** The floating bar at the top: the logo, every page, and whose year is open. */
+export function SiteHeader({ pathname }: { pathname: string }) {
+  const { state } = useYear();
+  const { isAvailable, account } = useAccount();
+  // Remembers where the phone menu was opened, so going to another page closes it.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const isOpen = menuPath === pathname;
+
+  return (
+    <header className="sticky top-0 z-10 px-3 pt-3 sm:px-6 sm:pt-4">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 rounded-[2rem] bg-surface/75 p-2 shadow-card backdrop-blur-xl lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <Link
+          href={START}
+          className="flex min-h-11 w-fit items-center gap-2.5 rounded-full pr-3 pl-2 text-lg font-semibold tracking-tight"
+        >
+          <YearMark />
+          {APP_NAME}
+        </Link>
+        <button
+          type="button"
+          aria-label="Menu"
+          aria-expanded={isOpen}
+          aria-controls="main-menu"
+          onClick={() => setMenuPath(isOpen ? null : pathname)}
+          className="order-2 flex size-11 items-center justify-center rounded-full bg-ink/6 lg:hidden"
+        >
+          <Menu aria-hidden="true" className="size-5" />
+        </button>
+        <nav
+          id="main-menu"
+          aria-label="Main"
+          className={`${isOpen ? "max-lg:block" : "max-lg:hidden"} order-3 w-full lg:order-none`}
+        >
+          <ul className="nav-list flex gap-1 max-lg:flex-col">
+            {NAV_ITEMS.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} aria-current={href === pathname ? "page" : undefined}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="order-1 ml-auto flex items-center gap-3 lg:order-none">
+          <SaveStatus />
+          {isAvailable && !account && pathname !== ACCOUNT && <ButtonLink href={ACCOUNT}>Sign in</ButtonLink>}
+          {(state.entries.length > 0 || account) && <YearMenu key={pathname} />}
+        </div>
+      </div>
+    </header>
+  );
+}

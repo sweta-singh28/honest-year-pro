@@ -1,46 +1,69 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f1f3f4;
+  --color-canvas: #fbfaff;
   --color-surface: #ffffff;
-  --color-sunken: #f8f9fa;
-  --color-tonal: #e8eaed;
-  --color-ink: #1f1f1f;
-  --color-muted: #5f6368;
-  --color-line: #e1e3e6;
-  --color-control: #80868b;
-  --color-accent: #ffd02b;
-  --color-accent-strong: #f5bf00;
-  --color-accent-soft: #fff1b8;
+  --color-sunken: #f7f6fb;
+  --color-tonal: #f0eef6;
+  --color-ink: #15121c;
+  --color-muted: #5f5a6b;
+  --color-line: #eceaf2;
+  --color-control: #85808f;
+  --color-accent: #ff4a2b;
+  --color-accent-strong: #c2290c;
+  --color-accent-soft: #ffece6;
   /* One colour per kind of record, the same in every chart, list and card. */
-  --color-journal: #1a73e8;
-  --color-expense: #e8710a;
-  --color-project: #9334e6;
-  --color-calendar: #188038;
-  --color-activity: #12a4af;
-  --color-note: #80868b;
-  --color-warn: #8a4600;
+  --color-journal: #2563ff;
+  --color-expense: #e0348b;
+  --color-project: #7c3aed;
+  --color-calendar: #0f9d58;
+  --color-activity: #0fa3b1;
+  --color-note: #6f6b7b;
+  --color-warn: #a33a08;
   --color-danger: #b3261e;
-  --radius-card: 1.25rem;
-  --shadow-float: 0 1px 2px rgb(60 64 67 / 0.12), 0 8px 28px rgb(60 64 67 / 0.12);
+  --radius-card: 1.75rem;
+  --shadow-card: 0 1px 2px rgb(40 20 60 / 0.04), 0 10px 30px rgb(60 20 80 / 0.06);
+  --shadow-float: 0 1px 2px rgb(40 20 60 / 0.06), 0 18px 50px rgb(60 20 80 / 0.14);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --font-sans: var(--font-google-sans), system-ui, sans-serif;
-  --animate-enter: enter 0.35s var(--ease-emphasized);
-  --animate-slide: slide 1.2s ease-in-out infinite;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --animate-enter: enter 0.6s var(--ease-emphasized) both;
+  --animate-appear: appear 0.4s ease-out both;
+  --animate-grow: grow 0.8s var(--ease-emphasized) both;
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+  --animate-tick: tick 1.2s linear infinite;
 
   @keyframes enter {
     from {
       opacity: 0;
-      transform: translateY(0.5rem);
+      transform: translateY(1rem);
     }
   }
 
-  @keyframes slide {
+  @keyframes appear {
     from {
-      transform: translateX(-100%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes drift {
+    to {
+      transform: translate3d(6%, 4%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes tick {
+    from {
+      opacity: 1;
     }
     to {
-      transform: translateX(300%);
+      opacity: 0.15;
     }
   }
 }
@@ -48,23 +71,21 @@
 @layer base {
   html {
     color-scheme: light;
+    scrollbar-color: var(--color-control) transparent;
   }
 
-  /* Dashboards need more on screen at once. Everything is sized in rem, so this tightens it evenly. */
-  @media (min-width: 64rem) {
-    html {
-      font-size: 93.75%;
-    }
+  * {
+    scrollbar-width: thin;
   }
 
   body {
-    @apply bg-canvas font-sans text-ink antialiased;
+    @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
   }
 
   h1,
   h2,
   h3 {
-    @apply text-balance;
+    @apply tracking-tight text-balance;
   }
 
   p {
@@ -81,39 +102,146 @@
     ::before,
     ::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
 }
 
 @layer components {
-  .card {
-    @apply rounded-card border border-line bg-surface p-5 sm:p-6;
+  /* The bright sky behind every page: four soft lights that drift very slowly. */
+  .glow {
+    @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden;
+
+    /* Round and sized by the longer side of the screen, so phones see soft lights too. The extra stops round off the peak. */
+    span {
+      @apply absolute size-[95vmax] animate-drift;
+      background: radial-gradient(
+        closest-side,
+        var(--light),
+        color-mix(in srgb, var(--light) 88%, transparent) 22%,
+        color-mix(in srgb, var(--light) 52%, transparent) 50%,
+        color-mix(in srgb, var(--light) 16%, transparent) 78%,
+        transparent
+      );
+    }
+
+    span:nth-child(1) {
+      --light: #ff8a62;
+      top: -45vmax;
+      left: -38vmax;
+    }
+
+    span:nth-child(2) {
+      --light: #ff7db5;
+      top: -58vmax;
+      left: 12vmax;
+      animation-delay: -8s;
+    }
+
+    span:nth-child(3) {
+      --light: #a58bff;
+      top: -34vmax;
+      right: -42vmax;
+      animation-delay: -14s;
+    }
+
+    span:nth-child(4) {
+      --light: #93d9ff;
+      right: -20vmax;
+      bottom: -62vmax;
+      animation-delay: -4s;
+    }
   }
 
-  /* The big prompt box: white inside, with Google's four colours running around the edge. */
+  .card {
+    @apply rounded-card bg-surface p-5 shadow-card sm:p-6;
+  }
+
+  /* The one loud surface on a page. Text stays on its dark side, so white is always readable. */
+  .ember {
+    --flare: 13rem 13rem;
+    @apply rounded-card text-surface shadow-float;
+    background:
+      radial-gradient(var(--flare) at 100% 0%, #ffb08a, #ff5a2b 40%, transparent),
+      linear-gradient(100deg, #43107a, #a8125f 55%, #cf2346);
+
+    @media (width >= 40rem) {
+      --flare: 20rem 16rem;
+    }
+    @media (width >= 64rem) {
+      --flare: 32rem 25rem;
+    }
+  }
+
+  /* The big prompt box: white inside, with the brand colours running around the edge. */
   .composer {
     @apply rounded-card border-2 border-transparent shadow-float;
     background:
       linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-      linear-gradient(100deg, var(--color-accent), var(--color-expense), var(--color-journal), var(--color-calendar))
-        border-box;
+      linear-gradient(100deg, #ff4a2b, #f0468c, #7c3aed, #2563ff) border-box;
   }
 
-  /* A soft yellow glow behind a centred headline. It reaches the panel's edges, so it has no visible border. */
-  .hero-wash {
-    @apply -mx-4 -mt-6 px-4 sm:-mx-8 sm:-mt-8 sm:px-8;
-    background: radial-gradient(50% 90% at 50% 0%, var(--color-accent-soft), transparent);
+  /* A bar drawn as fine upright lines. */
+  .fine-lines {
+    background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px);
+  }
+
+  /* The items of a page arrive one after another. */
+  .stagger > * {
+    @apply animate-enter;
+
+    &:nth-child(2) {
+      animation-delay: 60ms;
+    }
+    &:nth-child(3) {
+      animation-delay: 120ms;
+    }
+    &:nth-child(4) {
+      animation-delay: 180ms;
+    }
+    &:nth-child(n + 5) {
+      animation-delay: 240ms;
+    }
+  }
+
+  /* The dark pill behind the current page. Browsers with anchor positioning slide it from page to page. */
+  .nav-list {
+    @apply relative isolate;
+
+    a {
+      @apply flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors hover:bg-ink/6;
+    }
+
+    a[aria-current="page"] {
+      @apply bg-ink text-surface;
+    }
+
+    @supports (anchor-name: --page) {
+      a[aria-current="page"] {
+        @apply bg-transparent;
+        anchor-name: --page;
+      }
+
+      &::before {
+        @apply absolute -z-1 rounded-full bg-ink;
+        content: "";
+        position-anchor: --page;
+        inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+        transition: inset 0.5s var(--ease-emphasized);
+      }
+    }
   }
 
   .field {
-    @apply min-h-11 w-full rounded-xl border border-control bg-surface px-4 py-2.5 text-ink placeholder:text-muted;
+    @apply min-h-12 w-full rounded-2xl border border-control/60 bg-surface px-4 py-2.5 text-ink transition-colors placeholder:text-muted hover:border-ink;
   }
 
   /* Draws the arrow itself, because the browser's own one ignores padding. */
   select.field {
     @apply appearance-none bg-no-repeat pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231f1f1f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2315121c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
     background-position: right 1rem center;
   }
 
@@ -122,6 +250,6 @@
   }
 
   .link {
-    @apply font-medium underline decoration-accent-strong decoration-2 underline-offset-4 hover:decoration-ink;
+    @apply font-medium underline decoration-accent decoration-2 underline-offset-4 hover:decoration-ink;
   }
 }

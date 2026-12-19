@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { byDate } from "@/lib/evidence";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatEntryText } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 import { useYear } from "@/state/year-context";
 import { KIND_STYLES } from "./kinds";
@@ -31,13 +31,13 @@ export function Citations({ ids, children }: CitationsProps) {
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => setIsOpen(!isOpen)}
-        className="group inline-flex min-h-9 items-center gap-1.5 text-sm font-medium hover:underline hover:underline-offset-4"
+        className="group inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-accent-strong hover:underline hover:underline-offset-4"
       >
         {isOpen ? "Hide" : "Show"} {cited.length} {noun}
         <ChevronDown aria-hidden="true" className="size-4 transition-transform group-aria-expanded:rotate-180" />
       </button>
       <div id={panelId} hidden={!isOpen}>
-        <ul className="mt-1 max-h-96 divide-y overflow-y-auto divide-line rounded-xl border border-line">
+        <ul className="mt-1 max-h-96 divide-y overflow-y-auto divide-line rounded-2xl border border-line">
           {cited.map((entry) => (
             <CitedEntry key={entry.id} entry={entry} />
           ))}
@@ -48,7 +48,8 @@ export function Citations({ ids, children }: CitationsProps) {
   );
 }
 
-function CitedEntry({ entry: { date, kind, source, text, visibility } }: { entry: Entry }) {
+function CitedEntry({ entry }: { entry: Entry }) {
+  const { date, kind, source, visibility } = entry;
   const { label, Icon, tone } = KIND_STYLES[kind];
   return (
     <li className="flex gap-3 p-3 text-sm">
@@ -56,7 +57,7 @@ function CitedEntry({ entry: { date, kind, source, text, visibility } }: { entry
         <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
       </span>
       <div className="min-w-0">
-        <p className="break-words">{text}</p>
+        <p className="break-words">{formatEntryText(entry)}</p>
         <p className="mt-0.5 break-words text-muted">
           <span className="font-medium text-ink tabular-nums">{formatDate(date)}</span>, {label}, {source}
           {visibility === "private" && ", private"}

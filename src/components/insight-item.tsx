@@ -22,21 +22,21 @@ export function InsightItem({ insight }: { insight: Insight }) {
   const setStatus = (status: Insight["status"]) => dispatch({ type: "insightStatusChanged", id: insight.id, status });
 
   return (
-    <article id={insight.id} className={`card flex scroll-mt-6 flex-col ${isDismissed ? "bg-sunken" : ""}`}>
+    <article id={insight.id} className={`card flex scroll-mt-24 flex-col ${isDismissed ? "bg-sunken" : ""}`}>
       {!isDismissed && (
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
           <StrengthLabel strength={insight.strength} />
-          {insight.status === "revised" && <span className="text-sm text-muted">Revised with you</span>}
+          <span className="text-sm text-muted">{insight.strengthReason}</span>
+          {insight.status === "revised" && <span className="text-sm font-medium">Revised with you</span>}
         </div>
       )}
-      <h3 className={`text-xl leading-snug font-medium ${isDismissed ? "text-muted line-through" : ""}`}>
+      <h3 className={`text-2xl leading-tight font-medium ${isDismissed ? "text-muted line-through" : ""}`}>
         {insight.title}
       </h3>
 
       {!isDismissed && (
         <>
-          <p className="mt-2">{insight.explanation}</p>
-          <p className="mt-3 text-sm text-muted">{insight.strengthReason}</p>
+          <p className="mt-3 text-ink/85">{insight.explanation}</p>
           <Citations ids={insight.evidenceIds}>
             <p className="mt-3 text-sm">
               <span className="font-medium">What would change this:</span> {insight.wouldChange}
@@ -47,7 +47,7 @@ export function InsightItem({ insight }: { insight: Insight }) {
 
       <div aria-live="polite">
         {reply && (
-          <p className="mt-4 rounded-xl bg-accent-soft px-4 py-3">
+          <p className="mt-4 rounded-2xl bg-accent-soft px-4 py-3">
             <span className="font-medium">{VERDICTS[reply.verdict]}.</span> {reply.reply}
           </p>
         )}

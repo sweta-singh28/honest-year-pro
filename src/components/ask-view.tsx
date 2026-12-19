@@ -6,7 +6,7 @@ import { AskAnswer } from "./ask-answer";
 import { AskExchange } from "./ask-exchange";
 import { AskField } from "./ask-field";
 import { AskStarters } from "./ask-starters";
-import { Button, ButtonLink, ErrorMessage, Progress } from "./ui";
+import { Accent, Button, ButtonLink, ErrorMessage, Progress } from "./ui";
 
 export function AskView() {
   const { turns, profile } = useYear().state;
@@ -15,14 +15,18 @@ export function AskView() {
 
   return (
     <>
-      <section className={`hero-wash text-center ${hasStarted ? "pt-8 pb-4" : "pt-12 pb-8 sm:pt-24"}`}>
-        <h1 className={`font-medium tracking-tight ${hasStarted ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"}`}>
-          What do you want to know about {profile.year}?
+      <section className={`text-center ${hasStarted ? "pb-4" : "pt-6 pb-8 sm:pt-16"}`}>
+        <h1
+          className={`leading-none font-medium tracking-tighter ${hasStarted ? "text-4xl sm:text-5xl" : "text-5xl sm:text-7xl"}`}
+        >
+          Ask {profile.year} <Accent>anything</Accent>
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-muted">
-          Answers come only from your entries. If they can&apos;t settle the question, you&apos;ll be told so.
-        </p>
-        <div className="mx-auto mt-7 max-w-3xl text-left">
+        {!hasStarted && (
+          <p className="mt-5 text-lg text-ink/80 sm:text-xl">
+            No evidence, no answer. You&apos;ll be told when it&apos;s thin.
+          </p>
+        )}
+        <div className="mx-auto mt-8 max-w-3xl text-left">
           <AskField isLarge label={hasStarted ? "Ask a follow-up" : `Ask anything about ${profile.year}`} />
         </div>
       </section>

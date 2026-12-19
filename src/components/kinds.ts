@@ -28,7 +28,7 @@ export const TONES = {
     stroke: "stroke-journal",
     color: "var(--color-journal)",
   },
-  orange: {
+  pink: {
     tile: "bg-expense text-surface",
     wash: "bg-expense/10",
     text: "text-expense",
@@ -74,7 +74,7 @@ interface KindStyle {
 /** In chart order: neighbouring colours stay easy to tell apart, including for colour-blind readers. */
 export const KIND_STYLES: Record<EntryKind, KindStyle> = {
   journal: { label: "Journal", Icon: NotebookPen, tone: TONES.blue },
-  expense: { label: "Expenses", Icon: ReceiptText, tone: TONES.orange },
+  expense: { label: "Expenses", Icon: ReceiptText, tone: TONES.pink },
   project: { label: "Project", Icon: FolderKanban, tone: TONES.purple },
   calendar: { label: "Calendar", Icon: CalendarDays, tone: TONES.green },
   activity: { label: "Activity", Icon: Activity, tone: TONES.teal },

@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { AI_FILE } from "@/lib/ai-file";
-import { ENTRY_KINDS, entrySchema, INSIGHT_KINDS, insightSchema, LIMITS, profileSchema, STORY_TONES, STRENGTHS } from "@/lib/types";
+import {
+  ENTRY_KINDS,
+  entrySchema,
+  INSIGHT_KINDS,
+  insightSchema,
+  LIMITS,
+  profileSchema,
+  STORY_TONES,
+  STRENGTHS,
+} from "@/lib/types";
 
 const entries = z.array(entrySchema).min(1, "Add some entries first.").max(LIMITS.entries);
 /** Excluded entries should never reach the server, so a request containing one is rejected. */
@@ -64,7 +73,9 @@ export const replies = {
       z.object({
         kind: z.enum(INSIGHT_KINDS),
         title: z.string().describe("The finding itself, under 14 words"),
-        explanation: z.string().describe("2 to 4 sentences on what happened and when, naming months or events and never record IDs"),
+        explanation: z
+          .string()
+          .describe("2 to 4 sentences on what happened and when, naming months or events and never record IDs"),
         evidenceIds: ids,
         confidence,
         wouldChange: z.string().describe("What extra record would overturn this finding"),

@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { useMemo } from "react";
 import { monthlyStats, type MonthStats } from "@/lib/evidence";
 import { formatMonth, formatNumber } from "@/lib/format";
@@ -35,13 +36,14 @@ export function YearGrid({ entries, year }: { entries: Entry[]; year: number }) 
   ].filter((row) => months.some((stats) => row.read(stats) > 0));
 
   return (
-    <section className="card">
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${year} by month`}>
+    <details className="card group">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-medium">
+        Every number by month
+        <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={`${year} by month`}>
         <table className="w-full min-w-[46rem] border-separate border-spacing-1 text-sm tabular-nums">
-          <caption className="mb-4 text-left text-lg font-medium">
-            Every number by month
-            <span className="ml-3 text-sm font-normal text-muted">Darker means more, within each row</span>
-          </caption>
+          <caption className="mb-3 text-left text-sm text-muted">Darker means more, within each row</caption>
           <thead>
             <tr>
               <td />
@@ -63,7 +65,7 @@ export function YearGrid({ entries, year }: { entries: Entry[]; year: number }) 
                   {months.map((stats) => (
                     <td
                       key={stats.month}
-                      className="rounded-md bg-sunken p-2.5 text-center"
+                      className="rounded-lg bg-sunken p-2.5 text-center"
                       style={{ background: shade(row, row.read(stats), highest) }}
                     >
                       {formatNumber(row.read(stats))}
@@ -80,6 +82,6 @@ export function YearGrid({ entries, year }: { entries: Entry[]; year: number }) 
           Not much to go on for {thinMonths.join(", ")}. Insights about these months will be weaker.
         </p>
       )}
-    </section>
+    </details>
   );
 }

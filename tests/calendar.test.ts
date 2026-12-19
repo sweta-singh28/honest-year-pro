@@ -20,7 +20,7 @@ describe("planToIcs", () => {
     expect(unfold(write(makeGoal()))).toEqual([
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Honest Year//Plan//EN",
+      "PRODID:-//Hindsight//Plan//EN",
       "BEGIN:VEVENT",
       "UID:plan-1-G1-start@honest-year",
       "DTSTAMP:20261219T101530Z",

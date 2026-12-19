@@ -16,8 +16,7 @@ export function ShareLink() {
         Share a link
       </h2>
       <p className="mt-1 mb-4 text-sm text-muted">
-        Anyone with the link can read the story above and nothing else. It turns off by itself if you change your
-        entries or what&apos;s private.
+        Shows this story and nothing else. It turns off by itself if your entries or privacy change.
       </p>
       {!account && (
         <ButtonLink href="/account" variant="secondary">
@@ -66,7 +65,7 @@ function ActiveLink({ id, onUpdate, onStop, isPending }: ActiveLinkProps) {
 
   return (
     <>
-      <p className="mb-4 rounded-xl bg-sunken p-3 text-sm break-all">
+      <p className="mb-4 rounded-2xl bg-sunken p-3 text-sm break-all">
         <a href={path} target="_blank" rel="noreferrer" className="link">
           {url}
         </a>
@@ -74,7 +73,7 @@ function ActiveLink({ id, onUpdate, onStop, isPending }: ActiveLinkProps) {
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={copy}>Copy link</Button>
         <Button variant="secondary" onClick={onUpdate} disabled={isPending}>
-          Update the shared story
+          Update
         </Button>
         <Button variant="secondary" onClick={onStop} disabled={isPending}>
           Turn off link

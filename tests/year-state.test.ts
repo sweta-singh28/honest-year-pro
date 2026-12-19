@@ -11,7 +11,10 @@ function stateWith(plan: Plan | null): YearState {
 
 describe("changing the plan", () => {
   const state = stateWith(
-    makePlan({ goals: [makeGoal({ id: "G1" }), makeGoal({ id: "G2" })], parked: [makeGoal({ id: "G3", title: "Course" })] }),
+    makePlan({
+      goals: [makeGoal({ id: "G1" }), makeGoal({ id: "G2" })],
+      parked: [makeGoal({ id: "G3", title: "Course" })],
+    }),
   );
 
   it("edits only the chosen goal, keeps its ID and reasons, and doesn't mark the plan as stale", () => {
@@ -30,7 +33,11 @@ describe("changing the plan", () => {
   it("keeps the tick when the goal is renamed but not when the first step changes", () => {
     const goal = makeGoal({ isFirstStepDone: true });
     const ticked = stateWith(makePlan({ goals: [goal] }));
-    const renamed = yearReducer(ticked, { type: "goalEdited", id: "G1", draft: { ...draft, firstStep: goal.firstStep } });
+    const renamed = yearReducer(ticked, {
+      type: "goalEdited",
+      id: "G1",
+      draft: { ...draft, firstStep: goal.firstStep },
+    });
     const restarted = yearReducer(ticked, { type: "goalEdited", id: "G1", draft });
     expect(renamed.plan?.goals[0].isFirstStepDone).toBe(true);
     expect(restarted.plan?.goals[0].isFirstStepDone).toBe(false);
@@ -62,7 +69,12 @@ describe("upgradeState", () => {
   }
 
   it("gives a plan from an older version unique IDs, unticked steps and unknown hours", () => {
-    const plan = { summary: "Old", stopDoing: [], goals: [oldGoal("Walk"), oldGoal("Read")], parked: [oldGoal("Course")] };
+    const plan = {
+      summary: "Old",
+      stopDoing: [],
+      goals: [oldGoal("Walk"), oldGoal("Read")],
+      parked: [oldGoal("Course")],
+    };
     const upgraded = upgradeState(JSON.parse(JSON.stringify({ plan })) as SavedState).plan;
     expect(upgraded).toMatchObject({ summary: "Old", hoursPerWeek: null });
     expect(upgraded?.id).toBeTruthy();

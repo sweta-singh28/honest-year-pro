@@ -11,9 +11,11 @@ export function StoryText({ story, titleAs: Title = "h2" }: StoryTextProps) {
   const ChapterTitle = Title === "h1" ? "h2" : "h3";
   return (
     <>
-      <header className="bg-accent px-6 py-10 sm:px-10 sm:py-14">
-        <Title className="max-w-3xl text-4xl font-medium tracking-tight text-balance sm:text-5xl">{story.title}</Title>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl">{story.opening}</p>
+      <header className="ember rounded-none px-6 pt-24 pb-8 sm:px-10 sm:pt-40 sm:pb-12">
+        <Title className="max-w-2xl text-4xl leading-none font-medium tracking-tighter text-balance sm:text-6xl">
+          {story.title}
+        </Title>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed sm:text-xl">{story.opening}</p>
       </header>
       <div className="space-y-10 bg-surface px-6 py-8 sm:px-10 sm:py-12">
         {story.chapters.map((chapter) => (

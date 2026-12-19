@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 
 const OFFLINE_MESSAGE = "Couldn't reach the server. Check your connection and try again.";
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+export async function postJson<T>(path: string, body: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {

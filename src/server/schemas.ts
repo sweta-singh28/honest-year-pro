@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { entrySchema, INSIGHT_KINDS, insightSchema, LIMITS, profileSchema, STORY_TONES, STRENGTHS } from "@/lib/types";
+import { AI_FILE } from "@/lib/ai-file";
+import { ENTRY_KINDS, entrySchema, INSIGHT_KINDS, insightSchema, LIMITS, profileSchema, STORY_TONES, STRENGTHS } from "@/lib/types";
 
 const entries = z.array(entrySchema).min(1, "Add some entries first.").max(LIMITS.entries);
 /** Excluded entries should never reach the server, so a request containing one is rejected. */
@@ -12,6 +13,7 @@ const entriesForStory = entries.refine(
   "Only shareable entries can be used in a story.",
 );
 const insights = z.array(insightSchema).max(30);
+const maxBase64Length = Math.ceil(AI_FILE.maxBytes / 3) * 4;
 
 /** What the browser may send to each route. */
 export const requests = {
@@ -41,6 +43,13 @@ export const requests = {
     entries: entriesForStory,
     highlights: z.array(z.object({ kind: z.enum(INSIGHT_KINDS), evidenceIds: z.array(z.string()).max(60) })).max(30),
     tone: z.enum(STORY_TONES),
+  }),
+  readFile: z.object({
+    mimeType: z.enum(AI_FILE.mimeTypes, "Only PDFs and photos can be read this way."),
+    data: z
+      .base64("The file didn't arrive in one piece. Please try again.")
+      .min(1, "That file is empty.")
+      .max(maxBase64Length, "That file is too large to read. Use one under 3 MB."),
   }),
 };
 
@@ -99,5 +108,16 @@ export const replies = {
     opening: z.string(),
     chapters: z.array(z.object({ heading: z.string(), body: z.string(), evidenceIds: ids })),
     closing: z.string(),
+  }),
+  file: z.object({
+    records: z.array(
+      z.object({
+        date: z.string().nullable().describe("YYYY-MM-DD, or YYYY-MM if no day is shown, or null if no date is shown"),
+        kind: z.enum(ENTRY_KINDS),
+        text: z.string().describe(`What the file says, under ${LIMITS.entryText} characters`),
+        amount: z.number().nullable().describe("Money shown for this record, or null"),
+        hours: z.number().nullable().describe("Time spent shown for this record, in hours, or null"),
+      }),
+    ),
   }),
 };

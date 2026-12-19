@@ -2,7 +2,15 @@ import type { z } from "zod";
 import { PublicError } from "./errors";
 import { isRateLimited } from "./rate-limit";
 
-const MAX_BODY_BYTES = 1_500_000;
+interface RouteOptions {
+  maxBodyBytes: number;
+  tooLargeMessage: string;
+}
+
+const DEFAULT_OPTIONS: RouteOptions = {
+  maxBodyBytes: 1_500_000,
+  tooLargeMessage: "That's too much data for one go. Exclude some entries and try again.",
+};
 
 /** Blocks other websites from spending this server's Gemini quota through a visitor's browser. */
 function assertSameOrigin(request: Request): void {
@@ -20,10 +28,10 @@ function assertWithinRateLimit(request: Request): void {
   }
 }
 
-async function readJson(request: Request): Promise<unknown> {
+async function readJson(request: Request, { maxBodyBytes, tooLargeMessage }: RouteOptions): Promise<unknown> {
   const body = await request.text();
-  if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
-    throw new PublicError(413, "That's too much data for one go. Exclude some entries and try again.");
+  if (Buffer.byteLength(body) > maxBodyBytes) {
+    throw new PublicError(413, tooLargeMessage);
   }
   try {
     return JSON.parse(body);
@@ -36,12 +44,13 @@ async function readJson(request: Request): Promise<unknown> {
 export function createRoute<Schema extends z.ZodType, Result>(
   schema: Schema,
   run: (input: z.infer<Schema>) => Promise<Result>,
+  options: RouteOptions = DEFAULT_OPTIONS,
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     try {
       assertSameOrigin(request);
       assertWithinRateLimit(request);
-      const input = schema.safeParse(await readJson(request));
+      const input = schema.safeParse(await readJson(request, options));
       if (!input.success) {
         throw new PublicError(400, input.error.issues[0]?.message ?? "The request wasn't valid.");
       }

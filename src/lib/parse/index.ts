@@ -11,23 +11,32 @@ export interface ParseOutcome {
   warnings: string[];
 }
 
-export const SUPPORTED_EXTENSIONS = [".md", ".txt", ".csv", ".ics"] as const;
+/** Files the browser can read by itself. */
+export const LOCAL_EXTENSIONS = [".md", ".txt", ".csv", ".ics", ".docx", ".xlsx"] as const;
+/** Files only Gemini can read, so adding one sends it to the server. */
+export const AI_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png", ".webp"] as const;
+export const SUPPORTED_EXTENSIONS = [...LOCAL_EXTENSIONS, ...AI_EXTENSIONS] as const;
 const PROJECT_FILE = /project|log|retro|sprint|standup/i;
+
+/** Returns ".pdf" for "Scan.PDF". */
+export function extensionOf(fileName: string): string {
+  return fileName.slice(fileName.lastIndexOf(".")).toLowerCase();
+}
 
 function guessTextKind(fileName: string): EntryKind {
   return PROJECT_FILE.test(fileName) ? "project" : "journal";
 }
 
-/** Turns one file into dated entries. Runs in the browser, so raw files are never uploaded. */
+/** Turns the text of one file into dated entries. Word files arrive here as plain text. */
 export function parseFile(fileName: string, content: string): ParseOutcome {
-  const extension = fileName.slice(fileName.lastIndexOf(".")).toLowerCase();
-  switch (extension) {
+  switch (extensionOf(fileName)) {
     case ".csv":
       return parseCsv(content);
     case ".ics":
       return parseIcs(content);
     case ".md":
     case ".txt":
+    case ".docx":
       return { entries: parseText(content, guessTextKind(fileName)), warnings: [] };
     default:
       return { entries: [], warnings: [`${fileName} isn't supported. Use ${SUPPORTED_EXTENSIONS.join(", ")}.`] };

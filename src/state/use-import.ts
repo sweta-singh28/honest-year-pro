@@ -1,44 +1,71 @@
 import { useState } from "react";
-import { assignIds, parseFile } from "@/lib/parse";
+import { assignIds, type ParseOutcome } from "@/lib/parse";
 import type { Entry } from "@/lib/types";
+import { readFile } from "./read-file";
 import { useYear } from "./year-context";
 
 const SAMPLE_FILES = ["journal-2026.md", "calendar-2026.ics", "expenses-2026.csv", "project-log-2026.md"];
 
-export interface TextFile {
+interface FileResult extends ParseOutcome {
   name: string;
-  content: string;
+  /** Why the file couldn't be read, or null if it was. */
+  failure: string | null;
 }
 
-async function fetchSample(name: string): Promise<TextFile> {
+async function fetchSample(name: string): Promise<File> {
   const response = await fetch(`/sample/${name}`);
   if (!response.ok) throw new Error("The sample year couldn't be loaded. Please try again.");
-  return { name, content: await response.text() };
+  return new File([await response.blob()], name);
 }
 
-/** Turns files into entries in the browser and reports what was found in each one. */
+/** Never rejects, so one bad file can't stop the others. */
+async function tryToRead(file: File): Promise<FileResult> {
+  try {
+    return { name: file.name, failure: null, ...(await readFile(file)) };
+  } catch (failure) {
+    return { name: file.name, failure: (failure as Error).message, entries: [], warnings: [] };
+  }
+}
+
+function describeResult({ name, entries, warnings }: FileResult): string[] {
+  return [`${name}: ${entries.length} ${entries.length === 1 ? "entry" : "entries"} found.`, ...warnings];
+}
+
+/** Turns files into entries and reports what was found in each one. */
 export function useImport() {
-  const { state, dispatch } = useYear();
+  const { getState, dispatch } = useYear();
   const [messages, setMessages] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [isReading, setIsReading] = useState(false);
 
-  const addFiles = (files: TextFile[]) => {
+  const addFiles = async (files: File[]) => {
+    if (files.length === 0) return;
+    setMessages([]);
+    setError(null);
+    setIsReading(true);
+    const results = await Promise.all(files.map(tryToRead));
+
+    // Entries may have changed while the files were read, so IDs continue from the latest ones.
+    const existing = getState().entries;
     const added: Entry[] = [];
-    const notes: string[] = [];
-    for (const { name, content } of files) {
-      const { entries, warnings } = parseFile(name, content);
-      added.push(...assignIds(entries, name, [...state.entries, ...added]));
-      notes.push(`${name}: ${entries.length} entries found.`, ...warnings);
+    for (const { name, entries } of results) {
+      added.push(...assignIds(entries, name, [...existing, ...added]));
     }
     if (added.length > 0) dispatch({ type: "entriesAdded", entries: added });
-    setMessages(notes);
-    setError(added.length > 0 ? null : "No entries found. Check that the file isn't empty and try again.");
+
+    const read = results.filter(({ failure }) => failure === null);
+    const failed = results.filter(({ failure }) => failure !== null);
+    const problems = failed.map(({ name, failure }) => `${name}: ${failure}`).join(" ");
+    const nothingFound = "No entries found. Check that the file has dated text or rows and try again.";
+    setMessages(read.flatMap(describeResult));
+    setError(problems || (added.length > 0 ? null : nothingFound));
+    setIsReading(false);
   };
 
   /** Adds the sample year and reports whether it worked. */
   const loadSample = async (): Promise<boolean> => {
     try {
-      addFiles(await Promise.all(SAMPLE_FILES.map(fetchSample)));
+      await addFiles(await Promise.all(SAMPLE_FILES.map(fetchSample)));
       return true;
     } catch (failure) {
       setError((failure as Error).message);
@@ -46,5 +73,5 @@ export function useImport() {
     }
   };
 
-  return { addFiles, loadSample, messages, error, setError };
+  return { addFiles, loadSample, isReading, messages, error };
 }

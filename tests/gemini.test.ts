@@ -10,14 +10,14 @@ vi.mock("@google/genai", () => ({
   },
 }));
 
-import { generateStructured } from "@/server/gemini";
+import { generateStructured, type PromptParts } from "@/server/gemini";
 
 const schema = z.object({ answer: z.string() });
 const good = { text: JSON.stringify({ answer: "March" }) };
 
 /** Runs a request without waiting for the real pauses between attempts. */
-async function run() {
-  const result = generateStructured({ system: "s", prompt: "p" }, schema).catch((error: unknown) => error);
+async function run(parts: PromptParts = { system: "s", prompt: "p" }) {
+  const result = generateStructured(parts, schema).catch((error: unknown) => error);
   await vi.runAllTimersAsync();
   return result;
 }
@@ -53,6 +53,13 @@ describe("generateStructured", () => {
       .mockResolvedValueOnce(good);
     expect(await run()).toEqual({ answer: "March" });
     expect(modelsTried()).toEqual(["main", "main", "backup"]);
+  });
+
+  it("sends an attached file with the prompt, including on a retry", async () => {
+    generateContent.mockRejectedValueOnce(new Error("busy")).mockResolvedValueOnce(good);
+    await run({ system: "s", prompt: "p", file: { mimeType: "application/pdf", data: "QUJD" } });
+    const sent = [{ inlineData: { mimeType: "application/pdf", data: "QUJD" } }, { text: "p" }];
+    expect(generateContent.mock.calls.map(([request]) => request.contents)).toEqual([sent, sent]);
   });
 
   it("gives a friendly error after three failures", async () => {

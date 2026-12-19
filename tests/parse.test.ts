@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { parseCsv, readNumber } from "@/lib/parse/csv";
+import { describe, expect, it, vi } from "vitest";
+import { parseCsv, parseRows, readNumber } from "@/lib/parse/csv";
 import { readLeadingDate } from "@/lib/parse/dates";
+import { parseSheets } from "@/lib/parse/excel";
 import { parseIcs } from "@/lib/parse/ics";
 import { assignIds, parseFile } from "@/lib/parse/index";
 import { parseText, splitLongText } from "@/lib/parse/text";
@@ -133,6 +134,69 @@ describe("parseCsv", () => {
   });
 });
 
+describe("parseRows", () => {
+  it("skips blank and missing cells, and leaves a blank header out of the text", () => {
+    const { entries } = parseRows([
+      ["Date", "Activity", "", "Notes"],
+      ["2026-03-04", "Run", "5 km"],
+      ["2026-03-05", "", "", " "],
+    ]);
+    expect(entries).toEqual([
+      { date: "2026-03-04", kind: "activity", text: "Activity: Run; 5 km", amount: null, hours: null },
+    ]);
+  });
+
+  it("returns no entries for an empty table", () => {
+    expect(parseRows([]).entries).toEqual([]);
+  });
+});
+
+describe("parseSheets", () => {
+  const march4 = new Date("2026-03-04T00:00:00Z");
+
+  it("reads Excel dates, numbers and yes or no cells like a CSV", () => {
+    const { entries, warnings } = parseSheets([
+      { sheet: "Costs", data: [["Date", "Item", "Amount", "Shared"], [march4, "Dinner", 1250.5, true]] },
+    ]);
+    expect(warnings).toEqual([]);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ date: "2026-03-04", kind: "expense", amount: 1250.5 });
+    expect(entries[0].text).toBe("Item: Dinner; Amount: 1250.5; Shared: true");
+  });
+
+  it.each(["Pacific/Auckland", "America/Los_Angeles"])("keeps the same day in %s", (timeZone) => {
+    vi.stubEnv("TZ", timeZone);
+    const { entries } = parseSheets([{ sheet: "Runs", data: [["Date", "Activity"], [march4, "Run"]] }]);
+    vi.unstubAllEnvs();
+    expect(entries[0].date).toBe("2026-03-04");
+  });
+
+  it("reads a cell that holds only a time as a duration", () => {
+    const duration = new Date("1899-12-31T01:30:00Z");
+    const { entries } = parseSheets([
+      { sheet: "Runs", data: [["Date", "Activity", "Duration"], [march4, "Run", duration]] },
+    ]);
+    expect(entries[0]).toMatchObject({ kind: "activity", hours: 1.5 });
+  });
+
+  it("reads every sheet, skipping empty ones and titles above the table", () => {
+    const { entries } = parseSheets([
+      { sheet: "Costs", data: [["My 2026 spending", null], [null, null], ["Date", "Amount"], [march4, 40]] },
+      { sheet: "Blank", data: [] },
+      { sheet: "Runs", data: [["Date", "Activity"], [march4, "Run"]] },
+    ]);
+    expect(entries.map(({ kind, text }) => [kind, text])).toEqual([
+      ["expense", "Amount: 40"],
+      ["activity", "Activity: Run"],
+    ]);
+  });
+
+  it("names the sheet that has no dates", () => {
+    const { warnings } = parseSheets([{ sheet: "Books", data: [["Title", "Author"], ["Emma", "Austen"]] }]);
+    expect(warnings).toEqual([expect.stringContaining('Sheet "Books": No date column')]);
+  });
+});
+
 describe("parseIcs", () => {
   const event = (...lines: string[]) =>
     ["BEGIN:VCALENDAR", "BEGIN:VEVENT", ...lines, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
@@ -184,12 +248,17 @@ describe("parseFile", () => {
   it("uses the file name to tell project logs from journals", () => {
     expect(parseFile("sprint-retro.md", "Shipped.").entries[0].kind).toBe("project");
     expect(parseFile("diary.TXT", "Rested.").entries[0].kind).toBe("journal");
+    expect(parseFile("diary.docx", "4 March 2026\n\nRested.").entries[0]).toMatchObject({
+      date: "2026-03-04",
+      kind: "journal",
+      text: "Rested.",
+    });
   });
 
   it("explains which files are supported", () => {
-    const { entries, warnings } = parseFile("photo.png", "binary");
+    const { entries, warnings } = parseFile("slides.pptx", "binary");
     expect(entries).toEqual([]);
-    expect(warnings).toEqual([expect.stringMatching(/photo\.png isn't supported.*\.csv/)]);
+    expect(warnings).toEqual([expect.stringMatching(/slides\.pptx isn't supported.*\.csv/)]);
   });
 });
 

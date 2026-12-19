@@ -1,5 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
+import type { AiFile } from "@/lib/ai-file";
 import { PublicError } from "./errors";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
@@ -11,6 +12,8 @@ const PAUSE_BETWEEN_ATTEMPTS_MS = 1_000;
 export interface PromptParts {
   system: string;
   prompt: string;
+  /** A PDF or photo for Gemini to read along with the prompt. */
+  file?: AiFile;
 }
 
 let client: GoogleGenAI | null = null;
@@ -30,10 +33,14 @@ function toGeminiSchema(schema: z.ZodType): Record<string, unknown> {
   return jsonSchema;
 }
 
+function toContents({ prompt, file }: PromptParts) {
+  return file ? [{ inlineData: { mimeType: file.mimeType, data: file.data } }, { text: prompt }] : prompt;
+}
+
 async function attempt<T>(model: string, parts: PromptParts, schema: z.ZodType<T>): Promise<T> {
   const response = await getClient().models.generateContent({
     model,
-    contents: parts.prompt,
+    contents: toContents(parts),
     config: {
       systemInstruction: parts.system,
       responseMimeType: "application/json",

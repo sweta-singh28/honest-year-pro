@@ -6,7 +6,7 @@ A GenAI year-in-review analyst for the PromptWars Warm-up Challenge. It turns a 
 
 | The brief asks for | Where it happens |
 |---|---|
-| Make sense of whatever the user brings | **Add your year**: `.md`, `.txt`, `.csv` and `.ics` files, or pasted text. A sample year is built in. |
+| Make sense of whatever the user brings | **Add your year**: journals, calendars, CSV, Word, Excel, PDFs and photos, or pasted text. A sample year is built in. |
 | Patterns, turning points and blind spots | **Insights**: Gemini reads every type of record together. |
 | Every insight tied to specific evidence | Each insight lists its entries. Open one to read the original text. |
 | A plain admission when evidence is thin | Strong, moderate or thin ratings, a list of what the data can't show, and a warning for thin months. |
@@ -55,7 +55,7 @@ insights, answers, plan, story        <-   check citations, rate    <-
 | Folder | Responsibility |
 |---|---|
 | `src/lib` | Plain logic shared by browser and server: parsing, monthly totals, evidence ratings, privacy rules |
-| `src/server` | Gemini client, prompts, schemas, request checks, and the five analyst tasks |
+| `src/server` | Gemini client, prompts, schemas, request checks, the five analyst tasks, and the PDF and photo reader |
 | `src/app/api` | One thin route per task |
 | `src/state` | App state, kept in the browser tab |
 | `src/components` | One component per step, plus shared pieces |
@@ -65,6 +65,7 @@ insights, answers, plan, story        <-   check citations, rate    <-
 - **Code checks the AI.** Citations to entries that don't exist are removed, and an insight left with none is dropped. The evidence rating is the weaker of Gemini's confidence and a rule based on how many entries, of how many types, support it.
 - **Code does the sums.** Monthly totals are calculated before the prompt is written, so Gemini explains numbers and never adds them up.
 - **Privacy doesn't depend on the prompt.** Private entries are never sent to the story writer, and the server rejects a story request that contains one. The story writer also never sees the wording of your insights, because that could hint at private entries. If your privacy choices change, the old story is hidden until you write it again.
+- **Files stay in the browser where they can.** Text, calendar, CSV, Word and Excel files are read there. PDFs and photos need Gemini, so they are sent as soon as they are added, and the page says so next to the upload box. Gemini may only copy what is visible, and code checks every date it returns.
 - **One failure stays small.** Each step makes its own request. If the main model is busy, it is tried once more, then a second model takes over, and earlier results stay on screen.
 
 ### Security
@@ -80,4 +81,5 @@ insights, answers, plan, story        <-   check citations, rate    <-
 - Entries you don't hide are sent to Google's Gemini API. Check its data terms for your plan before using sensitive data.
 - The rate limit is held in memory, so each server instance counts separately.
 - Repeating calendar events are counted once. Dates such as 04/03/2026 are read day first.
-- PDF, Word and Excel files aren't supported yet.
+- PDFs can be up to 3 MB and other files up to 2 MB. Photos are shrunk before they are sent. At most 100 entries are read from one PDF or photo.
+- Older `.doc` and `.xls` files aren't supported.

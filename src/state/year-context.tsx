@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type Dispatch, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  type Dispatch,
+  type ReactNode,
+} from "react";
 import { initialState, yearReducer, type YearAction, type YearState } from "./year-state";
 
 const STORAGE_KEY = "honest-year";
@@ -8,6 +18,8 @@ const STORAGE_KEY = "honest-year";
 interface YearContextValue {
   state: YearState;
   dispatch: Dispatch<YearAction>;
+  /** The current state, for work that finishes long after the render that started it. */
+  getState: () => YearState;
   /** False until the year saved in this tab has been read back. */
   isReady: boolean;
 }
@@ -28,8 +40,11 @@ export function YearProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(yearReducer, initialState);
   const [isReady, markReady] = useReducer(() => true, false);
   const hasLoaded = useRef(false);
+  const latestState = useRef(state);
+  const getState = useCallback(() => latestState.current, []);
 
   useEffect(() => {
+    latestState.current = state;
     if (!hasLoaded.current) {
       hasLoaded.current = true;
       const saved = loadSaved();
@@ -44,7 +59,7 @@ export function YearProvider({ children }: { children: ReactNode }) {
     }
   }, [state]);
 
-  const value = useMemo(() => ({ state, dispatch, isReady }), [state, isReady]);
+  const value = useMemo(() => ({ state, dispatch, getState, isReady }), [state, getState, isReady]);
   return <YearContext.Provider value={value}>{children}</YearContext.Provider>;
 }
 

@@ -10,9 +10,10 @@ const COLUMN_PATTERNS = {
   amount: /\b(amount|cost|price|spend|spent|total|debit|value)\b/i,
 } as const;
 
-function findColumn(headers: string[], pattern: RegExp): string | undefined {
+/** Returns the position of the first matching column, or -1, which reads as an empty cell. */
+function findColumn(headers: string[], pattern: RegExp, skipped = -1): number {
   // Underscores count as word characters, so "start_date" needs spacing out first.
-  return headers.find((header) => pattern.test(header.replace(/[_-]+/g, " ")));
+  return headers.findIndex((header, index) => index !== skipped && pattern.test(header.replace(/[_-]+/g, " ")));
 }
 
 /** Reads the first number in "₹1,250.50", "Rs. 500/-" or "(300)". Signs are ignored. */
@@ -29,39 +30,44 @@ function readHours(value: string | undefined, unitsPerHour: number): number | nu
   return amount === null ? null : amount / unitsPerHour;
 }
 
-/** Reads any CSV with a header row. Money columns make it an expense file; otherwise an activity file. */
-export function parseCsv(content: string): ParseOutcome {
-  const { data, meta } = Papa.parse<Record<string, string>>(content.trim(), {
-    header: true,
-    skipEmptyLines: "greedy",
-    transformHeader: (header) => header.trim(),
-  });
-  const headers = meta.fields ?? [];
+/**
+ * Reads a table whose first row names the columns. A money column makes every row
+ * an expense; otherwise the rows are activities.
+ */
+export function parseRows([headerRow = [], ...rows]: string[][]): ParseOutcome {
+  const headers = headerRow.map((header) => header.trim());
   const dateColumn = findColumn(headers, COLUMN_PATTERNS.date);
   const minutesColumn = findColumn(headers, COLUMN_PATTERNS.minutes);
-  const timeColumn = minutesColumn ?? findColumn(headers, COLUMN_PATTERNS.hours);
+  const hasMinutes = minutesColumn >= 0;
+  const timeColumn = hasMinutes ? minutesColumn : findColumn(headers, COLUMN_PATTERNS.hours);
   // "Total hours" is time, not money, so the time column is ruled out first.
-  const amountColumn = findColumn(headers.filter((header) => header !== timeColumn), COLUMN_PATTERNS.amount);
-  const kind = amountColumn ? "expense" : "activity";
+  const amountColumn = findColumn(headers, COLUMN_PATTERNS.amount, timeColumn);
+  const kind = amountColumn >= 0 ? "expense" : "activity";
 
   const entries: DraftEntry[] = [];
-  for (const row of data) {
+  for (const row of rows) {
     const text = headers
-      .filter((header) => header !== dateColumn && row[header]?.trim())
-      .map((header) => `${header}: ${row[header].trim()}`)
+      .map((header, index) => ({ header, value: row[index]?.trim(), index }))
+      .filter(({ value, index }) => value && index !== dateColumn)
+      .map(({ header, value }) => (header ? `${header}: ${value}` : value))
       .join("; ")
       .slice(0, LIMITS.entryText);
     if (!text) continue;
 
     entries.push({
-      date: readLeadingDate(row[dateColumn ?? ""]?.trim() ?? "")?.date ?? null,
+      date: readLeadingDate(row[dateColumn]?.trim() ?? "")?.date ?? null,
       kind,
       text,
-      amount: readNumber(row[amountColumn ?? ""]),
-      hours: readHours(row[timeColumn ?? ""], minutesColumn ? 60 : 1),
+      amount: readNumber(row[amountColumn]),
+      hours: readHours(row[timeColumn], hasMinutes ? 60 : 1),
     });
   }
 
-  const warnings = dateColumn ? [] : ["No date column found, so these rows can't be placed in a month."];
+  const warnings = dateColumn >= 0 ? [] : ["No date column found, so these rows can't be placed in a month."];
   return { entries, warnings };
+}
+
+/** Reads any CSV with a header row. */
+export function parseCsv(content: string): ParseOutcome {
+  return parseRows(Papa.parse<string[]>(content.trim(), { skipEmptyLines: "greedy" }).data);
 }

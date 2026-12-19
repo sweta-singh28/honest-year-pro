@@ -4,7 +4,7 @@ import type { AiFile } from "@/lib/ai-file";
 import { PublicError } from "./errors";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-const DEFAULT_FALLBACK_MODEL = "gemini-3.8-flash";
+const DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
 /** Three attempts and two pauses must fit inside the routes' 60-second limit. */
 const ATTEMPT_TIMEOUT_MS = 18_000;
 const PAUSE_BETWEEN_ATTEMPTS_MS = 1_000;
@@ -54,13 +54,13 @@ async function attempt<T>(model: string, parts: PromptParts, schema: z.ZodType<T
 
 /**
  * Asks Gemini for JSON that matches the schema. If the main model is busy, slow or
- * returns something unusable, it gets a second try, then the fallback model gets one.
+ * returns something unusable, the fallback model gets a try, then the main model gets a second one.
  */
 export async function generateStructured<T>(parts: PromptParts, schema: z.ZodType<T>): Promise<T> {
   const mainModel = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL;
 
-  for (const [index, model] of [mainModel, mainModel, fallbackModel].entries()) {
+  for (const [index, model] of [mainModel, fallbackModel, mainModel].entries()) {
     if (index > 0) await new Promise((resolve) => setTimeout(resolve, PAUSE_BETWEEN_ATTEMPTS_MS));
     try {
       return await attempt(model, parts, schema);

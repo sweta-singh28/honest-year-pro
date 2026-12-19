@@ -7,6 +7,7 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/account";
 import { useAccount } from "@/state/account-context";
 import { useTask } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
+import { ConfirmButton } from "./confirm-button";
 import { Button, ErrorMessage, PageHeader } from "./ui";
 
 export function AccountView() {
@@ -123,11 +124,6 @@ function AccountDetails({ email }: { email: string }) {
     await signOut();
   };
 
-  const removeAccount = () => {
-    if (!window.confirm("Delete your account, your saved year and your story link? This can't be undone.")) return;
-    void run(deleteAccount);
-  };
-
   return (
     <>
       <PageHeader title="Your account">Signed in as {email}.</PageHeader>
@@ -143,9 +139,15 @@ function AccountDetails({ email }: { email: string }) {
           <Button onClick={() => run(leave)} isBusy={isPending}>
             Sign out
           </Button>
-          <Button variant="secondary" onClick={removeAccount} disabled={isPending}>
+          <ConfirmButton
+            variant="secondary"
+            question="Delete your account?"
+            detail="This also deletes your saved year and your story link. You can't undo it."
+            confirmLabel="Delete it"
+            onConfirm={deleteAccount}
+          >
             Delete account
-          </Button>
+          </ConfirmButton>
         </div>
         <ErrorMessage>{error}</ErrorMessage>
       </div>

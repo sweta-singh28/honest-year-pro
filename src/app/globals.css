@@ -21,6 +21,13 @@
   --color-calendar: #159a5b;
   --color-activity: #0d8d94;
   --color-note: #757c70;
+  /* The same colours, pale enough to sit behind text. */
+  --color-journal-soft: #dce6fd;
+  --color-expense-soft: #fde1d4;
+  --color-project-soft: #d6ecf7;
+  --color-calendar-soft: #d0eedc;
+  --color-activity-soft: #cfebec;
+  --color-note-soft: #e9ece4;
   --color-warn: #963b0a;
   --color-danger: #b3261e;
   --radius-card: 1.25rem;
@@ -28,10 +35,18 @@
   --font-sans: var(--font-google-sans), system-ui, sans-serif;
   --animate-enter: enter 0.18s ease-out both;
   --animate-orbit: orbit 1.1s linear infinite;
+  --animate-settle: settle 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   @keyframes enter {
     from {
       opacity: 0;
+    }
+  }
+
+  /* The planets travel the last part of their path once, then stay still. */
+  @keyframes settle {
+    from {
+      transform: rotate(-50deg);
     }
   }
 

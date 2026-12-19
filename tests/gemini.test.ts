@@ -40,19 +40,19 @@ afterEach(() => {
 });
 
 describe("generateStructured", () => {
-  it("retries the main model after a brief failure", async () => {
+  it("turns to the fallback model as soon as the main model fails", async () => {
     generateContent.mockRejectedValueOnce(new Error("busy")).mockResolvedValueOnce(good);
     expect(await run()).toEqual({ answer: "March" });
-    expect(modelsTried()).toEqual(["main", "main"]);
+    expect(modelsTried()).toEqual(["main", "backup"]);
   });
 
-  it("uses the fallback model when the main model keeps returning unusable replies", async () => {
+  it("goes back to the main model when the fallback model fails too", async () => {
     generateContent
       .mockResolvedValueOnce({ text: "not json" })
       .mockResolvedValueOnce({ text: '{"wrong":1}' })
       .mockResolvedValueOnce(good);
     expect(await run()).toEqual({ answer: "March" });
-    expect(modelsTried()).toEqual(["main", "main", "backup"]);
+    expect(modelsTried()).toEqual(["main", "backup", "main"]);
   });
 
   it("sends an attached file with the prompt, including on a retry", async () => {

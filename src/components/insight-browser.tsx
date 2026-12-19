@@ -3,16 +3,16 @@ import { useRef } from "react";
 import type { Insight } from "@/lib/types";
 import { InsightDetail } from "./insight-detail";
 import { INSIGHT_KIND_STYLES, insightLink } from "./insight-kinds";
+import { Panel } from "./panel";
 
-/** Every insight on the left, the chosen one in full on the right. The address remembers which one is open. */
+/** Every insight on the dark card, the chosen one in full beside it. The address remembers which one is open. */
 export function InsightBrowser({ insights }: { insights: Insight[] }) {
   const chosenId = useSearchParams().get("show");
   const detailRef = useRef<HTMLDivElement>(null);
-  const groups = INSIGHT_KIND_STYLES.map((style) => ({
-    ...style,
-    insights: insights.filter((insight) => insight.kind === style.kind),
-  })).filter((group) => group.insights.length > 0);
-  const chosen = insights.find((insight) => insight.id === chosenId) ?? groups[0]?.insights[0];
+  const ordered = INSIGHT_KIND_STYLES.flatMap((style) =>
+    insights.filter((insight) => insight.kind === style.kind).map((insight) => ({ insight, style })),
+  );
+  const chosen = insights.find((insight) => insight.id === chosenId) ?? ordered[0]?.insight;
   if (!chosen) return null;
 
   const choose = (id: string) => {
@@ -21,45 +21,42 @@ export function InsightBrowser({ insights }: { insights: Insight[] }) {
   };
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
-      <div className="card space-y-5">
-        {groups.map(({ kind, title, meaning, insights: group }) => (
-          <section key={kind}>
-            <h2 className="font-medium">{title}</h2>
-            <p className="mb-2 text-sm text-muted">{meaning}</p>
-            <ul className="space-y-1.5">
-              {group.map((insight) => (
-                <li key={insight.id}>
-                  <button
-                    type="button"
-                    aria-current={insight.id === chosen.id}
-                    onClick={() => choose(insight.id)}
-                    className="w-full rounded-xl bg-sunken px-4 py-3 text-left transition-colors hover:bg-tonal aria-[current=true]:bg-highlight"
+    <>
+      <Panel title="Pick an insight" isDark>
+        <ul className="-mx-2 space-y-1">
+          {ordered.map(({ insight, style: { label, Icon } }) => (
+            <li key={insight.id}>
+              <button
+                type="button"
+                aria-current={insight.id === chosen.id}
+                onClick={() => choose(insight.id)}
+                className="flex w-full gap-3 rounded-xl p-3 text-left transition-colors hover:bg-surface/12 aria-[current=true]:bg-highlight aria-[current=true]:text-ink"
+              >
+                <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} />
+                <span>
+                  <span
+                    className={`block leading-snug font-medium ${insight.status === "dismissed" ? "line-through" : ""}`}
                   >
-                    <span
-                      className={`block leading-snug font-medium ${insight.status === "dismissed" ? "line-through" : ""}`}
-                    >
-                      {insight.title}
-                    </span>
-                    <span className="text-sm text-ink/75">
-                      {insight.status === "dismissed" ? "Not used" : `${insight.evidenceIds.length} entries`}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+                    {insight.title}
+                  </span>
+                  <span className="text-sm opacity-75">
+                    {label}, {insight.status === "dismissed" ? "not used" : `${insight.evidenceIds.length} entries`}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Panel>
       <div
         ref={detailRef}
         tabIndex={-1}
         aria-label="Chosen insight"
         role="region"
-        className="scroll-mt-24 outline-none"
+        className="min-w-0 scroll-mt-24 outline-none lg:col-span-3"
       >
         <InsightDetail key={chosen.id} insight={chosen} />
       </div>
-    </div>
+    </>
   );
 }

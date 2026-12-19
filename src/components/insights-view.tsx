@@ -1,13 +1,20 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
-import type { Analysis } from "@/lib/types";
+import { RefreshCw, ShieldCheck } from "lucide-react";
+import { useMemo } from "react";
+import { monthlyStats } from "@/lib/evidence";
+import type { Analysis, Insight } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
-import { IconTile } from "./icon-tile";
+import { YearOrbit } from "./art";
+import { useCitedEntries } from "./citations";
 import { InsightBrowser } from "./insight-browser";
 import { INSIGHT_KIND_STYLES } from "./insight-kinds";
+import { NumberCard } from "./number-card";
+import { ASK_CHAT_ID } from "./open-ask";
+import { Panel } from "./panel";
+import { SparkBars } from "./spark-bars";
 import { Button, ButtonLink, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 export function InsightsView() {
@@ -34,23 +41,24 @@ export function InsightsView() {
   if (!analysis) {
     return (
       <>
-        <section className="hero flex min-h-80 flex-col items-start justify-end p-6 sm:p-10">
-          <h1 className="max-w-2xl text-4xl leading-tight font-medium sm:text-5xl">
+        <section className="hero relative flex min-h-96 flex-col items-start justify-end overflow-hidden p-6 sm:p-10">
+          <YearOrbit className="absolute -top-6 right-6 size-96 max-md:hidden" />
+          <h1 className="relative max-w-xl text-4xl leading-tight font-medium sm:text-5xl">
             What did {profile.year} really say?
           </h1>
-          <p className="mt-3 mb-6 text-lg">Every insight comes with the entries that prove it.</p>
+          <p className="relative mt-3 mb-6 text-lg">Every insight comes with the entries that prove it.</p>
           <Button onClick={findInsights} isBusy={isPending} variant="bright">
             {`Find insights in ${selected.length} entries`}
           </Button>
           {requestStatus}
         </section>
         <ul className="mt-4 grid gap-4 md:grid-cols-3">
-          {INSIGHT_KIND_STYLES.map(({ kind, title, meaning, Icon }) => (
-            <li key={kind} className="card flex items-center gap-4">
-              <IconTile Icon={Icon} />
+          {INSIGHT_KIND_STYLES.map(({ kind, title, meaning, Icon, tile }) => (
+            <li key={kind} className={`flex items-center gap-4 rounded-card p-5 ${tile}`}>
+              <Icon aria-hidden="true" className="size-7 shrink-0" strokeWidth={1.75} />
               <div>
-                <h2 className="font-medium">{title}</h2>
-                <p className="text-sm text-muted">{meaning}</p>
+                <h2 className="text-lg leading-tight font-medium">{title}</h2>
+                <p className="text-sm text-ink/75">{meaning}</p>
               </div>
             </li>
           ))}
@@ -76,20 +84,42 @@ export function InsightsView() {
           <Notice>Your entries changed. Find insights again to update these.</Notice>
         </div>
       )}
-      <p className="hero mb-4 p-5 text-xl leading-snug font-medium tracking-tight text-balance sm:p-7 sm:text-2xl">
-        {analysis.headline}
-      </p>
-      <InsightBrowser insights={analysis.insights} />
+      <div className="grid gap-4 lg:grid-cols-4">
+        <section className="hero relative flex min-h-60 items-end overflow-hidden p-5 sm:p-7 lg:col-span-2">
+          <YearOrbit className="absolute -top-12 -right-10 size-60 max-xl:hidden" />
+          <p className="relative max-w-md text-2xl leading-tight font-medium tracking-tight text-balance sm:text-3xl">
+            {analysis.headline}
+          </p>
+        </section>
+        <div className="grid grid-cols-2 gap-4 lg:col-span-2">
+          {INSIGHT_KIND_STYLES.map((style) => (
+            <KindCard
+              key={style.kind}
+              style={style}
+              insights={analysis.insights.filter((insight) => insight.kind === style.kind)}
+            />
+          ))}
+          <StrongCard insights={analysis.insights} />
+        </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
-        {analysis.gaps.length > 0 && <Gaps gaps={analysis.gaps} />}
-        <section className="card flex flex-col justify-between gap-4 lg:w-72">
-          <h2 className="text-lg font-medium">What&apos;s next?</h2>
-          <div className="flex flex-col gap-2">
+        <InsightBrowser insights={analysis.insights} />
+
+        {analysis.gaps.length > 0 && (
+          <Panel title="What your data can't tell you" isWide>
+            <ul className="list-disc space-y-1.5 pl-5">
+              {analysis.gaps.map((gap) => (
+                <li key={gap}>{gap}</li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+        <section className="flex flex-col justify-between gap-6 rounded-card bg-highlight p-5 lg:col-span-2">
+          <h2 className="text-2xl leading-tight font-medium">Turn this into a better {profile.year + 1}</h2>
+          <div className="flex flex-wrap gap-2">
             <ButtonLink href="/plan">Build a plan</ButtonLink>
-            <ButtonLink href="/ask" variant="secondary">
+            <Button variant="light" popoverTarget={ASK_CHAT_ID}>
               Ask about your year
-            </ButtonLink>
+            </Button>
           </div>
         </section>
       </div>
@@ -97,15 +127,39 @@ export function InsightsView() {
   );
 }
 
-function Gaps({ gaps }: { gaps: string[] }) {
+interface KindCardProps {
+  style: (typeof INSIGHT_KIND_STYLES)[number];
+  insights: Insight[];
+}
+
+/** How many insights of one kind there are, and when in the year their proof falls. */
+function KindCard({ style: { title, meaning, Icon, tint }, insights }: KindCardProps) {
+  const { profile } = useYear().state;
+  const cited = useCitedEntries(insights.flatMap((insight) => insight.evidenceIds));
+  const months = useMemo(() => monthlyStats(cited, profile.year), [cited, profile.year]);
   return (
-    <section className="card">
-      <h2 className="mb-2 text-lg font-medium">What your data can&apos;t tell you</h2>
-      <ul className="list-disc space-y-1.5 pl-5">
-        {gaps.map((gap) => (
-          <li key={gap}>{gap}</li>
+    <NumberCard label={title} value={String(insights.length)} note={meaning} Icon={Icon} tint={tint}>
+      <SparkBars values={months.map((stats) => stats.total)} />
+    </NumberCard>
+  );
+}
+
+/** One dot for each insight, filled when its evidence is strong. */
+function StrongCard({ insights }: { insights: Insight[] }) {
+  const strong = insights.filter((insight) => insight.strength === "strong").length;
+  return (
+    <NumberCard
+      label="Strong evidence"
+      value={`${strong}/${insights.length}`}
+      note="Well proven"
+      Icon={ShieldCheck}
+      tint="green"
+    >
+      <div aria-hidden="true" className="flex max-w-24 flex-wrap justify-end gap-1.5">
+        {insights.map((insight, index) => (
+          <span key={insight.id} className={`size-3 rounded-full ${index < strong ? "bg-calendar" : "bg-ink/15"}`} />
         ))}
-      </ul>
-    </section>
+      </div>
+    </NumberCard>
   );
 }

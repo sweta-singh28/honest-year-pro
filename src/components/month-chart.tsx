@@ -1,6 +1,10 @@
 import type { MonthStats } from "@/lib/evidence";
 import { formatCompact, formatLongMonth, formatMonth, formatNumber } from "@/lib/format";
 import { axisTicks, readMeasure, type Measure } from "@/lib/overview";
+import { KindStack } from "./kind-stack";
+
+/** Entries are drawn in the colours of their kinds. The other two measures have one colour each. */
+const SOLID_COLORS = { hours: "bg-calendar", spend: "bg-expense" } as const;
 
 interface MonthChartProps {
   months: MonthStats[];
@@ -45,9 +49,15 @@ export function MonthChart({ months, measure, selectedMonth, onSelect }: MonthCh
                     {formatCompact(value)}
                   </span>
                   <span
-                    className="rounded-lg bg-line transition-colors group-hover:bg-control/50 group-aria-pressed:border-t-8 group-aria-pressed:border-highlight group-aria-pressed:bg-ink"
+                    className="opacity-45 transition-opacity group-hover:opacity-80 group-aria-pressed:opacity-100"
                     style={{ height: `${(value / top) * 11}rem` }}
-                  />
+                  >
+                    {measure === "entries" ? (
+                      <KindStack counts={stats.counts} />
+                    ) : (
+                      <span className={`block h-full rounded-md ${SOLID_COLORS[measure]}`} />
+                    )}
+                  </span>
                 </span>
                 <span className="pt-2 pb-1 max-sm:hidden">{formatMonth(stats.month)}</span>
                 <span className="pt-2 pb-1 sm:hidden">{formatMonth(stats.month).charAt(0)}</span>

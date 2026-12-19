@@ -1,14 +1,15 @@
-import { Menu } from "lucide-react";
+import { Menu, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { useAccount } from "@/state/account-context";
-import { ACCOUNT, ACCOUNT_ITEM, NAV_ITEMS, START } from "./nav-items";
+import { ACCOUNT, NAV_ITEMS, START } from "./nav-items";
+import { ASK_CHAT_ID } from "./open-ask";
 import { OrbitMark } from "./orbit-mark";
 import { SaveStatus } from "./save-status";
-import { ButtonLink } from "./ui";
+import { Button, ButtonLink } from "./ui";
 
-/** The floating bar at the top: the logo, every page, and the way into the account. */
+/** The floating bar at the top: the logo, every page, the account and the chat. */
 export function SiteHeader({ pathname }: { pathname: string }) {
   const { isAvailable, account } = useAccount();
   // Remembers where the phone menu was opened, so going to another page closes it.
@@ -17,7 +18,7 @@ export function SiteHeader({ pathname }: { pathname: string }) {
 
   return (
     <header className="sticky top-0 z-10 px-3 pt-3 sm:px-6">
-      <div className="night mx-auto flex max-w-(--page) flex-wrap items-center gap-2 rounded-[1.75rem] p-1.5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <div className="night mx-auto flex max-w-7xl flex-wrap items-center gap-2 rounded-[1.75rem] p-1.5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           href={START}
           className="flex min-h-11 w-fit items-center gap-2.5 rounded-full pr-3 pl-1.5 text-lg font-medium tracking-tight"
@@ -50,13 +51,17 @@ export function SiteHeader({ pathname }: { pathname: string }) {
             ))}
           </ul>
         </nav>
-        <div className="order-1 ml-auto flex items-center gap-3 lg:order-none">
+        <div className="order-1 ml-auto flex items-center gap-2 lg:order-none">
           <SaveStatus />
           {isAvailable && pathname !== ACCOUNT && (
             <ButtonLink href={ACCOUNT} variant="light">
-              {account ? ACCOUNT_ITEM.label : "Sign in"}
+              {account ? "Account" : "Sign in"}
             </ButtonLink>
           )}
+          <Button variant="bright" popoverTarget={ASK_CHAT_ID}>
+            <MessageCircle aria-hidden="true" />
+            Ask
+          </Button>
         </div>
       </div>
     </header>

@@ -17,6 +17,7 @@ import { storyToMarkdown } from "@/lib/story";
 import { STORY_TONES, type Story, type StoryTone } from "@/lib/types";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
+import { YearOrbit } from "./art";
 import { ShareLink } from "./share-link";
 import { StoryText } from "./story-text";
 import { Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
@@ -105,7 +106,7 @@ function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: nu
   return (
     <div>
       <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-highlight p-4">
+        <div className="rounded-xl bg-calendar-soft p-4">
           <dt className="text-sm">Can be used</dt>
           <dd className="text-3xl font-medium tracking-tight tabular-nums">{shareable}</dd>
         </div>
@@ -124,9 +125,10 @@ function ShareableCount({ shareable, leftOut }: { shareable: number; leftOut: nu
 /** Says what will appear here, so the page isn't blank before the first story. */
 function StoryPlaceholder({ year }: { year: number }) {
   return (
-    <div className="hero flex min-h-80 flex-col justify-end p-5 sm:p-8">
-      <h2 className="text-3xl leading-tight font-medium sm:text-5xl">Your {year} goes here</h2>
-      <p className="mt-2 text-lg">Pick a tone and write it.</p>
+    <div className="hero relative flex min-h-96 flex-col justify-end overflow-hidden p-5 sm:p-8">
+      <YearOrbit className="absolute -top-8 -right-8 size-80 max-sm:hidden" />
+      <h2 className="relative text-3xl leading-tight font-medium sm:text-5xl">Your {year} goes here</h2>
+      <p className="relative mt-2 text-lg">Pick a tone and write it.</p>
     </div>
   );
 }

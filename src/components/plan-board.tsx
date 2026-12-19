@@ -1,13 +1,7 @@
 import { overBudget } from "@/lib/plan";
-import { QUARTERS, type Goal, type Plan, type Quarter } from "@/lib/types";
+import { QUARTERS, type Plan } from "@/lib/types";
 import { GoalItem } from "./goal-item";
-
-const QUARTER_MONTHS: Record<Quarter, string> = {
-  Q1: "Jan to Mar",
-  Q2: "Apr to Jun",
-  Q3: "Jul to Sep",
-  Q4: "Oct to Dec",
-};
+import { QUARTER_STYLES } from "./quarters";
 
 interface PlanBoardProps {
   plan: Plan;
@@ -15,73 +9,39 @@ interface PlanBoardProps {
   onGoalLeft: () => void;
 }
 
-/** The next year from left to right, one column per quarter. */
+/** The whole year in one strip, then the goals in the order they start. */
 export function PlanBoard({ plan: { goals, hoursPerWeek }, onGoalLeft }: PlanBoardProps) {
   // With a limit of zero, this lists every quarter that needs any time at all.
   const busyQuarters = overBudget(goals, 0);
 
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
-      {QUARTERS.map((quarter) => (
-        <QuarterColumn
-          key={quarter}
-          quarter={quarter}
-          goals={goals.filter((goal) => goal.quarter === quarter)}
-          hoursNeeded={busyQuarters.find((busy) => busy.quarter === quarter)?.hours ?? 0}
-          hoursPerWeek={hoursPerWeek}
-          onGoalLeft={onGoalLeft}
-        />
-      ))}
-    </div>
-  );
-}
-
-interface QuarterColumnProps {
-  quarter: Quarter;
-  goals: Goal[];
-  hoursNeeded: number;
-  hoursPerWeek: number | null;
-  onGoalLeft: () => void;
-}
-
-function QuarterColumn({ quarter, goals, hoursNeeded, hoursPerWeek, onGoalLeft }: QuarterColumnProps) {
-  const isEmpty = goals.length === 0;
-  return (
-    <section className="card">
-      <div className="flex items-center gap-3">
-        <h3 className="flex items-center gap-3 font-medium">
-          <span className={`rounded-full px-3 py-1 ${isEmpty ? "bg-tonal text-muted" : "bg-highlight text-ink"}`}>
-            {quarter}
-          </span>{" "}
-          {QUARTER_MONTHS[quarter]}
-        </h3>
-        <p className="ml-auto text-right text-sm text-muted tabular-nums">
-          {hoursNeeded}h{hoursPerWeek !== null && ` of ${hoursPerWeek}h`}
-        </p>
-      </div>
-      {hoursPerWeek !== null && <HoursBar needed={hoursNeeded} available={hoursPerWeek} />}
-      {isEmpty ? (
-        <p className="pt-3 text-sm text-muted">Nothing planned.</p>
-      ) : (
-        <ol className="mt-1 divide-y divide-line">
-          {goals.map((goal) => (
-            <GoalItem key={goal.id} goal={goal} onLeave={onGoalLeft} />
-          ))}
-        </ol>
-      )}
-    </section>
-  );
-}
-
-/** How much of the week is taken. The numbers are written above it. */
-function HoursBar({ needed, available }: { needed: number; available: number }) {
-  const percent = Math.min(100, (needed / available) * 100);
-  return (
-    <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-tonal">
-      <div
-        className={`h-full rounded-full ${needed > available ? "bg-danger" : "bg-ink"}`}
-        style={{ width: `${percent}%` }}
-      />
-    </div>
+    <>
+      <ol className="night grid grid-cols-2 gap-x-3 gap-y-5 rounded-card p-5 lg:grid-cols-4" aria-label="Hours a week">
+        {QUARTERS.map((quarter) => {
+          const { months, solid } = QUARTER_STYLES[quarter];
+          const hours = busyQuarters.find((busy) => busy.quarter === quarter)?.hours ?? 0;
+          const isOver = hoursPerWeek !== null && hours > hoursPerWeek;
+          const percent = hoursPerWeek === null ? (hours > 0 ? 100 : 0) : Math.min(100, (hours / hoursPerWeek) * 100);
+          return (
+            <li key={quarter}>
+              <p className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="font-medium">{months}</span>
+                <span className={`tabular-nums ${isOver ? "text-highlight" : "text-surface/75"}`}>
+                  {hours === 0 ? "Free" : `${hours}h${hoursPerWeek === null ? "" : ` of ${hoursPerWeek}h`}`}
+                </span>
+              </p>
+              <div aria-hidden="true" className="mt-2 h-3 overflow-hidden rounded-full bg-surface/15">
+                <div className={`h-full rounded-full ${solid}`} style={{ width: `${percent}%` }} />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <ol className="mt-4 space-y-3">
+        {QUARTERS.flatMap((quarter) => goals.filter((goal) => goal.quarter === quarter)).map((goal) => (
+          <GoalItem key={goal.id} goal={goal} onLeave={onGoalLeft} />
+        ))}
+      </ol>
+    </>
   );
 }

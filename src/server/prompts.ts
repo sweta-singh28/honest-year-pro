@@ -89,7 +89,7 @@ export function askPrompt(
   return {
     system: GROUND_RULES,
     prompt: `${describeSubject(profile)}
-Answer the user's question about their year. Give up to 5 supporting points, each with the records behind it.
+Answer the user's question about their year in one or two short, plain sentences, as if speaking to them. Give up to 3 supporting points of one sentence each, each with the records behind it.
 If the records cannot answer it, say that first and explain what would be needed. Respect the user's current conclusions, but point out records that disagree with them.
 
 ${formatTotals(entries, profile.year)}

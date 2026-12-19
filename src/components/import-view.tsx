@@ -6,12 +6,13 @@ import { SUPPORTED_EXTENSIONS } from "@/lib/parse";
 import type { Profile } from "@/lib/types";
 import { useImport } from "@/state/use-import";
 import { useYear } from "@/state/year-context";
+import { YearOrbit } from "./art";
 import { HomeComposer } from "./home-composer";
 import { HomeProfileForm } from "./home-profile-form";
 import { HomeSources } from "./home-sources";
 import { HomeStarterCards } from "./home-starter-cards";
-import { ASK } from "./nav-items";
-import { ButtonLink, ErrorMessage, Notice, Progress } from "./ui";
+import { ASK_CHAT_ID } from "./open-ask";
+import { Button, ButtonLink, ErrorMessage, Notice, Progress } from "./ui";
 
 function ownerOf({ name, subject }: Profile): string {
   if (name) return `${name}'s`;
@@ -44,7 +45,8 @@ export function ImportView() {
   return (
     <div className="flex flex-col gap-4">
       <section className="hero grid items-end gap-x-12 gap-y-6 p-5 sm:p-10 lg:min-h-112 lg:grid-cols-2">
-        <div>
+        <div className="flex h-full flex-col justify-end">
+          <YearOrbit className="mb-auto -ml-3 size-48 max-lg:hidden" />
           <h1 className="text-4xl leading-[1.05] font-medium sm:text-6xl">
             {hasYear ? `${ownerOf(state.profile)} ${state.profile.year} is ready` : "See what your year really said"}
           </h1>
@@ -56,9 +58,9 @@ export function ImportView() {
               <ButtonLink href="/insights" variant="bright">
                 Open insights
               </ButtonLink>
-              <ButtonLink href={ASK} variant="light">
+              <Button variant="light" popoverTarget={ASK_CHAT_ID}>
                 Ask a question
-              </ButtonLink>
+              </Button>
             </div>
           )}
         </div>

@@ -10,8 +10,9 @@ import {
 import type { EntryKind } from "@/lib/types";
 
 export interface Tone {
-  /** A light wash behind text. */
+  /** Pale, for behind text. */
   wash: string;
+  solid: string;
   text: string;
   stroke: string;
   color: string;
@@ -20,37 +21,43 @@ export interface Tone {
 /** Full class names, because Tailwind only keeps the ones it can read in the source. */
 export const TONES = {
   blue: {
-    wash: "bg-journal/12",
+    wash: "bg-journal-soft",
+    solid: "bg-journal",
     text: "text-journal",
     stroke: "stroke-journal",
     color: "var(--color-journal)",
   },
   orange: {
-    wash: "bg-expense/12",
+    wash: "bg-expense-soft",
+    solid: "bg-expense",
     text: "text-expense",
     stroke: "stroke-expense",
     color: "var(--color-expense)",
   },
   sky: {
-    wash: "bg-project/12",
+    wash: "bg-project-soft",
+    solid: "bg-project",
     text: "text-project",
     stroke: "stroke-project",
     color: "var(--color-project)",
   },
   green: {
-    wash: "bg-calendar/12",
+    wash: "bg-calendar-soft",
+    solid: "bg-calendar",
     text: "text-calendar",
     stroke: "stroke-calendar",
     color: "var(--color-calendar)",
   },
   teal: {
-    wash: "bg-activity/12",
+    wash: "bg-activity-soft",
+    solid: "bg-activity",
     text: "text-activity",
     stroke: "stroke-activity",
     color: "var(--color-activity)",
   },
   grey: {
-    wash: "bg-tonal",
+    wash: "bg-note-soft",
+    solid: "bg-note",
     text: "text-note",
     stroke: "stroke-note",
     color: "var(--color-note)",

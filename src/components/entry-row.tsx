@@ -4,7 +4,7 @@ import { IconTile } from "./icon-tile";
 import { KIND_STYLES } from "./kinds";
 
 const VISIBILITY_STYLES: Record<Visibility, { label: string; className: string }> = {
-  shareable: { label: "Shareable", className: "border-transparent bg-tonal" },
+  shareable: { label: "Shareable", className: "border-transparent bg-calendar-soft" },
   private: { label: "Private", className: "border-transparent bg-highlight font-medium" },
   excluded: { label: "Hidden from AI", className: "border-transparent bg-ink text-surface font-medium" },
 };

@@ -12,9 +12,11 @@ const BUTTON_STYLES = {
   light: "bg-surface text-ink hover:bg-sunken",
   /** The main action on a dark card. */
   bright: "bg-highlight text-ink hover:bg-highlight/85",
+  quiet: "text-muted hover:bg-tonal hover:text-ink",
+  danger: "bg-danger text-surface hover:bg-danger/85",
 } as const;
 
-type ButtonVariant = keyof typeof BUTTON_STYLES;
+export type ButtonVariant = keyof typeof BUTTON_STYLES;
 
 interface ButtonProps extends ComponentProps<"button"> {
   variant?: ButtonVariant;

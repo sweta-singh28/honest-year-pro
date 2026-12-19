@@ -1,55 +1,56 @@
+import { ChevronDown } from "lucide-react";
 import type { Turn } from "@/state/year-state";
 import { useYear } from "@/state/year-context";
-import { AskExchange } from "./ask-exchange";
+import { Question } from "./ask-question";
 import { Citations, useCitedEntries } from "./citations";
 import { EvidenceMonths } from "./evidence-months";
 import { StrengthLabel } from "./ui";
 
-/** The answer on the left, and where in the year its proof sits on the right. */
+/** A short answer first. Everything behind it is one click away. */
 export function AskAnswer({ turn: { question, answer } }: { turn: Turn }) {
   const { profile } = useYear().state;
   const cited = useCitedEntries(answer.points.flatMap((point) => point.evidenceIds));
+  const isThin = answer.strength === "thin";
 
   return (
     <article>
-      <AskExchange question={question}>
-        <div className="mt-4 grid items-end gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div>
-            <p className="max-w-3xl text-2xl leading-snug font-medium tracking-tight">{answer.answer}</p>
-            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
-              <StrengthLabel strength={answer.strength} />
-              {answer.strengthReason}
-            </p>
-          </div>
-          {cited.length > 0 && <EvidenceMonths entries={cited} year={profile.year} />}
+      <Question>{question}</Question>
+      <div className="mt-3 rounded-2xl rounded-bl-md bg-sunken p-4">
+        <p className="leading-relaxed">{answer.answer}</p>
+        {isThin && answer.missing && <p className="mt-2 text-sm text-warn">What&apos;s missing: {answer.missing}</p>}
+        <div className="mt-3">
+          <StrengthLabel strength={answer.strength} />
         </div>
+      </div>
 
-        {answer.points.length > 0 && (
-          <ul className="mt-5 grid items-start gap-3 md:grid-cols-2">
-            {answer.points.map((point) => (
-              <li key={point.claim} className="rounded-xl border border-line p-4">
-                <p>{point.claim}</p>
-                <Citations ids={point.evidenceIds} />
-              </li>
+      <details className="group mt-1 px-1 text-sm">
+        <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1.5 font-medium text-accent-strong hover:underline hover:underline-offset-4">
+          See the proof
+          <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+        </summary>
+        <div className="space-y-3 pb-2">
+          <p className="text-muted">{answer.strengthReason}</p>
+          {cited.length > 0 && <EvidenceMonths entries={cited} year={profile.year} />}
+          {answer.points.map((point) => (
+            <div key={point.claim} className="rounded-xl border border-line p-3">
+              <p>{point.claim}</p>
+              <Citations ids={point.evidenceIds} />
+            </div>
+          ))}
+          {!isThin && answer.missing && <p className="text-muted">What&apos;s missing: {answer.missing}</p>}
+        </div>
+      </details>
+
+      {answer.unsupported.length > 0 && (
+        <div className="mt-1 rounded-xl bg-expense-soft px-4 py-3 text-sm text-warn">
+          <p className="font-medium">Guesses with no entry behind them</p>
+          <ul className="list-disc pl-5">
+            {answer.unsupported.map((claim) => (
+              <li key={claim}>{claim}</li>
             ))}
           </ul>
-        )}
-        {answer.unsupported.length > 0 && (
-          <div className="mt-4 rounded-xl bg-expense/14 px-4 py-3 text-warn">
-            <p className="font-medium">Guesses with no entry behind them</p>
-            <ul className="list-disc pl-5">
-              {answer.unsupported.map((claim) => (
-                <li key={claim}>{claim}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {answer.missing && (
-          <p className="mt-4 text-sm text-muted">
-            <span className="font-medium text-ink">What&apos;s missing:</span> {answer.missing}
-          </p>
-        )}
-      </AskExchange>
+        </div>
+      )}
     </article>
   );
 }

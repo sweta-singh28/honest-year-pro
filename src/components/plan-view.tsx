@@ -7,6 +7,7 @@ import { LIMITS, type Plan } from "@/lib/types";
 import { useAiEntries } from "@/state/use-ai-entries";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
+import { YearOrbit } from "./art";
 import { CenteredMessage } from "./centered-message";
 import { PlanBoard } from "./plan-board";
 import { PlanCalendarButton } from "./plan-calendar-button";
@@ -43,48 +44,49 @@ export function PlanView() {
     <>
       <PageHeader title={title} actions={plan && <PlanCalendarButton key={plan.id} plan={plan} year={nextYear} />} />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <p
-          className={`hero flex items-end p-5 font-medium tracking-tight text-balance sm:p-8 ${plan ? "text-lg leading-snug sm:text-xl" : "text-3xl leading-tight sm:text-4xl"}`}
-        >
-          {plan?.summary ?? "How much time do you really have?"}
-        </p>
-        <form onSubmit={submit} className="card space-y-4">
-          <div>
-            <label className="label" htmlFor="hours">
-              Spare hours a week
+      <section className="hero grid items-end gap-x-12 gap-y-6 p-5 sm:p-8 lg:min-h-80 lg:grid-cols-2">
+        <div className="flex h-full flex-col justify-end">
+          <YearOrbit className="mb-auto -ml-3 size-40 max-lg:hidden" />
+          <p
+            className={`font-medium tracking-tight text-balance ${plan ? "text-xl leading-snug" : "text-3xl leading-tight sm:text-5xl"}`}
+          >
+            {plan?.summary ?? `What do you want from ${nextYear}?`}
+          </p>
+        </div>
+        <form onSubmit={submit} className="composer p-3">
+          <textarea
+            aria-label={`What you want from ${nextYear} (optional)`}
+            placeholder="More time with family, finish the portfolio, run a 10K"
+            rows={3}
+            maxLength={LIMITS.question}
+            value={focus}
+            onChange={(event) => setFocus(event.target.value)}
+            className="block w-full resize-y bg-transparent px-3 py-2 text-lg outline-none placeholder:text-muted"
+          />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 pl-3 text-sm font-medium">
+              <input
+                type="number"
+                min={1}
+                max={60}
+                required
+                className="field min-h-10 w-18"
+                value={Number.isNaN(hoursPerWeek) ? "" : hoursPerWeek}
+                onChange={(event) => setHoursPerWeek(event.target.valueAsNumber)}
+              />
+              spare hours a week
             </label>
-            <input
-              id="hours"
-              type="number"
-              min={1}
-              max={60}
-              required
-              className="field"
-              value={Number.isNaN(hoursPerWeek) ? "" : hoursPerWeek}
-              onChange={(event) => setHoursPerWeek(event.target.valueAsNumber)}
-            />
+            <Button type="submit" isBusy={isPending}>
+              {plan ? "Build it again" : "Build my plan"}
+            </Button>
           </div>
-          <div>
-            <label className="label" htmlFor="focus">
-              Focus on (optional)
-            </label>
-            <input
-              id="focus"
-              className="field"
-              maxLength={LIMITS.question}
-              value={focus}
-              onChange={(event) => setFocus(event.target.value)}
-            />
+          <div className="px-3">
+            {plan && <p className="mt-2 text-sm text-muted">Building again replaces the plan below.</p>}
+            <Progress isActive={isPending}>Building a plan from your insights.</Progress>
+            <ErrorMessage>{error}</ErrorMessage>
           </div>
-          <Button type="submit" isBusy={isPending}>
-            {plan ? "Build it again" : "Build my plan"}
-          </Button>
-          {plan && <p className="text-sm text-muted">This replaces the plan you see now.</p>}
-          <Progress isActive={isPending}>Building a plan from your insights.</Progress>
-          <ErrorMessage>{error}</ErrorMessage>
         </form>
-      </div>
+      </section>
 
       {plan && (
         <>

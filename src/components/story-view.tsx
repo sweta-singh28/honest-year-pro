@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { downloadText } from "@/lib/download";
 import { selectForModel } from "@/lib/evidence";
 import {
+  isStoryCurrent,
   parsePrivateTerms,
   shareableEntries,
   shareableFingerprint,
@@ -15,6 +16,8 @@ import { storyToMarkdown } from "@/lib/story";
 import { STORY_TONES, type Story, type StoryTone } from "@/lib/types";
 import { useRequest } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
+import { ShareLink } from "./share-link";
+import { StoryText } from "./story-text";
 import { Button, ErrorMessage, Notice, PageHeader, Progress } from "./ui";
 
 const TONE_LABELS: Record<StoryTone, string> = {
@@ -35,7 +38,7 @@ export function StoryView() {
     [entries, terms, profile.year],
   );
   const fingerprint = useMemo(() => shareableFingerprint(entries, terms), [entries, terms]);
-  const isOutdated = saved !== null && saved.fingerprint !== fingerprint;
+  const isOutdated = saved !== null && !isStoryCurrent(state);
   const leftOut = entries.length - shareable.length;
 
   const writeStory = async () => {
@@ -113,17 +116,7 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
   return (
     <>
       <article className="border-t border-line py-12">
-        <div className="max-w-2xl text-lg leading-relaxed">
-          <h2 className="mb-5 text-4xl font-semibold tracking-tight">{story.title}</h2>
-          <p className="mb-8">{story.opening}</p>
-          {story.chapters.map((chapter) => (
-            <section key={chapter.heading} className="mb-8">
-              <h3 className="mb-2 text-xl font-semibold">{chapter.heading}</h3>
-              <p>{chapter.body}</p>
-            </section>
-          ))}
-          <p>{story.closing}</p>
-        </div>
+        <StoryText story={story} />
       </article>
       {withheld > 0 && (
         <p className="mt-3 text-warn">{withheld} part(s) were removed because they contained a private word.</p>
@@ -137,6 +130,7 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
           {copyStatus}
         </p>
       </div>
+      <ShareLink />
     </>
   );
 }

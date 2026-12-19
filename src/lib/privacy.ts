@@ -52,6 +52,17 @@ export function shareableFingerprint(entries: Entry[], terms: string[]): string 
   return `${ids.join(",")}|${[...terms].sort().join(",")}`;
 }
 
+interface StorySource {
+  story: { fingerprint: string } | null;
+  entries: Entry[];
+  privateTerms: string;
+}
+
+/** True when there is a story and nothing it was written from has changed since. */
+export function isStoryCurrent({ story, entries, privateTerms }: StorySource): boolean {
+  return story !== null && story.fingerprint === shareableFingerprint(entries, parsePrivateTerms(privateTerms));
+}
+
 /** Last safety net: drops any part of a finished story that still contains a private word. */
 export function withholdPrivateTerms(story: Story, terms: string[]): { story: Story; withheld: number } {
   const isSafe = (text: string) => !mentionsPrivateTerm(text, terms);

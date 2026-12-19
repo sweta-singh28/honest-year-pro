@@ -1,6 +1,6 @@
 import { AI_FILE, type AiFile } from "@/lib/ai-file";
 import type { ParseOutcome } from "@/lib/parse";
-import { postJson } from "./use-request";
+import { callApi } from "./use-request";
 
 const MAX_PHOTO_SIDE = 1600;
 const JPEG_QUALITY = 0.85;
@@ -49,5 +49,5 @@ async function prepare(file: File, isPdf: boolean): Promise<AiFile> {
 
 /** Sends a PDF or photo to Gemini and returns the dated entries it found. */
 export async function readWithAi(file: File, isPdf: boolean): Promise<ParseOutcome> {
-  return postJson<ParseOutcome>("/api/read-file", await prepare(file, isPdf));
+  return callApi<ParseOutcome>("POST", "/api/read-file", await prepare(file, isPdf));
 }

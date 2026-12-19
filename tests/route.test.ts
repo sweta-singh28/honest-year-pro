@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PublicError } from "@/server/errors";
-import { createRoute } from "@/server/route";
+import { ALLOWANCES, createAction, createRoute } from "@/server/route";
 import { requests } from "@/server/schemas";
 import { makeEntry, profile } from "./helpers";
 
@@ -71,6 +71,28 @@ describe("createRoute", () => {
     }
     expect(statuses.slice(0, 15).every((status) => status === 200)).toBe(true);
     expect(statuses[15]).toBe(429);
+  });
+
+  it("counts each group of routes on its own", async () => {
+    const visitor = { "x-forwarded-for": "203.0.113.8" };
+    const signIn = createRoute(schema, run, { allowance: ALLOWANCES.signIn });
+    for (let call = 0; call < 11; call += 1) await signIn(post(validBody, visitor));
+    expect((await signIn(post(validBody, visitor))).status).toBe(429);
+    expect((await route(post(validBody, visitor))).status).toBe(200);
+  });
+});
+
+describe("createAction", () => {
+  const signOut = createAction(async () => ({ isSignedOut: true }));
+
+  it("needs no body and never lets the answer be cached", async () => {
+    const response = await signOut(post(""));
+    expect(await response.json()).toEqual({ isSignedOut: true });
+    expect(response.headers.get("cache-control")).toContain("no-store");
+  });
+
+  it("still refuses other websites", async () => {
+    expect((await signOut(post("", { origin: "https://evil.example" }))).status).toBe(403);
   });
 });
 

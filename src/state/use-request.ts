@@ -4,13 +4,14 @@ import { useCallback, useState } from "react";
 
 const OFFLINE_MESSAGE = "Couldn't reach the server. Check your connection and try again.";
 
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
+/** Calls one of this app's own routes. Throws an error whose message is safe to show. */
+export async function callApi<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new Error(OFFLINE_MESSAGE);
@@ -23,26 +24,31 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   return result as T;
 }
 
-/** Tracks one AI request: whether it is running, and what went wrong if it failed. */
-export function useRequest<T>(path: string) {
+/** Tracks one piece of work at a time: whether it is running, and what went wrong if it failed. */
+export function useTask() {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const send = useCallback(
-    async (body: unknown): Promise<T | null> => {
-      setIsPending(true);
-      setError(null);
-      try {
-        return await postJson<T>(path, body);
-      } catch (failure) {
-        setError((failure as Error).message);
-        return null;
-      } finally {
-        setIsPending(false);
-      }
-    },
-    [path],
-  );
+  /** Returns the result, or null if the work failed. */
+  const run = useCallback(async <T>(work: () => Promise<T>): Promise<T | null> => {
+    setIsPending(true);
+    setError(null);
+    try {
+      return await work();
+    } catch (failure) {
+      setError((failure as Error).message);
+      return null;
+    } finally {
+      setIsPending(false);
+    }
+  }, []);
 
+  return { run, isPending, error };
+}
+
+/** One AI request. */
+export function useRequest<T>(path: string) {
+  const { run, isPending, error } = useTask();
+  const send = useCallback((body: unknown) => run(() => callApi<T>("POST", path, body)), [run, path]);
   return { send, isPending, error };
 }

@@ -29,12 +29,12 @@ export function YearGrid({ entries, year }: { entries: Entry[]; year: number }) 
   ].filter((row) => months.some((stats) => row.read(stats) > 0));
 
   return (
-    <section>
+    <section className="card">
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${year} by month`}>
-        <table className="w-full min-w-[46rem] border-separate border-spacing-0.5 text-sm tabular-nums">
-          <caption className="mb-2 text-left text-xl font-semibold">
+        <table className="w-full min-w-[46rem] border-separate border-spacing-1 text-sm tabular-nums">
+          <caption className="mb-4 text-left text-2xl">
             {year} by month
-            <span className="ml-3 text-sm font-normal text-muted">Darker means more, within each row</span>
+            <span className="ml-3 text-sm text-muted">Darker means more, within each row</span>
           </caption>
           <thead>
             <tr>
@@ -57,7 +57,7 @@ export function YearGrid({ entries, year }: { entries: Entry[]; year: number }) 
                   {months.map((stats) => (
                     <td
                       key={stats.month}
-                      className="bg-sunken p-2 text-center"
+                      className="rounded-lg bg-sunken p-2.5 text-center"
                       style={{ background: shade(read(stats), highest) }}
                     >
                       {formatNumber(read(stats))}

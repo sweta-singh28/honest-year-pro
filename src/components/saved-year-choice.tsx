@@ -8,9 +8,9 @@ export function SavedYearChoice() {
 
   const savedOn = new Date(conflict.savedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   return (
-    <div className="mb-8">
+    <div className="mb-4">
       <Notice>
-        <h2 className="font-medium">Your account already has a saved year</h2>
+        <h2 className="text-xl">Your account already has a saved year</h2>
         <p className="mt-1 mb-4">
           It was saved on {savedOn} and is different from the one in this tab. Which one do you want to keep?
         </p>

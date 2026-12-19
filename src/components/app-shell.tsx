@@ -2,33 +2,51 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAccount } from "@/state/account-context";
 import { useTask } from "@/state/use-request";
 import { useYear } from "@/state/year-context";
 import type { YearState } from "@/state/year-state";
+import { AskField } from "./ask-field";
 import { EmptyView } from "./empty-view";
 import { SavedYearChoice } from "./saved-year-choice";
-import { ErrorMessage } from "./ui";
+import { Button, ButtonLink, ErrorMessage } from "./ui";
 
 interface NavItem {
   href: string;
   label: string;
-  /** How much is on the page, so the menu shows progress without extra decoration. */
+  /** How much is on the page, so the menu doubles as a progress report. */
   count?: (state: YearState) => number;
 }
 
 const START = "/";
+const ASK = "/ask";
 const ACCOUNT = "/account";
-const NAV_ITEMS: NavItem[] = [
-  { href: START, label: "Add data" },
-  { href: "/overview", label: "Overview" },
-  { href: "/evidence", label: "Evidence", count: (state) => state.entries.length },
-  { href: "/insights", label: "Insights", count: (state) => state.analysis?.insights.length ?? 0 },
-  { href: "/ask", label: "Ask", count: (state) => state.turns.length },
-  { href: "/plan", label: "Plan", count: (state) => state.plan?.goals.length ?? 0 },
-  { href: "/story", label: "Story" },
+const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Collect",
+    items: [
+      { href: START, label: "Add data" },
+      { href: "/evidence", label: "Evidence", count: (state) => state.entries.length },
+    ],
+  },
+  {
+    title: "Understand",
+    items: [
+      { href: "/overview", label: "Overview" },
+      { href: "/insights", label: "Insights", count: (state) => state.analysis?.insights.length ?? 0 },
+      { href: ASK, label: "Ask", count: (state) => state.turns.length },
+    ],
+  },
+  {
+    title: "Move forward",
+    items: [
+      { href: "/plan", label: "Plan", count: (state) => state.plan?.goals.length ?? 0 },
+      { href: "/story", label: "Story" },
+    ],
+  },
 ];
+const NAV_ITEMS = NAV_GROUPS.flatMap(({ items }) => items);
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, isReady } = useYear();
@@ -38,21 +56,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   const needsYear = current !== undefined && pathname !== START && state.entries.length === 0;
 
   return (
-    <div className="md:flex">
+    <div className="lg:grid lg:grid-cols-[17.5rem_1fr]">
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
-        className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-2 focus:rounded-md focus:bg-accent focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-3 focus:rounded-3xl focus:bg-ink focus:px-6 focus:py-3 focus:text-surface"
       >
         Skip to content
       </button>
       <Sidebar pathname={pathname} />
-      <main ref={mainRef} tabIndex={-1} className="min-w-0 flex-1 px-5 py-8 outline-none sm:px-10 sm:py-12">
-        <div className="mx-auto max-w-5xl">
+      <div className="min-w-0 px-4 pb-16 sm:px-8 lg:pl-2">
+        <TopBar pathname={pathname} />
+        <main ref={mainRef} tabIndex={-1} className="mx-auto max-w-7xl pt-6 outline-none sm:pt-8">
           <SavedYearChoice />
-          {needsYear ? isReady && <EmptyView pageName={current?.label ?? "This page"} /> : children}
-        </div>
-      </main>
+          <div key={pathname} className="animate-enter">
+            {needsYear ? isReady && <EmptyView pageName={current.label} /> : children}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
@@ -69,30 +90,90 @@ function useFocusOnNavigation(pathname: string) {
   return mainRef;
 }
 
-function Sidebar({ pathname }: { pathname: string }) {
+/** A question can be asked from any page. The answer opens on the Ask page, which has a larger field of its own. */
+function TopBar({ pathname }: { pathname: string }) {
   const { state } = useYear();
-  const { isAvailable, account } = useAccount();
+  const router = useRouter();
+  const canAsk = state.entries.length > 0 && pathname !== ASK;
 
   return (
-    <div className="border-b border-line md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-      <Link href={START} className="block px-5 pt-5 text-lg font-semibold tracking-tight md:px-6 md:pt-8">
-        Honest Year
-      </Link>
-      <nav aria-label="Main" className="overflow-x-auto px-3 py-3 md:mt-4">
-        <ul className="flex gap-1 md:flex-col">
-          {NAV_ITEMS.map(({ href, label, count }) => (
-            <NavLink key={href} href={href} isCurrent={href === pathname} count={count?.(state)}>
-              {label}
-            </NavLink>
+    <div className="mx-auto grid max-w-7xl items-center gap-4 pt-2 lg:min-h-20 lg:grid-cols-3 lg:pt-5">
+      <div className="lg:col-span-2">
+        {canAsk && <AskField label={`Ask anything about ${state.profile.year}`} onAsk={() => router.push(ASK)} />}
+      </div>
+      <div className="hidden justify-self-end lg:block">
+        <AccountLink isCurrent={pathname === ACCOUNT} />
+      </div>
+    </div>
+  );
+}
+
+function AccountLink({ isCurrent }: { isCurrent: boolean }) {
+  const { isAvailable, account } = useAccount();
+  if (!isAvailable || (isCurrent && !account)) return null;
+  if (!account) {
+    return (
+      <ButtonLink href={ACCOUNT} variant="strong">
+        Sign in
+      </ButtonLink>
+    );
+  }
+  return (
+    <Link
+      href={ACCOUNT}
+      aria-label={`Account, ${account.email}`}
+      aria-current={isCurrent ? "page" : undefined}
+      className="flex size-11 items-center justify-center rounded-full bg-accent text-lg font-medium uppercase hover:bg-accent-strong"
+    >
+      {account.email.charAt(0)}
+    </Link>
+  );
+}
+
+function Sidebar({ pathname }: { pathname: string }) {
+  const { state } = useYear();
+  // Remembers where the phone menu was opened, so going to another page closes it.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const isOpen = menuPath === pathname;
+
+  return (
+    <div className="px-4 pt-4 sm:px-8 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:px-4 lg:pb-6">
+      <div className="flex items-center justify-between gap-3">
+        <Link href={START} className="rounded-2xl py-3 text-2xl font-medium tracking-tight lg:px-4">
+          Honest <span className="rounded-lg bg-accent px-1.5">Year</span>
+        </Link>
+        <div className="flex items-center gap-2 lg:hidden">
+          <AccountLink isCurrent={pathname === ACCOUNT} />
+          <Button
+            variant="secondary"
+            aria-expanded={isOpen}
+            aria-controls="main-menu"
+            onClick={() => setMenuPath(isOpen ? null : pathname)}
+          >
+            Menu
+          </Button>
+        </div>
+      </div>
+      <div
+        id="main-menu"
+        className={`${isOpen ? "block" : "hidden"} max-lg:mt-3 max-lg:rounded-card max-lg:bg-surface max-lg:p-3 lg:flex lg:flex-1 lg:flex-col`}
+      >
+        <nav aria-label="Main" className="grid gap-x-3 sm:max-lg:grid-cols-3 lg:mt-4">
+          {NAV_GROUPS.map(({ title, items }) => (
+            <div key={title} className="mb-4">
+              <h2 className="px-4 pb-1 text-sm text-muted">{title}</h2>
+              <ul>
+                {items.map(({ href, label, count }) => (
+                  <NavLink key={href} href={href} isCurrent={href === pathname} count={count?.(state)}>
+                    {label}
+                  </NavLink>
+                ))}
+              </ul>
+            </div>
           ))}
-          {isAvailable && (
-            <NavLink href={ACCOUNT} isCurrent={pathname === ACCOUNT}>
-              {account ? "Account" : "Sign in"}
-            </NavLink>
-          )}
-        </ul>
-      </nav>
-      {state.entries.length > 0 && <YearStatus />}
+        </nav>
+        {state.entries.length > 0 && <YearStatus />}
+      </div>
     </div>
   );
 }
@@ -110,10 +191,10 @@ function NavLink({ href, isCurrent, count = 0, children }: NavLinkProps) {
       <Link
         href={href}
         aria-current={isCurrent ? "page" : undefined}
-        className="flex min-h-11 items-center justify-between gap-3 whitespace-nowrap rounded-md px-3 text-muted hover:bg-sunken hover:text-ink aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-ink"
+        className="flex min-h-12 items-center justify-between gap-3 rounded-3xl px-4 font-medium transition-colors hover:bg-tonal aria-[current=page]:bg-accent"
       >
         {children}
-        {count > 0 && <span className="text-sm tabular-nums">{count}</span>}
+        {count > 0 && <span className="text-sm font-normal tabular-nums">{count}</span>}
       </Link>
     </li>
   );
@@ -136,8 +217,8 @@ function YearStatus() {
   };
 
   return (
-    <div className="px-6 pb-4 text-sm md:mt-auto md:pb-8">
-      <p className="hidden text-muted md:block">
+    <div className="rounded-3xl bg-sunken p-4 text-sm lg:mt-auto lg:bg-surface">
+      <p className="font-medium">
         {profile.name || (profile.subject === "team" ? "Your team" : "Your year")}, {profile.year}
       </p>
       <SaveLine />
@@ -145,7 +226,7 @@ function YearStatus() {
         type="button"
         onClick={clearEverything}
         disabled={isPending}
-        className="min-h-11 underline underline-offset-4"
+        className="mt-1 min-h-9 underline underline-offset-4"
       >
         Clear everything
       </button>
@@ -165,7 +246,7 @@ function SaveLine() {
     return (
       <p role="alert" className="text-danger">
         Not saved.{" "}
-        <button type="button" onClick={saveNow} className="min-h-11 underline underline-offset-4">
+        <button type="button" onClick={saveNow} className="min-h-9 underline underline-offset-4">
           Try again
         </button>
       </p>

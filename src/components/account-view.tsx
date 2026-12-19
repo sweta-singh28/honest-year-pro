@@ -22,7 +22,12 @@ export function AccountView() {
 
 const MODES = {
   signIn: { title: "Sign in", submit: "Sign in", other: "Create an account", autoComplete: "current-password" },
-  signUp: { title: "Create an account", submit: "Create account", other: "I have an account", autoComplete: "new-password" },
+  signUp: {
+    title: "Create an account",
+    submit: "Create account",
+    other: "I have an account",
+    autoComplete: "new-password",
+  },
 } as const;
 
 function SignInForm() {
@@ -45,11 +50,20 @@ function SignInForm() {
   };
 
   return (
-    <>
-      <PageHeader title={title}>
-        Your year is saved as you work, and only you can open it. Entries you hide from the AI are never saved.
-      </PageHeader>
-      <form onSubmit={onSubmit} className="max-w-sm space-y-4">
+    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-2">
+      <section className="flex flex-col justify-between rounded-card bg-accent p-6 sm:p-10">
+        <PageHeader title={title} isOnYellow>
+          Your year is saved as you work, and only you can open it. Entries you hide from the AI are never saved.
+        </PageHeader>
+        <p>
+          You can also{" "}
+          <Link href="/" className="font-medium underline underline-offset-4">
+            continue as a guest
+          </Link>
+          . Everything works except saving and story links.
+        </p>
+      </section>
+      <form onSubmit={onSubmit} className="card space-y-5">
         <div>
           <label className="label" htmlFor="email">
             Email
@@ -94,14 +108,7 @@ function SignInForm() {
           </Button>
         </div>
       </form>
-      <p className="mt-8 text-muted">
-        You can also{" "}
-        <Link href="/" className="link">
-          continue as a guest
-        </Link>
-        . Everything works except saving and story links.
-      </p>
-    </>
+    </div>
   );
 }
 
@@ -125,7 +132,7 @@ function AccountDetails({ email }: { email: string }) {
   return (
     <>
       <PageHeader title="Your account">Signed in as {email}.</PageHeader>
-      <div className="max-w-2xl space-y-4">
+      <div className="card max-w-3xl space-y-5">
         <p>Your year is saved as you work, so you can open it on any device. Only you can open it.</p>
         {hidden > 0 && (
           <p>

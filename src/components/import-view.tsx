@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
 import { AI_EXTENSIONS, LOCAL_EXTENSIONS, SUPPORTED_EXTENSIONS } from "@/lib/parse";
 import type { Profile } from "@/lib/types";
 import { useImport } from "@/state/use-import";
@@ -21,12 +21,6 @@ export function ImportView() {
   const [pasted, setPasted] = useState("");
   const [pasteType, setPasteType] = useState<string>(PASTE_TYPES[0].fileName);
 
-  const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    void addFiles([...(event.target.files ?? [])]);
-    // Clearing the input lets the same file be chosen again after it is fixed.
-    event.target.value = "";
-  };
-
   const handlePaste = (event: FormEvent) => {
     event.preventDefault();
     void addFiles([new File([pasted], pasteType)]);
@@ -42,77 +36,75 @@ export function ImportView() {
   return (
     <>
       <PageHeader title="What happened this year?">
-        Add anything that recorded it: journals, calendar exports, expenses, activity logs, project notes,
-        receipts or photos.
+        Add anything that recorded it. Honest Year reads it all together and shows you what it adds up to.
       </PageHeader>
 
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-accent-soft p-5 sm:p-6">
-        <div>
-          <h2 className="text-lg font-semibold">Try it with a sample year</h2>
-          <p className="mt-1 text-muted">The fictional 2026 of Asha, a product designer in Pune.</p>
-        </div>
-        <Button onClick={openSample} isBusy={isReading}>Load sample year</Button>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="panel flex flex-col">
-          <h2 className="text-lg font-semibold">Upload files</h2>
-          <div id="upload-help" className="mb-4 mt-1 space-y-2 text-sm text-muted">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="card lg:col-span-2">
+          <h2 className="sr-only">Upload files</h2>
+          <DropArea isReading={isReading} onFiles={(files) => void addFiles(files)} />
+          <div id="upload-help" className="mt-5 grid gap-4 text-sm text-muted sm:grid-cols-2">
             <p>
-              Journals, calendars, CSV, Word and Excel files are read in your browser. Nothing in them goes to the AI
-              until you ask for insights. {LOCAL_EXTENSIONS.join(", ")}, up to 2 MB each.
+              <span className="block font-medium text-ink">Read in your browser</span>
+              Journals, calendars, CSV, Word and Excel. Nothing in them goes to the AI until you ask for insights.{" "}
+              {LOCAL_EXTENSIONS.join(", ")}, up to 2 MB each.
             </p>
             <p>
-              PDFs and photos are read by Google&apos;s Gemini, so they are sent as soon as you add them.{" "}
-              {AI_EXTENSIONS.join(", ")}, up to 3 MB for a PDF.
+              <span className="block font-medium text-ink">Read by Gemini</span>
+              PDFs and photos are sent to Google&apos;s Gemini as soon as you add them. {AI_EXTENSIONS.join(", ")}, up
+              to 3 MB for a PDF.
             </p>
           </div>
-          <label className="flex min-h-40 flex-1 cursor-pointer items-center justify-center rounded-md border border-dashed border-control p-4 font-medium focus-within:outline-2 focus-within:outline-offset-2 hover:bg-sunken has-disabled:cursor-not-allowed has-disabled:opacity-60">
-            Choose files
-            <input
-              type="file"
-              multiple
-              disabled={isReading}
-              aria-describedby="upload-help"
-              accept={SUPPORTED_EXTENSIONS.join(",")}
-              onChange={handleUpload}
-              className="sr-only"
-            />
-          </label>
-        </div>
+        </section>
 
-        <form className="panel" onSubmit={handlePaste}>
-          <h2 className="mb-4 text-lg font-semibold">Or paste text</h2>
-          <label className="label" htmlFor="paste-type">
-            What is it?
-          </label>
-          <select
-            id="paste-type"
-            className="field mb-4"
-            value={pasteType}
-            onChange={(event) => setPasteType(event.target.value)}
-          >
-            {PASTE_TYPES.map(({ fileName, label }) => (
-              <option key={fileName} value={fileName}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <label className="label" htmlFor="paste-text">
-            Text
-          </label>
-          <textarea
-            id="paste-text"
-            className="field mb-4"
-            rows={5}
-            required
-            value={pasted}
-            onChange={(event) => setPasted(event.target.value)}
-            placeholder="4 March 2026: Third late call this week..."
-          />
-          <Button type="submit" variant="secondary" isBusy={isReading}>
-            Add text
-          </Button>
+        <section className="flex flex-col justify-between gap-8 rounded-card bg-accent p-6 sm:p-8">
+          <div>
+            <h2 className="text-3xl leading-tight tracking-tight">Try it with a sample year</h2>
+            <p className="mt-3">The fictional 2026 of Asha, a product designer in Pune.</p>
+          </div>
+          <div>
+            <Button variant="strong" onClick={openSample} isBusy={isReading}>
+              Load sample year
+            </Button>
+          </div>
+        </section>
+
+        <form className="card grid gap-x-8 gap-y-4 lg:col-span-3 lg:grid-cols-3" onSubmit={handlePaste}>
+          <div>
+            <h2 className="mb-4 text-2xl">Or paste text</h2>
+            <label className="label" htmlFor="paste-type">
+              What is it?
+            </label>
+            <select
+              id="paste-type"
+              className="field"
+              value={pasteType}
+              onChange={(event) => setPasteType(event.target.value)}
+            >
+              {PASTE_TYPES.map(({ fileName, label }) => (
+                <option key={fileName} value={fileName}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="lg:col-span-2">
+            <label className="label" htmlFor="paste-text">
+              Text
+            </label>
+            <textarea
+              id="paste-text"
+              className="field mb-3"
+              rows={4}
+              required
+              value={pasted}
+              onChange={(event) => setPasted(event.target.value)}
+              placeholder="4 March 2026: Third late call this week..."
+            />
+            <Button type="submit" variant="secondary" isBusy={isReading}>
+              Add text
+            </Button>
+          </div>
         </form>
       </div>
 
@@ -131,8 +123,8 @@ export function ImportView() {
       <ErrorMessage>{error}</ErrorMessage>
 
       {state.entries.length > 0 && (
-        <div className="panel mt-5">
-          <h2 className="mb-4 text-lg font-semibold">Whose year is it?</h2>
+        <section className="card mt-4">
+          <h2 className="mb-5 text-2xl">Whose year is it?</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="label" htmlFor="subject">
@@ -178,8 +170,57 @@ export function ImportView() {
           <div className="mt-5">
             <ButtonLink href="/evidence">Check {state.entries.length} entries</ButtonLink>
           </div>
-        </div>
+        </section>
       )}
     </>
+  );
+}
+
+interface DropAreaProps {
+  isReading: boolean;
+  onFiles: (files: File[]) => void;
+}
+
+/** Takes dropped files, and opens the file picker when it is clicked or chosen with the keyboard. */
+function DropArea({ isReading, onFiles }: DropAreaProps) {
+  const [isOver, setIsOver] = useState(false);
+
+  const handleDrop = (event: DragEvent) => {
+    event.preventDefault();
+    setIsOver(false);
+    if (!isReading) onFiles([...event.dataTransfer.files]);
+  };
+
+  const handleChoice = (event: ChangeEvent<HTMLInputElement>) => {
+    onFiles([...(event.target.files ?? [])]);
+    // Clearing the input lets the same file be chosen again after it is fixed.
+    event.target.value = "";
+  };
+
+  return (
+    <label
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsOver(true);
+      }}
+      onDragLeave={() => setIsOver(false)}
+      onDrop={handleDrop}
+      className={`flex min-h-64 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed p-6 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 has-disabled:cursor-not-allowed has-disabled:opacity-60 ${
+        isOver ? "border-ink bg-accent-soft" : "border-control/50 bg-sunken hover:bg-accent-soft"
+      }`}
+    >
+      <span className="text-3xl tracking-tight">Drop your files here</span>
+      <span className="mt-2 text-muted">Journals, calendars, expenses, project notes, receipts or photos</span>
+      <span className="mt-6 rounded-3xl bg-accent px-6 py-3 text-sm font-medium">Choose files</span>
+      <input
+        type="file"
+        multiple
+        disabled={isReading}
+        aria-describedby="upload-help"
+        accept={SUPPORTED_EXTENSIONS.join(",")}
+        onChange={handleChoice}
+        className="sr-only"
+      />
+    </label>
   );
 }

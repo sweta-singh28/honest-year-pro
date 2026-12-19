@@ -18,7 +18,10 @@ export function GoalItem({ goal, onRemove }: { goal: Goal; onRemove: () => void 
     { term: "First step", detail: goal.firstStep },
     { term: "You'll know it's working when", detail: goal.measure },
     { term: "What could get in the way", detail: goal.risk },
-    { term: "Comes from", detail: sources.map((insight) => insight.title.replace(/\.$/, "")).join("; ") || "No single insight" },
+    {
+      term: "Comes from",
+      detail: sources.map((insight) => insight.title.replace(/\.$/, "")).join("; ") || "No single insight",
+    },
   ];
 
   const closeForm = () => {
@@ -31,49 +34,50 @@ export function GoalItem({ goal, onRemove }: { goal: Goal; onRemove: () => void 
   };
 
   return (
-    <li className="py-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-semibold">{goal.title}</h3>
-        <p className="text-sm text-muted tabular-nums">
-          {goal.quarter}, {goal.weeklyHours}h a week
-        </p>
-      </div>
-      <p className="mt-1 max-w-3xl">{goal.why}</p>
-      <dl className="mt-4 grid gap-x-10 gap-y-4 text-sm sm:grid-cols-2">
-        {details.map(({ term, detail }) => (
-          <div key={term}>
-            <dt className="text-muted">{term}</dt>
-            <dd>{detail}</dd>
-          </div>
-        ))}
-      </dl>
+    <li className="card grid gap-6 sm:grid-cols-[8.5rem_1fr] sm:gap-8">
+      <p className="flex h-fit flex-col rounded-3xl bg-accent px-5 py-4 whitespace-nowrap tabular-nums max-sm:w-fit">
+        <span className="text-4xl tracking-tight">{goal.quarter}</span>
+        <span className="text-sm">{goal.weeklyHours}h a week</span>
+      </p>
+      <div>
+        <h3 className="text-2xl leading-snug">{goal.title}</h3>
+        <p className="mt-2 max-w-3xl">{goal.why}</p>
+        <dl className="mt-5 grid gap-x-10 gap-y-4 text-sm sm:grid-cols-2">
+          {details.map(({ term, detail }) => (
+            <div key={term}>
+              <dt className="text-muted">{term}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="mr-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            className="size-5 accent-ink"
-            checked={goal.isFirstStepDone}
-            onChange={(event) => dispatch({ type: "firstStepTicked", id: goal.id, isDone: event.target.checked })}
-          />
-          <span>
-            First step done<span className="sr-only">: {goal.title}</span>
-          </span>
-        </label>
-        <Button
-          ref={editButton}
-          variant="secondary"
-          aria-expanded={isEditing}
-          aria-label={`Edit ${goal.title}`}
-          onClick={() => setIsEditing(!isEditing)}
-        >
-          Edit
-        </Button>
-        <Button variant="secondary" aria-label={`Remove ${goal.title}`} onClick={onRemove}>
-          Remove
-        </Button>
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <label className="mr-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              className="size-5 accent-ink"
+              checked={goal.isFirstStepDone}
+              onChange={(event) => dispatch({ type: "firstStepTicked", id: goal.id, isDone: event.target.checked })}
+            />
+            <span>
+              First step done<span className="sr-only">: {goal.title}</span>
+            </span>
+          </label>
+          <Button
+            ref={editButton}
+            variant="secondary"
+            aria-expanded={isEditing}
+            aria-label={`Edit ${goal.title}`}
+            onClick={() => setIsEditing(!isEditing)}
+          >
+            Edit
+          </Button>
+          <Button variant="secondary" aria-label={`Remove ${goal.title}`} onClick={onRemove}>
+            Remove
+          </Button>
+        </div>
+        {isEditing && <GoalForm goal={goal} onSave={save} onCancel={closeForm} />}
       </div>
-      {isEditing && <GoalForm goal={goal} onSave={save} onCancel={closeForm} />}
     </li>
   );
 }

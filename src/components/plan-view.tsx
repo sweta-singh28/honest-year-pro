@@ -45,7 +45,7 @@ export function PlanView() {
         are left out.
       </PageHeader>
 
-      <form onSubmit={submit} className="mb-10 grid gap-4 sm:grid-cols-[12rem_1fr]">
+      <form onSubmit={submit} className="card mb-4 grid gap-4 sm:grid-cols-[12rem_1fr]">
         <div>
           <label className="label" htmlFor="hours">
             Spare hours a week
@@ -85,7 +85,9 @@ export function PlanView() {
 
       {plan && (
         <>
-          {state.isPlanStale && <Notice>Your insights changed after this plan was written. Build it again to update it.</Notice>}
+          {state.isPlanStale && (
+            <Notice>Your insights changed after this plan was written. Build it again to update it.</Notice>
+          )}
           <PlanDetails key={plan.id} plan={plan} year={profile.year + 1} />
         </>
       )}
@@ -115,9 +117,9 @@ function PlanDetails({ plan, year }: { plan: Plan; year: number }) {
 
   return (
     <>
-      <p className="my-8 max-w-3xl text-lg">{plan.summary}</p>
+      <p className="my-12 max-w-4xl text-2xl leading-snug sm:text-3xl sm:leading-snug">{plan.summary}</p>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 ref={goalsHeading} tabIndex={-1} className="text-xl font-semibold">
+        <h2 ref={goalsHeading} tabIndex={-1} className="text-2xl">
           Goals
         </h2>
         <Button variant="secondary" onClick={addToCalendar} disabled={plan.goals.length === 0}>
@@ -129,27 +131,27 @@ function PlanDetails({ plan, year }: { plan: Plan; year: number }) {
       </p>
       <PlanFit plan={plan} />
       {plan.goals.length > 0 && (
-        <ol className="divide-y divide-line border-y border-line">
+        <ol className="space-y-4">
           {plan.goals.map((goal) => (
             <GoalItem key={goal.id} goal={goal} onRemove={() => removeGoal(goal.id)} />
           ))}
         </ol>
       )}
 
-      <div className="mt-10 grid gap-10 md:grid-cols-2">
+      <div className="mt-4 grid gap-4 md:auto-cols-fr md:grid-flow-col">
         {plan.stopDoing.length > 0 && (
-          <div>
-            <h2 className="mb-2 text-xl font-semibold">Stop doing</h2>
-            <ul className="list-disc space-y-1 pl-5">
+          <section className="rounded-card bg-ink p-6 text-surface sm:p-8">
+            <h2 className="mb-4 text-2xl">Stop doing</h2>
+            <ul className="list-disc space-y-3 pl-5">
               {plan.stopDoing.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
         {plan.parked.length > 0 && (
-          <div>
-            <h2 className="text-xl font-semibold">Parked for now</h2>
+          <section className="card">
+            <h2 className="text-2xl">Parked for now</h2>
             <p className="mb-2 text-muted">Good ideas that didn&apos;t fit your weekly hours.</p>
             <ul className="divide-y divide-line">
               {plan.parked.map((goal) => (
@@ -167,10 +169,10 @@ function PlanDetails({ plan, year }: { plan: Plan; year: number }) {
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
       </div>
-      <div className="mt-10">
+      <div className="mt-8">
         <ButtonLink href="/story">Write your story</ButtonLink>
       </div>
     </>
@@ -201,6 +203,7 @@ function PlanFit({ plan: { goals, hoursPerWeek } }: { plan: Plan }) {
 
 function fitMessage(goalCount: number, hoursPerWeek: number | null): string {
   if (goalCount === 0) return "There are no goals in this plan.";
-  if (hoursPerWeek === null) return "Your weekly hours weren't saved with this plan. Build it again to check that it fits.";
+  if (hoursPerWeek === null)
+    return "Your weekly hours weren't saved with this plan. Build it again to check that it fits.";
   return `Every quarter fits the ${hoursPerWeek} ${hoursPerWeek === 1 ? "hour" : "hours"} a week you said you have.`;
 }

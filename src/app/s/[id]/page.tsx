@@ -22,10 +22,10 @@ export default async function SharedStoryPage({ params }: SharedStoryPageProps) 
   if (!shared) notFound();
 
   return (
-    <main className="mx-auto max-w-2xl px-5 py-12 sm:py-20">
-      <p className="mb-4 text-muted">A look back at {shared.year}</p>
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-14">
+      <p className="mb-4 px-2 text-lg">A look back at {shared.year}</p>
       <StoryText story={shared.story} titleAs="h1" />
-      <p className="mt-16 border-t border-line pt-6 text-sm text-muted">
+      <p className="mt-8 px-2 text-sm text-muted">
         Written with{" "}
         <Link href="/" className="link">
           Honest Year

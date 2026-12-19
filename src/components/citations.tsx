@@ -33,10 +33,13 @@ export function Citations({ ids, children }: CitationsProps) {
         {isOpen ? "Hide" : "Show"} {cited.length} {noun}
       </button>
       <div id={panelId} hidden={!isOpen}>
-        <ul className="mt-2 divide-y divide-line rounded-md bg-sunken px-4">
+        <ul className="mt-2 space-y-1">
           {cited.map((entry) => (
-            <li key={entry.id} className="grid gap-x-4 py-3 text-sm sm:grid-cols-[4.5rem_1fr]">
-              <span className="text-muted tabular-nums">{formatDate(entry.date)}</span>
+            <li
+              key={entry.id}
+              className="grid gap-x-4 rounded-xl bg-sunken px-4 py-3 text-sm sm:grid-cols-[4.5rem_1fr]"
+            >
+              <span className="font-medium tabular-nums">{formatDate(entry.date)}</span>
               <div>
                 <p>{entry.text}</p>
                 <p className="text-muted">

@@ -26,26 +26,25 @@ export function InsightsView() {
 
   return (
     <>
-      <PageHeader title="Insights">
-        {analysis?.headline ??
-          "Gemini reads your entries together and looks for turning points, patterns and blind spots. Each one shows the entries it rests on."}
-      </PageHeader>
-
-      {isAnalysisStale && (
-        <div className="mb-5">
-          <Notice>Your entries changed after these insights were written. Find insights again to update them.</Notice>
-        </div>
-      )}
-      <Button onClick={findInsights} isBusy={isPending} variant={analysis && !isAnalysisStale ? "secondary" : "primary"}>
-        {analysis ? "Find insights again" : `Find insights in ${selected.length} entries`}
-      </Button>
-      {omitted > 0 && (
-        <p className="mt-2 text-sm text-warn">
-          {omitted} of the smallest expenses won&apos;t be read, to stay within limits.
-        </p>
-      )}
-      <Progress isActive={isPending}>Reading your year. This can take up to a minute.</Progress>
-      <ErrorMessage>{error}</ErrorMessage>
+      <section className={`rounded-card p-6 sm:p-10 ${analysis ? "bg-surface" : "bg-accent"}`}>
+        <PageHeader title={analysis ? "Insights" : "What did this year really say?"} isOnYellow={!analysis}>
+          {analysis?.headline ??
+            "Gemini reads your entries together and looks for turning points, patterns and blind spots. Each one shows the entries it rests on."}
+        </PageHeader>
+        {isAnalysisStale && (
+          <div className="mb-5">
+            <Notice>Your entries changed after these insights were written. Find insights again to update them.</Notice>
+          </div>
+        )}
+        <Button onClick={findInsights} isBusy={isPending} variant={analysis ? "secondary" : "strong"}>
+          {analysis ? "Find insights again" : `Find insights in ${selected.length} entries`}
+        </Button>
+        {omitted > 0 && (
+          <p className="mt-3 text-sm">{omitted} of the smallest expenses won&apos;t be read, to stay within limits.</p>
+        )}
+        <Progress isActive={isPending}>Reading your year. This can take up to a minute.</Progress>
+        <ErrorMessage>{error}</ErrorMessage>
+      </section>
 
       {analysis && (
         <>
@@ -53,10 +52,12 @@ export function InsightsView() {
             const insights = analysis.insights.filter((insight) => insight.kind === kind);
             if (insights.length === 0) return null;
             return (
-              <section key={kind} className="mt-12">
-                <h2 className="text-xl font-semibold">{title}</h2>
-                <p className="text-muted">{meaning}</p>
-                <div className="mt-4 divide-y divide-line border-y border-line">
+              <section key={kind} className="mt-12 grid gap-x-8 gap-y-4 xl:grid-cols-[14rem_1fr]">
+                <div className="xl:pt-6">
+                  <h2 className="text-2xl">{title}</h2>
+                  <p className="mt-1 text-muted">{meaning}</p>
+                </div>
+                <div className="space-y-4">
                   {insights.map((insight) => (
                     <InsightItem key={insight.id} insight={insight} />
                   ))}
@@ -65,19 +66,19 @@ export function InsightsView() {
             );
           })}
           {analysis.gaps.length > 0 && (
-            <section className="mt-12 max-w-3xl">
-              <h2 className="text-xl font-semibold">What your data can&apos;t tell you</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
+            <section className="mt-12 grid gap-x-8 gap-y-4 xl:grid-cols-[14rem_1fr]">
+              <h2 className="text-2xl xl:pt-6">What your data can&apos;t tell you</h2>
+              <ul className="card list-disc space-y-3 pl-10 sm:pl-12">
                 {analysis.gaps.map((gap) => (
                   <li key={gap}>{gap}</li>
                 ))}
               </ul>
             </section>
           )}
-          <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink href="/ask">Ask about your year</ButtonLink>
-            <ButtonLink href="/plan" variant="secondary">
-              Build a plan
+          <div className="mt-10 flex flex-wrap gap-3 xl:pl-64">
+            <ButtonLink href="/plan">Build a plan</ButtonLink>
+            <ButtonLink href="/ask" variant="secondary">
+              Ask about your year
             </ButtonLink>
           </div>
         </>

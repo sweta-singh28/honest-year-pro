@@ -59,30 +59,32 @@ export function StoryView() {
         them.
       </PageHeader>
 
-      <div className="mb-10">
-        <p className="mb-4">
+      <div className="card mb-4">
+        <p className="mb-5">
           <span className="font-medium">{shareable.length} entries</span> can be used and{" "}
           <span className="font-medium">{leftOut} are left out</span>.{" "}
           <Link href="/evidence" className="link">
             Change what&apos;s private
           </Link>
         </p>
-        <label className="label" htmlFor="tone">
-          Tone
-        </label>
-        <select
-          id="tone"
-          className="field mb-4 sm:max-w-xs"
-          value={tone}
-          onChange={(event) => setTone(event.target.value as StoryTone)}
-        >
-          {STORY_TONES.map((option) => (
-            <option key={option} value={option}>
-              {TONE_LABELS[option]}
-            </option>
-          ))}
-        </select>
-        <div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-full sm:w-80">
+            <label className="label" htmlFor="tone">
+              Tone
+            </label>
+            <select
+              id="tone"
+              className="field"
+              value={tone}
+              onChange={(event) => setTone(event.target.value as StoryTone)}
+            >
+              {STORY_TONES.map((option) => (
+                <option key={option} value={option}>
+                  {TONE_LABELS[option]}
+                </option>
+              ))}
+            </select>
+          </div>
           <Button onClick={writeStory} isBusy={isPending} disabled={shareable.length === 0}>
             {saved ? "Write it again" : "Write my story"}
           </Button>
@@ -92,7 +94,9 @@ export function StoryView() {
       </div>
 
       {saved && isOutdated && (
-        <Notice>Your privacy choices or entries changed, so the old story is hidden. Write it again before sharing.</Notice>
+        <Notice>
+          Your privacy choices or entries changed, so the old story is hidden. Write it again before sharing.
+        </Notice>
       )}
       {saved && !isOutdated && <StoryArticle story={saved.story} withheld={saved.withheld} />}
     </>
@@ -115,7 +119,7 @@ function StoryArticle({ story, withheld }: { story: Story; withheld: number }) {
 
   return (
     <>
-      <article className="border-t border-line py-12">
+      <article>
         <StoryText story={story} />
       </article>
       {withheld > 0 && (

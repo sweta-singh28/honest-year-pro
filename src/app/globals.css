@@ -1,19 +1,31 @@
 @import "tailwindcss";
 
 @theme {
+  --color-canvas: #f5f6f8;
   --color-surface: #ffffff;
-  --color-sunken: #f7f7f4;
-  --color-ink: #1d1c18;
-  --color-muted: #5f5e57;
-  --color-line: #e7e6e0;
-  --color-control: #8b8a82;
+  --color-sunken: #f5f6f8;
+  --color-tonal: #e8eaed;
+  --color-ink: #1f1f1f;
+  --color-muted: #5f6368;
+  --color-line: #e3e5e8;
+  --color-control: #80868b;
   --color-accent: #ffd02b;
   --color-accent-strong: #f5bf00;
-  --color-accent-soft: #fff5d1;
+  --color-accent-soft: #fff1b8;
   --color-warn: #8a4600;
   --color-danger: #b3261e;
+  --radius-card: 1.75rem;
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --font-sans: var(--font-google-sans), system-ui, sans-serif;
+  --animate-enter: enter 0.35s var(--ease-emphasized);
   --animate-slide: slide 1.2s ease-in-out infinite;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
 
   @keyframes slide {
     from {
@@ -31,13 +43,17 @@
   }
 
   body {
-    @apply bg-surface font-sans text-ink antialiased;
+    @apply bg-canvas font-sans text-ink antialiased;
   }
 
   h1,
   h2,
   h3 {
     @apply text-balance;
+  }
+
+  p {
+    @apply text-pretty;
   }
 
   :focus-visible {
@@ -56,16 +72,23 @@
 }
 
 @layer components {
-  .panel {
-    @apply rounded-lg border border-line p-5 sm:p-6;
+  .card {
+    @apply rounded-card bg-surface p-6 sm:p-8;
   }
 
   .field {
-    @apply min-h-11 w-full rounded-md border border-control bg-surface px-3 py-2 text-ink placeholder:text-muted;
+    @apply min-h-12 w-full rounded-2xl border border-control bg-surface px-4 py-2.5 text-ink placeholder:text-muted;
+  }
+
+  /* Draws the arrow itself, because the browser's own one ignores padding. */
+  select.field {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231f1f1f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
   }
 
   .label {
-    @apply mb-1.5 block text-sm font-medium;
+    @apply mb-2 block text-sm font-medium;
   }
 
   .link {

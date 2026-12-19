@@ -1,15 +1,19 @@
 import type { z } from "zod";
-import { assess, indexEntries, validIds } from "@/lib/citations";
+import { assess, indexEntries, validIds, withoutInlineIds } from "@/lib/citations";
 import { fitToBudget } from "@/lib/plan";
 import type { Analysis, Answer, ChallengeResult, Plan, Story } from "@/lib/types";
-import { generateStructured } from "./gemini";
+import { generateStructured, type PromptParts } from "./gemini";
 import { analysisPrompt, askPrompt, challengePrompt, planPrompt, storyPrompt } from "./prompts";
 import { replies, type requests } from "./schemas";
 
 type RequestFor<K extends keyof typeof requests> = z.infer<(typeof requests)[K]>;
 
+async function askGemini<T>(parts: PromptParts, schema: z.ZodType<T>): Promise<T> {
+  return withoutInlineIds(await generateStructured(parts, schema));
+}
+
 export async function analyze({ profile, entries }: RequestFor<"analyze">): Promise<Analysis> {
-  const reply = await generateStructured(analysisPrompt(profile, entries), replies.analysis);
+  const reply = await askGemini(analysisPrompt(profile, entries), replies.analysis);
   const index = indexEntries(entries);
 
   const insights = reply.insights
@@ -25,7 +29,7 @@ export async function analyze({ profile, entries }: RequestFor<"analyze">): Prom
 
 export async function ask(request: RequestFor<"ask">): Promise<Answer> {
   const { profile, entries, insights, question, history } = request;
-  const reply = await generateStructured(askPrompt(profile, entries, insights, question, history), replies.answer);
+  const reply = await askGemini(askPrompt(profile, entries, insights, question, history), replies.answer);
   const index = indexEntries(entries);
 
   const checked = reply.points.map((point) => ({ ...point, evidenceIds: validIds(point.evidenceIds, index) }));
@@ -44,7 +48,7 @@ export async function ask(request: RequestFor<"ask">): Promise<Answer> {
 
 export async function challenge(request: RequestFor<"challenge">): Promise<ChallengeResult> {
   const { profile, entries, insight, noteId } = request;
-  const result = await generateStructured(challengePrompt(profile, entries, insight, noteId), replies.challenge);
+  const result = await askGemini(challengePrompt(profile, entries, insight, noteId), replies.challenge);
   const { verdict, reply } = result;
 
   if (verdict === "upheld") return { verdict, reply, insight };
@@ -76,7 +80,7 @@ export async function buildPlan(request: RequestFor<"plan">): Promise<Plan> {
   const citedIds = new Set(active.flatMap((insight) => insight.evidenceIds));
   const cited = entries.filter((entry) => citedIds.has(entry.id));
 
-  const reply = await generateStructured(planPrompt(profile, cited, active, hoursPerWeek, focus), replies.plan);
+  const reply = await askGemini(planPrompt(profile, cited, active, hoursPerWeek, focus), replies.plan);
   const knownInsights = new Set(active.map((insight) => insight.id));
   const goals = reply.goals.map((goal, position) => ({
     ...goal,
@@ -95,7 +99,7 @@ export async function buildPlan(request: RequestFor<"plan">): Promise<Plan> {
 }
 
 export async function writeStory({ profile, entries, highlights, tone }: RequestFor<"story">): Promise<Story> {
-  const reply = await generateStructured(storyPrompt(profile, entries, highlights, tone), replies.story);
+  const reply = await askGemini(storyPrompt(profile, entries, highlights, tone), replies.story);
   const index = indexEntries(entries);
   const chapters = reply.chapters
     .map((chapter) => ({ ...chapter, evidenceIds: validIds(chapter.evidenceIds, index) }))

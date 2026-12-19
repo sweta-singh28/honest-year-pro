@@ -38,14 +38,19 @@ export function InsightItem({ insight }: { insight: Insight }) {
   const setStatus = (status: Insight["status"]) => dispatch({ type: "insightStatusChanged", id: insight.id, status });
 
   return (
-    <article className="py-6">
-      <h3 className={`max-w-3xl text-lg font-semibold ${isDismissed ? "text-muted line-through" : ""}`}>{insight.title}</h3>
+    <article className="card">
+      <h3 className={`max-w-3xl text-2xl leading-snug ${isDismissed ? "text-muted line-through" : ""}`}>
+        {insight.title}
+      </h3>
 
       {!isDismissed && (
         <>
-          <p className="mt-1 max-w-3xl">{insight.explanation}</p>
-          <p className="mt-3 text-sm text-muted">
-            <StrengthLabel strength={insight.strength} />, {insight.strengthReason}
+          <p className="mt-3 max-w-3xl">{insight.explanation}</p>
+          <p className="mt-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+            <span className="text-ink">
+              <StrengthLabel strength={insight.strength} />
+            </span>
+            {insight.strengthReason}
             {insight.status === "revised" && ". Revised with you"}
           </p>
           <Citations ids={insight.evidenceIds}>
@@ -58,13 +63,13 @@ export function InsightItem({ insight }: { insight: Insight }) {
 
       <div aria-live="polite">
         {reply && (
-          <p className="mt-4 max-w-3xl rounded-md bg-accent-soft px-4 py-3">
+          <p className="mt-4 max-w-3xl rounded-2xl bg-accent-soft px-5 py-4">
             <span className="font-medium">{VERDICTS[reply.verdict]}.</span> {reply.reply}
           </p>
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap gap-2">
         {isDismissed ? (
           <Button variant="secondary" onClick={() => setStatus("active")}>
             Use this insight again
